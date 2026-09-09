@@ -1,1 +1,57 @@
+name: V2 Design Gate + Android APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 9.6.0
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "9.6.0"
+
+      - name: Acceptance-ID completeness gate
+        run: python scripts/check-acceptance-coverage.py
+
+      - name: Canonical authority boundary gate
+        run: python scripts/check-authority-boundary.py
+
+      - name: Public Binance transport boundary gate
+        run: python scripts/check-public-transport-boundary.py
+
+      - name: Step 4 fail-closed contract + transport tests
+        run: gradle --no-daemon :core:contracts:test :engine:market:test :engine:alert:test :data:binance:test :app:testDebugUnitTest
+
+      - name: Build debug APK
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: manutSosi-V2-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
