@@ -17,3 +17,5 @@ include(":engine:portfolio")
 include(":engine:alert")
 
 include(":data:binance")
+
+include(":data:local")

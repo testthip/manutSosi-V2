@@ -1,7 +1,7 @@
 from pathlib import Path
 import re, sys
 root=Path(__file__).resolve().parents[1]
-doc=(root/'docs/ACCEPTANCE-TESTS-v0.6.md').read_text()
+doc=(root/'docs/ACCEPTANCE-TESTS-v0.8.md').read_text()
 active=re.findall(r'^- ([A-Z0-9-]+) ACTIVE', doc, re.M)
 test_files=[p for p in root.rglob('*.kt') if '/src/test/' in p.as_posix()]
 test_text='\n'.join(p.read_text(errors='ignore') for p in test_files)

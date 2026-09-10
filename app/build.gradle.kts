@@ -11,8 +11,8 @@ android {
         applicationId = "com.manutsosi.v2"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.7.0-ui-brand-candidate"
+        versionCode = 3
+        versionName = "0.8.0-persistence-recovery-candidate"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -56,4 +56,5 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":engine:market"))
     implementation(project(":data:binance"))
+    implementation(project(":data:local"))
 }

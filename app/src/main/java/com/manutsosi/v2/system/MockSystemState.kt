@@ -17,7 +17,7 @@ val mockSystemState = SystemState(
     rest = "NOT CONNECTED · skeleton",
     webSocket = "STOPPED",
     lastClosedCandle = "—",
-    persistence = "NOT WIRED",
+    persistence = "ROOM SQLITE WIRED",
     marketEngine = "NOT PORTED",
     portfolioEngine = "NOT PORTED"
 )

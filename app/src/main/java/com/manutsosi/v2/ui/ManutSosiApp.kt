@@ -43,11 +43,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.manutsosi.v2.R
+import com.manutsosi.v2.system.PersistenceRecoveryController
+import com.manutsosi.v2.system.PersistenceUiState
 import com.manutsosi.v2.system.TransportSmokeController
 import com.manutsosi.v2.system.TransportSmokeUiState
 import com.manutsosi.v2.system.mockSystemState
@@ -315,16 +318,22 @@ private fun AlertsScreen(padding: PaddingValues) {
 @Composable
 private fun SystemScreen(padding: PaddingValues) {
     val state = mockSystemState
-    val controller = remember { TransportSmokeController() }
+    val context = LocalContext.current.applicationContext
+    val controller = remember(context) { TransportSmokeController(context) }
+    val persistenceController = remember(context) { PersistenceRecoveryController(context) }
     var smoke by remember { mutableStateOf(TransportSmokeUiState()) }
-    DisposableEffect(controller) { onDispose { controller.close() } }
+    var persistence by remember { mutableStateOf(PersistenceUiState()) }
+    DisposableEffect(controller, persistenceController) {
+        persistenceController.load { persistence = it }
+        onDispose { controller.close(); persistenceController.close() }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { BrandHeader("SYSTEM", "STEP 4 · BINANCE PUBLIC MARKET DATA") }
+        item { BrandHeader("SYSTEM", "STEP 5 · ROOM / PERSISTENCE / RECOVERY") }
         item {
             MonoPanel {
                 SystemRow("Monitoring", state.monitoring.name)
@@ -340,7 +349,10 @@ private fun SystemScreen(padding: PaddingValues) {
                 Spacer(Modifier.height(12.dp))
                 Button(
                     enabled = !smoke.running,
-                    onClick = { controller.run { smoke = it } },
+                    onClick = { controller.run { next ->
+                        smoke = next
+                        if (!next.running) persistenceController.load { persistence = it }
+                    } },
                     colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
                 ) {
                     Text(if (smoke.running) "RUNNING…" else "RUN PUBLIC TRANSPORT SMOKE", fontWeight = FontWeight.Bold)
@@ -355,7 +367,30 @@ private fun SystemScreen(padding: PaddingValues) {
                 SystemRow("Trading Spot USDT", smoke.spotUsdtCount)
                 SystemRow("Closed history", smoke.closedHistory)
                 SystemRow("Used weight 1m", smoke.usedWeight)
+                SystemRow("Evidence save", smoke.evidenceSave)
                 SystemRow("Last error", smoke.lastError)
+            }
+        }
+        item {
+            MonoPanel {
+                Text("ROOM / RECOVERY", style = MaterialTheme.typography.titleMedium)
+                Text("Persisted evidence is historical only and never becomes current READY/market health after restart.", color = MutedGray)
+                Spacer(Modifier.height(8.dp))
+                SystemRow("Database", persistence.database)
+                SystemRow("Schema", persistence.schema)
+                SystemRow("Stored smoke", persistence.storedSmoke)
+                SystemRow("Recovery", persistence.recovery)
+                SystemRow("BTC candle rows", persistence.candleRows)
+                SystemRow("Unresolved gaps", persistence.unresolvedGaps)
+                SystemRow("Persistence error", persistence.lastError)
+                Spacer(Modifier.height(10.dp))
+                Button(
+                    enabled = !persistence.running,
+                    onClick = { persistenceController.runRecoverySmoke { persistence = it } },
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)
+                ) {
+                    Text(if (persistence.running) "RECOVERING…" else "RUN PERSISTENCE RECOVERY SMOKE", fontWeight = FontWeight.Bold)
+                }
             }
         }
         item {
