@@ -25,3 +25,6 @@ Market Engine remains NOT PORTED and remains the only future authority for READY
 4. Real-phone v0.8 acceptance in `docs/PHONE-ACCEPTANCE-v0.8.md` passes.
 
 Do not call this FINAL/FROZEN before those gates pass.
+
+## v0.8 HF1 build note
+GitHub Actions exposed one missing Gradle module edge in v0.8: `:app` uses recovery contracts directly but did not declare `:core:contracts`. HF1 adds that direct dependency only (plus build identity bump). See `V0.8-HF1.md`.
