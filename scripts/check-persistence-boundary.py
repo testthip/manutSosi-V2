@@ -35,6 +35,12 @@ for forbidden in ('apiKey', 'secretKey', 'X-MBX-APIKEY', '/api/v3/order'):
 for required in ('id("com.google.devtools.ksp")', 'id("androidx.room")', 'schemaDirectory', 'androidx.room:room-runtime:', 'androidx.room:room-compiler:', 'val roomVersion = "2.8.4"'):
     if required not in local_build and required not in root_build:
         errors.append(f'Room/KSP build configuration missing token: {required}')
+
+controller_path = root / 'app/src/main/java/com/manutsosi/v2/system/PersistenceRecoveryController.kt'
+controller = controller_path.read_text(errors='ignore') if controller_path.exists() else ''
+if 'main.post { running.set(false); onState(snapshot()' in controller:
+    errors.append('Room snapshot/DAO reads must be materialized on the recovery executor before main.post')
+
 if 'const val CURRENT_SCHEMA_VERSION: Int = 1' not in local_prod:
     errors.append('initial Room schema version must be explicitly 1')
 if 'ALLOW_DESTRUCTIVE_MIGRATION: Boolean = false' not in local_prod:
