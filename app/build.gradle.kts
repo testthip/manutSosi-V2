@@ -11,8 +11,8 @@ android {
         applicationId = "com.manutsosi.v2"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "0.8.0-persistence-recovery-candidate"
+        versionCode = 4
+        versionName = "0.8.0-persistence-recovery-hf1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -54,6 +54,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 
     implementation(project(":core:model"))
+    implementation(project(":core:contracts"))
     implementation(project(":engine:market"))
     implementation(project(":data:binance"))
     implementation(project(":data:local"))
