@@ -1,3 +1,13 @@
+# manutSosi V2 Native Android — v0.7 UI + Brand Candidate
+
+Current layer: **audited native skeleton + real-phone-passed Binance public transport + presentation-only UI/brand integration**.
+
+Theme lock: monochrome 1-bit/hyper-digital shell with **normal colored market candles/volume on CHART only**. Market Engine, Portfolio Engine, Room persistence and native Alert Engine remain explicitly not ported/wired.
+
+See `docs/TECHNICAL-DESIGN-v0.7-UI-BRAND.md`, `docs/PHONE-TRANSPORT-SMOKE-v0.6-PASS.md`, and `docs/PHONE-ACCEPTANCE-v0.7.md`.
+
+---
+
 # manutSosi V2 — Native Android Transport v0.6
 
 Status: **STEP 4 IMPLEMENTATION CANDIDATE — GITHUB ANDROID CI + REAL PHONE LIVE SMOKE PENDING**

@@ -5,6 +5,8 @@
 
     <application
         android:allowBackup="true"
+        android:icon="@drawable/manutsosi_logo"
+        android:roundIcon="@drawable/manutsosi_logo"
         android:label="manutSosi V2"
         android:supportsRtl="true"
         android:theme="@style/Theme.ManutSosiV2">

@@ -11,9 +11,8 @@ android {
         applicationId = "com.manutsosi.v2"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.6.0-transport-candidate"
-
+        versionCode = 2
+        versionName = "0.7.0-ui-brand-candidate"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -52,7 +51,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
-
     testImplementation("junit:junit:4.13.2")
 
     implementation(project(":core:model"))
