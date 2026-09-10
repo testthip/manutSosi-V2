@@ -14,3 +14,10 @@ On the Android phone:
 8. Verify no API-key/login/order/Futures/leverage surface exists.
 
 Fail the v0.8 gate on any database crash, destructive reset, stored PASS shown as current health, unresolved gap with ACTIVE state, or unbounded/duplicating candle growth.
+
+
+## HF2 main-thread Room regression
+- Tap `RUN PERSISTENCE RECOVERY SMOKE`: app process must remain alive through completion.
+- Synchronous Room snapshot/DAO reads must execute on the recovery executor, never inside `main.post`.
+- Healthy Binance path should finish `ACTIVE` with unresolved gaps `0`.
+- After force-close/reopen, stored smoke remains historical `STORED / NOT CURRENT`.
