@@ -67,7 +67,8 @@ class PersistenceRecoveryController(
                 if (serverTime !is BinanceRestResult.Success) {
                     val error = "serverTime: ${describeFailure(serverTime)}"
                     store.saveRecoveryJournal(StoredRecoveryJournal(now, symbol, RecoveryState.DEGRADED.name, 1, store.candleCount(symbol, Timeframe.M15), store.candleCount(symbol, Timeframe.H1), error))
-                    main.post { running.set(false); onState(snapshot().copy(recovery = RecoveryState.DEGRADED.name, lastError = error)) }
+                    val state = snapshot().copy(recovery = RecoveryState.DEGRADED.name, lastError = error)
+                    main.post { running.set(false); onState(state) }
                     return@execute
                 }
 
@@ -79,7 +80,8 @@ class PersistenceRecoveryController(
                 val final = RecoveryTransitionPolicy.onReconcileResult(started, gapsResolved = gaps == 0 && r15.ok && r1h.ok, networkOk = networkOk)
                 val error = listOfNotNull(r15.error, r1h.error).joinToString(" | ").ifBlank { null }
                 store.saveRecoveryJournal(StoredRecoveryJournal(now, symbol, final.name, gaps, r15.rows, r1h.rows, error))
-                main.post { running.set(false); onState(snapshot().copy(recovery = final.name, unresolvedGaps = gaps.toString(), lastError = error ?: "—")) }
+                val state = snapshot().copy(recovery = final.name, unresolvedGaps = gaps.toString(), lastError = error ?: "—")
+                main.post { running.set(false); onState(state) }
             } catch (t: Throwable) {
                 val error = "PERSISTENCE RECOVERY: ${t.message ?: t::class.java.simpleName}"
                 main.post {
