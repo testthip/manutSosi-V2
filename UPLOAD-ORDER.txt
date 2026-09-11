@@ -1,0 +1,13 @@
+manutSosi V2 v0.9 P1 GitHub patch
+Base: v0.8 HF2 only
+Upload these files preserving the listed paths.
+New files:
+1. V0.9-P1-CHANGELOG.md
+2. docs/ACCEPTANCE-TESTS-v0.9-P1.md
+3. docs/TECHNICAL-DESIGN-v0.9-MARKET-PORT-P1.md
+4. engine/market/src/main/kotlin/com/manutsosi/v2/market/CanonicalDecisionSnapshot.kt
+5. engine/market/src/main/kotlin/com/manutsosi/v2/market/GoldenParityContract.kt
+6. engine/market/src/test/kotlin/com/manutsosi/v2/market/CanonicalDecisionSnapshotTest.kt
+Replace:
+7. README.md
+Suggested commit: Add v0.9 P1 Market Engine parity foundation
