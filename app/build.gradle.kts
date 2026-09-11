@@ -12,7 +12,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 4
-        versionName = "0.8.0-persistence-recovery-hf1"
+        versionName = "0.8.0-persistence-hf2-recovery-hf1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
