@@ -31,3 +31,7 @@ GitHub Actions exposed one missing Gradle module edge in v0.8: `:app` uses recov
 
 ## v0.9 P1 — Market parity port begins
 The v0.9 P1 branch adds the canonical Market DecisionSnapshot contract and golden-parity projection only. It does not yet port or claim parity for RC1 decision logic. UI fixtures remain non-authoritative until later parity gates pass.
+
+## v0.9 P2A — Market technical parity core
+
+P2A adds an evidence-backed internal Kotlin port of reviewed RC1 technical semantics (swings, structure, BOS/CHoCH skeleton, breakout/fakeout, resistance states and +3/+4 ATR-capacity feasibility). It does not yet claim full canonical Market Engine parity and does not replace DISCOVER fixtures.
