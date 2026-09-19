@@ -54,4 +54,32 @@ class ArchitectureGateTest {
         assertTrue(text.contains("data class RecoveryAlertState private constructor"))
         assertTrue(text.contains("fun initial(): RecoveryAlertState"))
     }
+
+    @Test fun V09_P2D_006_ci_executes_persistence_and_ui_boundary_gates() {
+        val workflow = read(".github/workflows/android-build.yml")
+        assertTrue(workflow.contains("python scripts/check-persistence-boundary.py"))
+        assertTrue(workflow.contains("python scripts/check-ui-boundary.py"))
+    }
+
+    @Test fun V09_P2D_007_ci_tests_market_adjacent_modules_and_data_local() {
+        val workflow = read(".github/workflows/android-build.yml")
+        assertTrue(workflow.contains(":engine:discovery:test"))
+        assertTrue(workflow.contains(":engine:portfolio:test"))
+        assertTrue(workflow.contains(":data:local:testDebugUnitTest"))
+    }
+
+    @Test fun V09_P2D_008_acceptance_checker_rejects_trivial_name_only_v09_tests() {
+        val checker = read("scripts/check-acceptance-coverage.py")
+        assertTrue(checker.contains("def self_test():"))
+        assertTrue(checker.contains("assertTrue(true)"))
+        assertTrue(checker.contains("Weak/trivial v0.9 acceptance tests"))
+        assertTrue(checker.contains("meaningful_v09_test"))
+    }
+
+    @Test fun V09_P2D_009_android_artifact_identity_tracks_v09_development_line() {
+        val build = read("app/build.gradle.kts")
+        assertTrue(build.contains("versionCode = 5"))
+        assertTrue(build.contains("versionName = \"0.9.0-dev\""))
+    }
+
 }
