@@ -213,7 +213,7 @@ internal object Rc1TechnicalEvidenceCore {
             ResistanceState.OPEN -> true
             ResistanceState.KNOWN -> resistance.nearestActiveResistance!! > targetPrice
         }
-        val capEnough: Boolean? = atr15?.takeIf { it > 0 }?.let { (it / referencePrice) * ATR_CAP_MULT >= targetPct }
+        val capEnough: Boolean? = atr15?.takeIf { it > 0 }?.let { it * ATR_CAP_MULT >= referencePrice * targetPct }
         val feas = when {
             pathClear == false -> Feasibility.NO
             pathClear == null || capEnough == null -> Feasibility.UNKNOWN
