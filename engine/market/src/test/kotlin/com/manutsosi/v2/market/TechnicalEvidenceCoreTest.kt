@@ -94,7 +94,13 @@ class TechnicalEvidenceCoreTest {
     @Test
     fun V09_P2D_001_openBarCannotEnterTechnicalEvidenceCore() {
         assertFailsWith<IllegalArgumentException> {
-            bar(0, high = 10.0, low = 9.0, close = 9.5, isClosed = false)
+            Rc1TechnicalEvidenceCore.Bar(
+                openTimeMs = 0L,
+                high = 10.0,
+                low = 9.0,
+                close = 9.5,
+                isClosed = false
+            )
         }
     }
 
