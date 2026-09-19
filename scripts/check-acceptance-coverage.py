@@ -29,6 +29,8 @@ SEMANTIC_MARKERS = {
         "check-acceptance-coverage.py",
         "check-persistence-boundary.py",
         "check-ui-boundary.py",
+        "app/build.gradle.kts",
+        "0.9.0-dev",
     ),
 }
 
