@@ -45,3 +45,8 @@ P2B adds runtime/recovery/freshness/tradability, context-dependency and oracle-p
 ## v0.9 P2C — frozen oracle verification scaffold
 
 P2C phase 0 adds immutable RC1 archive/source hashes, SHA-256 verification and exact GoldenDecision parity verification. Oracle parity remains UNVERIFIED until recovered frozen source identity and a non-empty exact golden-vector set both pass. No RC1 scoring thresholds are invented in this phase.
+
+
+## v0.9 P2D — independent audit hardening
+
+P2D closes confirmed audit gaps that do not depend on the missing frozen RC1 oracle: CI now enforces persistence/UI gates and compiles/tests Market-adjacent modules, v0.9 acceptance coverage rejects trivial name-only tests, and P2A technical evidence accepts closed bars only with adversarial exact-boundary coverage. Android artifacts now identify the v0.9 development line. RC1 semantic parity remains UNVERIFIED and canonical Market output remains blocked.
