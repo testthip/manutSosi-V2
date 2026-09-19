@@ -38,6 +38,14 @@ SEMANTIC_MARKERS = {
         "EXPECTED_SOURCE_SHA256",
         "--self-test",
     ),
+    "V09_P2F": (
+        "CanonicalDecisionSnapshot",
+        "LEGACY_MARKET_DECISION_CONSUMERS",
+        "MarketDecisionAuthor",
+        "CanonicalSnapshotAuthor",
+        "@Deprecated",
+        "MarketDecision",
+    ),
 }
 
 TRIVIAL_BODIES = {
