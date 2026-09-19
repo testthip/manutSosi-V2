@@ -35,3 +35,8 @@ The v0.9 P1 branch adds the canonical Market DecisionSnapshot contract and golde
 ## v0.9 P2A — Market technical parity core
 
 P2A adds an evidence-backed internal Kotlin port of reviewed RC1 technical semantics (swings, structure, BOS/CHoCH skeleton, breakout/fakeout, resistance states and +3/+4 ATR-capacity feasibility). It does not yet claim full canonical Market Engine parity and does not replace DISCOVER fixtures.
+
+
+## v0.9 P2B — fail-closed Market promotion gates
+
+P2B adds runtime/recovery/freshness/tradability, context-dependency and oracle-parity gates between the P2A technical core and future canonical Market authoring. It intentionally does not invent missing RC1 scoring. Canonical snapshot authoring remains blocked until exact frozen RC1 oracle parity is VERIFIED.
