@@ -99,5 +99,7 @@ internal object Sha256Hex {
     fun digest(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256")
             .digest(bytes)
-            .joinToString(separator = "") { "%02x".format(it) }
+            .joinToString(separator = "") { byte ->
+                "%02x".format(byte.toInt() and 0xff)
+            }
 }
