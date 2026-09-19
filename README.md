@@ -55,3 +55,8 @@ P2D closes confirmed audit gaps that do not depend on the missing frozen RC1 ora
 ## v0.9 P2E — frozen oracle intake gate
 
 P2E adds an offline verifier for recovered RC1 FINAL/FROZEN material. It can verify the exact frozen ZIP or the four exact decision-source files and fails closed on hash/path ambiguity. CI runs only a synthetic verifier self-test; the repository still does not contain or fabricate the missing RC1 oracle. Semantic parity remains UNVERIFIED and canonical Market output remains blocked.
+
+
+## v0.9 P2F — canonical contract containment
+
+P2F freezes the remaining legacy `MarketDecision` operational consumers to the known Alert/Portfolio compatibility paths and expands authority gates to cover `CanonicalDecisionSnapshot` plus both Market author seams. It does not migrate downstream consumers before exact RC1 parity; it only prevents duplicated Market authority from spreading further.
