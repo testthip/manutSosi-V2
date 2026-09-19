@@ -9,6 +9,7 @@
 - V09-P2D-007: GitHub Actions compiles/tests Market-adjacent Discovery, Portfolio and data-local modules in addition to existing suites.
 - V09-P2D-008: v0.9 acceptance coverage rejects trivial name-only tests and requires an assertion plus domain-linked evidence.
 - V09-P2D-009: Android artifact identity reports the v0.9 development line instead of the stale v0.8 label.
+- V09-P2D-010: 3× normalized 15m ATR capacity passes exactly at +4% and fails immediately below the boundary.
 
 ## Scope note
 
