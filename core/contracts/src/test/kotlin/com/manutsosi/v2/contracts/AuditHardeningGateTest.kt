@@ -40,4 +40,11 @@ class AuditHardeningGateTest {
         assertTrue(checker.contains("semantic smoke gate accepted trivial assertTrue(true)"))
         assertTrue(checker.contains("check-acceptance-coverage.py"))
     }
+
+    @Test
+    fun V09_P2D_009_androidArtifactIdentifiesV09DevelopmentLine() {
+        val appBuild = read("app/build.gradle.kts")
+        assertTrue(appBuild.contains("versionName = \"0.9.0-dev\""))
+        assertTrue(appBuild.contains("versionCode = 5"))
+    }
 }
