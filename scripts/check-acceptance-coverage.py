@@ -38,6 +38,12 @@ SEMANTIC_MARKERS = {
         "EXPECTED_SOURCE_SHA256",
         "--self-test",
     ),
+    "V09_P2F": (
+        "verify-rc1-golden-corpus.py",
+        "VECTOR_FIELDS",
+        "snapshotId",
+        "--self-test",
+    ),
 }
 
 TRIVIAL_BODIES = {
