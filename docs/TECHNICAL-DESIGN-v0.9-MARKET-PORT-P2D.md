@@ -50,6 +50,7 @@ New adversarial tests lock:
 - 0.1% equality boundary
 - strict 0.05% BOS/breakout boundary
 - exact 3× ATR capacity at +3%
+- exact 3× ATR capacity at +4%
 - resistance exactly at +3% and +4%
 
 ## Deliberately unchanged
