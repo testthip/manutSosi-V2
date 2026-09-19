@@ -32,6 +32,7 @@ internal object Rc1TechnicalEvidenceCore {
         val high: Double,
         val low: Double,
         val close: Double,
+        val isClosed: Boolean,
         val volume: Double = 0.0
     ) {
         init {
@@ -39,6 +40,7 @@ internal object Rc1TechnicalEvidenceCore {
             require(high > 0 && low > 0 && close > 0)
             require(high >= low)
             require(close in low..high)
+            require(isClosed) { "TechnicalEvidenceCore accepts closed bars only" }
             require(volume >= 0)
         }
     }
