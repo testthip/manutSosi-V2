@@ -42,7 +42,7 @@ class ArchitectureGateTest {
     }
 
     @Test fun V2_ARCH_009_nonmarket_production_cannot_use_reflection_to_author_market_decision() {
-        val reflectionTokens=listOf("MarketDecision::class","Class.forName(","getDeclaredConstructor(","getDeclaredMethod(","setAccessible(","isAccessible = true","kotlin.reflect")
+        val reflectionTokens=listOf("MarketDecision::class","CanonicalDecisionSnapshot::class","Class.forName(","getDeclaredConstructor(","getDeclaredMethod(","setAccessible(","isAccessible = true","kotlin.reflect")
         val bad=root().walkTopDown().filter { it.isFile && it.extension=="kt" && it.path.contains("/src/main/") && !it.path.contains("/engine/market/") && !it.path.contains("/build/") }.filter {
             val t=it.readText(); reflectionTokens.any(t::contains)
         }.toList()
@@ -53,5 +53,53 @@ class ArchitectureGateTest {
         val text=read("engine/alert/src/main/kotlin/com/manutsosi/v2/alert/RecoveryAlertPolicy.kt")
         assertTrue(text.contains("data class RecoveryAlertState private constructor"))
         assertTrue(text.contains("fun initial(): RecoveryAlertState"))
+    }
+
+    @Test fun V09_P2F_001_authority_scanner_covers_both_canonical_contracts() {
+        val checker = read("scripts/check-authority-boundary.py")
+        assertTrue(checker.contains("MarketDecision("))
+        assertTrue(checker.contains("CanonicalDecisionSnapshot("))
+    }
+
+    @Test fun V09_P2F_002_author_seams_remain_market_only() {
+        val checker = read("scripts/check-authority-boundary.py")
+        assertTrue(checker.contains("MarketDecisionAuthor"))
+        assertTrue(checker.contains("CanonicalSnapshotAuthor"))
+    }
+
+    @Test fun V09_P2F_003_legacy_market_decision_consumers_are_frozen_to_allowlist() {
+        val checker = read("scripts/check-authority-boundary.py")
+        assertTrue(checker.contains("LEGACY_MARKET_DECISION_CONSUMERS"))
+        assertTrue(checker.contains("engine/alert/src/main/kotlin/com/manutsosi/v2/alert/AlertInput.kt"))
+        assertTrue(checker.contains("engine/alert/src/main/kotlin/com/manutsosi/v2/alert/RecoveryAlertPolicy.kt"))
+        assertTrue(checker.contains("engine/portfolio/src/main/kotlin/com/manutsosi/v2/portfolio/PortfolioView.kt"))
+    }
+
+    @Test fun V09_P2F_004_legacy_market_decision_is_explicitly_deprecated() {
+        val legacy = read("engine/market/src/main/kotlin/com/manutsosi/v2/market/MarketDecision.kt")
+        assertTrue(legacy.contains("@Deprecated("))
+        assertTrue(legacy.contains("do not add new consumers"))
+    }
+
+    @Test fun V09_P2F_005_canonical_snapshot_constructor_and_author_remain_internal() {
+        val canonical = read("engine/market/src/main/kotlin/com/manutsosi/v2/market/CanonicalDecisionSnapshot.kt")
+        assertTrue(canonical.contains("class CanonicalDecisionSnapshot internal constructor"))
+        assertTrue(canonical.contains("internal object CanonicalSnapshotAuthor"))
+    }
+
+    @Test fun V09_P2F_006_no_new_legacy_market_decision_consumers_exist() {
+        val allowed = setOf(
+            "engine/alert/src/main/kotlin/com/manutsosi/v2/alert/AlertInput.kt",
+            "engine/alert/src/main/kotlin/com/manutsosi/v2/alert/RecoveryAlertPolicy.kt",
+            "engine/portfolio/src/main/kotlin/com/manutsosi/v2/portfolio/PortfolioView.kt"
+        )
+        val bad = root().walkTopDown()
+            .filter { it.isFile && it.extension == "kt" && it.path.contains("/src/main/") && !it.path.contains("/engine/market/") }
+            .map { it.relativeTo(root()).invariantSeparatorsPath to it.readText() }
+            .filter { (_, text) -> text.contains("MarketDecision") }
+            .map { it.first }
+            .filter { it !in allowed }
+            .toList()
+        assertTrue(bad.isEmpty(), "new legacy MarketDecision consumers=$bad")
     }
 }
