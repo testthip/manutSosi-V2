@@ -50,3 +50,8 @@ P2C phase 0 adds immutable RC1 archive/source hashes, SHA-256 verification and e
 ## v0.9 P2D — independent audit hardening
 
 P2D closes confirmed audit gaps that do not depend on the missing frozen RC1 oracle: CI now enforces persistence/UI gates and compiles/tests Market-adjacent modules, v0.9 acceptance coverage rejects trivial name-only tests, and P2A technical evidence accepts closed bars only with adversarial exact-boundary coverage. Android artifacts now identify the v0.9 development line. RC1 semantic parity remains UNVERIFIED and canonical Market output remains blocked.
+
+
+## v0.9 P2E — frozen oracle intake gate
+
+P2E adds an offline verifier for recovered RC1 FINAL/FROZEN material. It can verify the exact frozen ZIP or the four exact decision-source files and fails closed on hash/path ambiguity. CI runs only a synthetic verifier self-test; the repository still does not contain or fabricate the missing RC1 oracle. Semantic parity remains UNVERIFIED and canonical Market output remains blocked.

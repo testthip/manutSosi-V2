@@ -32,6 +32,12 @@ SEMANTIC_MARKERS = {
         "app/build.gradle.kts",
         "0.9.0-dev",
     ),
+    "V09_P2E": (
+        "verify-rc1-oracle.py",
+        "EXPECTED_ARCHIVE_SHA256",
+        "EXPECTED_SOURCE_SHA256",
+        "--self-test",
+    ),
 }
 
 TRIVIAL_BODIES = {
