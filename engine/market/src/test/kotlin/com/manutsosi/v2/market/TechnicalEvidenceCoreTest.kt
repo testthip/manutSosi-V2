@@ -157,4 +157,17 @@ class TechnicalEvidenceCoreTest {
         assertEquals(Feasibility.NO, atFour.feasibility)
         assertFalse(atFour.pathClear!!)
     }
+    @Test
+    fun V09_P2D_010_threeTimesAtrCapacityUsesExactFourPercentBoundary() {
+        val open = ResistanceAssessment(ResistanceState.OPEN, null)
+        val exactAtr = (0.04 * 100.0) / Rc1TechnicalEvidenceCore.ATR_CAP_MULT
+        val atBoundary = Rc1TechnicalEvidenceCore.target4(100.0, exactAtr, open)
+        val justBelow = Rc1TechnicalEvidenceCore.target4(100.0, exactAtr - 0.000001, open)
+
+        assertEquals(Feasibility.YES, atBoundary.feasibility)
+        assertTrue(atBoundary.movementCapacityEnough!!)
+        assertEquals(Feasibility.NO, justBelow.feasibility)
+        assertFalse(justBelow.movementCapacityEnough!!)
+    }
+
 }
