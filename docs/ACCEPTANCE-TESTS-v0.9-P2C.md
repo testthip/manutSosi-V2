@@ -8,3 +8,5 @@
 - V09-P2C-006: exact vectors pass independent of vector-list ordering; snapshot identity is snapshotId.
 - V09-P2C-007: duplicate or missing golden snapshot identity fails closed.
 - V09-P2C-008: Market oracle state is VERIFIED only when exact source identity and non-empty exact golden parity both pass.
+- V09-P2C-009: if the frozen archive is supplied, an archive hash mismatch invalidates oracle identity.
+- V09-P2C-010: reason-code ordering is part of exact GoldenDecision parity.
