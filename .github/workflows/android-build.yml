@@ -42,6 +42,9 @@ jobs:
       - name: Frozen RC1 oracle intake verifier self-test
         run: python scripts/verify-rc1-oracle.py --self-test
 
+      - name: RC1 golden corpus contract self-test
+        run: python scripts/verify-rc1-golden-corpus.py --self-test
+
       - name: Canonical authority boundary gate
         run: python scripts/check-authority-boundary.py
 
