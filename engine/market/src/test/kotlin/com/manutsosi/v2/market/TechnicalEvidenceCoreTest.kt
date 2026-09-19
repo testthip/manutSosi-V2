@@ -159,7 +159,7 @@ class TechnicalEvidenceCoreTest {
     }
 
     @Test
-    fun V09_P2D_006_threeTimesAtrCapacityUsesExactFourPercentBoundary() {
+    fun V09_P2D_010_threeTimesAtrCapacityUsesExactFourPercentBoundary() {
         val open = ResistanceAssessment(ResistanceState.OPEN, null)
         val exactAtr = (0.04 * 100.0) / Rc1TechnicalEvidenceCore.ATR_CAP_MULT
         val atBoundary = Rc1TechnicalEvidenceCore.target4(100.0, exactAtr, open)
