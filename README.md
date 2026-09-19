@@ -55,3 +55,8 @@ P2D closes confirmed audit gaps that do not depend on the missing frozen RC1 ora
 ## v0.9 P2E — frozen oracle intake gate
 
 P2E adds an offline verifier for recovered RC1 FINAL/FROZEN material. It can verify the exact frozen ZIP or the four exact decision-source files and fails closed on hash/path ambiguity. CI runs only a synthetic verifier self-test; the repository still does not contain or fabricate the missing RC1 oracle. Semantic parity remains UNVERIFIED and canonical Market output remains blocked.
+
+
+## v0.9 P2F — golden corpus intake contract
+
+P2F defines a strict, deterministic JSON interchange contract for future real JS-oracle golden vectors. It rejects empty/duplicate/unknown-field corpora, locks current GoldenDecision field types, and reports raw/canonical SHA-256 hashes. CI uses synthetic vectors only. No real RC1 vectors are fabricated and semantic parity remains UNVERIFIED.
