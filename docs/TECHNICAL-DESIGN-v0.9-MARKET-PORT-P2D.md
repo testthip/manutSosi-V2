@@ -51,6 +51,8 @@ New adversarial tests lock:
 - strict 0.05% BOS/breakout boundary
 - exact 3× ATR capacity at +3%
 - exact 3× ATR capacity at +4%
+
+HF1 evaluates ATR capacity with the algebraically equivalent comparison `ATR × 3 >= referencePrice × targetPct` to avoid a false negative caused solely by floating-point evaluation order at the exact +4% boundary.
 - resistance exactly at +3% and +4%
 
 ## Deliberately unchanged
