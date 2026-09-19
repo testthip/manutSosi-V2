@@ -6,7 +6,7 @@ root = Path(__file__).resolve().parents[1]
 
 ASSERT_RE = re.compile(
     r'\b(?:assert(?:Equals|NotEquals|True|False|Null|NotNull|FailsWith|ContentEquals|Same|NotSame)|fail)'
-    r'(?:<[^>]+>)?\s*\('
+    r'(?:<[^>]+>)?\s*(?:\(|\{)'
 )
 
 SEMANTIC_MARKERS = {
