@@ -40,3 +40,8 @@ P2A adds an evidence-backed internal Kotlin port of reviewed RC1 technical seman
 ## v0.9 P2B — fail-closed Market promotion gates
 
 P2B adds runtime/recovery/freshness/tradability, context-dependency and oracle-parity gates between the P2A technical core and future canonical Market authoring. It intentionally does not invent missing RC1 scoring. Canonical snapshot authoring remains blocked until exact frozen RC1 oracle parity is VERIFIED.
+
+
+## v0.9 P2C — frozen oracle verification scaffold
+
+P2C phase 0 adds immutable RC1 archive/source hashes, SHA-256 verification and exact GoldenDecision parity verification. Oracle parity remains UNVERIFIED until recovered frozen source identity and a non-empty exact golden-vector set both pass. No RC1 scoring thresholds are invented in this phase.
