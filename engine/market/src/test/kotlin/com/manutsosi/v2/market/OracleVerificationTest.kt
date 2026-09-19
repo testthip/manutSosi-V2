@@ -126,4 +126,29 @@ class OracleVerificationTest {
         assertFalse(unverifiedIdentity.verified)
         assertEquals(OracleParityState.UNVERIFIED, evidence.state)
     }
+
+    @Test
+    fun V09_P2C_009_suppliedArchiveHashMismatchInvalidatesIdentity() {
+        val report = OracleIdentityReport(
+            expectedArchiveName = FrozenRc1OracleIdentity.ARCHIVE_NAME,
+            archiveProvided = true,
+            archiveHashMatches = false,
+            missingSourcePaths = emptySet(),
+            mismatchedSourcePaths = emptySet(),
+            matchedSourcePaths = FrozenRc1OracleIdentity.SOURCE_SHA256.keys
+        )
+
+        assertFalse(report.verified)
+    }
+
+    @Test
+    fun V09_P2C_010_reasonCodeOrderingIsPartOfExactParity() {
+        val expected = listOf(decision(reasons = listOf("R1", "R2")))
+        val actual = listOf(decision(reasons = listOf("R2", "R1")))
+
+        val report = GoldenParityVerifier.verify(expected, actual)
+
+        assertFalse(report.verified)
+        assertEquals(setOf("snap-1"), report.mismatchedSnapshotIds)
+    }
 }
