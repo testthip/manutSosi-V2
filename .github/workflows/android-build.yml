@@ -54,8 +54,11 @@ jobs:
       - name: UI boundary gate
         run: python scripts/check-ui-boundary.py
 
+      - name: Supporting engine authority boundary gate
+        run: python scripts/check-supporting-engine-boundary.py
+
       - name: Step 4 fail-closed contract + engine + transport tests
-        run: gradle --no-daemon :core:contracts:test :engine:market:test :engine:alert:test :engine:discovery:test :engine:portfolio:test :data:binance:test :data:local:testDebugUnitTest :app:testDebugUnitTest
+        run: gradle --no-daemon :core:contracts:test :engine:market:test :engine:alert:test :engine:discovery:test :engine:portfolio:test :engine:fundamental:test :engine:valuation:test :engine:sentiment:test :engine:research:test :data:binance:test :data:local:testDebugUnitTest :app:testDebugUnitTest
 
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
