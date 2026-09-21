@@ -30,7 +30,7 @@ SEMANTIC_MARKERS = {
         "check-persistence-boundary.py",
         "check-ui-boundary.py",
         "app/build.gradle.kts",
-        "0.9.0-dev",
+        "0.10.0-rc1-blocked",
     ),
     "V09_P2E": (
         "verify-rc1-oracle.py",
