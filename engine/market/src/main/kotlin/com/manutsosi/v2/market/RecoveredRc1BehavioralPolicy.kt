@@ -249,11 +249,12 @@ internal object RecoveredRc1BehavioralPolicy {
         atrNormalizedPct: Double?
     ): Rc1CompatTarget {
         val targetPrice = referencePrice?.let { it * (1.0 + pct) }
+        val resistancePrice = resistance.second
         val path = when {
             targetPrice == null -> Rc1CompatPath.UNKNOWN
             resistance.first == ResistanceState.UNKNOWN -> Rc1CompatPath.UNKNOWN
             resistance.first == ResistanceState.OPEN -> Rc1CompatPath.CLEAR
-            resistance.second != null && resistance.second <= targetPrice -> Rc1CompatPath.BLOCKED
+            resistancePrice != null && resistancePrice <= targetPrice -> Rc1CompatPath.BLOCKED
             else -> Rc1CompatPath.CLEAR
         }
 
