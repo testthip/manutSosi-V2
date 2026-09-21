@@ -26,7 +26,8 @@ Evidence:
 
 Impact:
 - existing P2B contract requires parity VERIFIED before canonical snapshot authoring;
-- therefore canonical READY must remain blocked under the current gate semantics.
+- therefore canonical READY must remain blocked under the current gate semantics;
+- the repository-owned Kotlin parity runner remains intentionally unavailable because an exact evaluator cannot be ported/claimed without authoritative oracle evidence.
 
 Needed to unlock:
 - exact frozen archive/source matching recorded hashes, or another authoritative artifact accepted by a formally versioned parity specification without weakening the existing gate.
@@ -47,3 +48,24 @@ Impact:
 
 Needed to unlock:
 - a local workspace/clone connector exposing working-tree state, if such state must be audited.
+
+
+## B-003 — Level B FINAL cannot be reached in this branch without the frozen artifact
+
+Status: ACTIVE / EXPECTED RC1 BLOCKER.
+
+Symptom:
+- the delivery branch can complete all non-RC1 safety, integration, UI, build and documentation work;
+- `scripts/verify-rc1-parity.py` correctly reports UNVERIFIED when the exact artifact is absent;
+- no caller option can force VERIFIED.
+
+Impact:
+- Level A COMPLETE-EXCEPT-BLOCKED may be reached once all non-blocked CI gates pass;
+- Level B FINAL is prohibited until B-001 is resolved and exact semantic parity passes.
+
+Needed to unlock:
+1. provide the exact frozen ZIP (or exact source set where archive provenance is not required by the chosen verification mode);
+2. run identity verification;
+3. execute a non-empty parity input corpus against the verified JS oracle;
+4. port/enable the exact Kotlin evaluator;
+5. run the fixed parity harness and obtain computed VERIFIED.
