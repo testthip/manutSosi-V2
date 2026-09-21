@@ -1,5 +1,6 @@
 package com.manutsosi.v2.alert
 
+import com.manutsosi.v2.contracts.Freshness
 import com.manutsosi.v2.market.CanonicalDecisionSnapshot
 import com.manutsosi.v2.model.SetupStatus
 
@@ -52,18 +53,52 @@ object AlertTransitionEngineV2 {
     fun evaluateCanonical(
         previous: AlertMemory,
         current: CanonicalDecisionSnapshot,
+        freshness: Freshness,
         nowMs: Long,
         policy: AlertPolicyV2 = AlertPolicyV2()
-    ): AlertDecision = evaluate(
-        previous = previous,
-        current = AlertMarketView(
-            symbol = current.symbol,
-            snapshotId = current.snapshotId,
-            setupStatus = current.setupStatus,
-            evaluatedAtMs = current.evaluatedAtMs
-        ),
-        nowMs = nowMs,
-        policy = policy
+    ): AlertDecision {
+        val view = current.toAlertView()
+        if (freshness != Freshness.FRESH) {
+            return AlertDecision(
+                emit = false,
+                kind = null,
+                dedupeKey = null,
+                nextMemory = previous,
+                reasonCode = "STALE_CANONICAL_SNAPSHOT"
+            )
+        }
+        return evaluate(previous, view, nowMs, policy)
+    }
+
+    fun evaluateAfterRestore(
+        restore: AlertMemoryRestore,
+        current: CanonicalDecisionSnapshot,
+        freshness: Freshness,
+        nowMs: Long,
+        policy: AlertPolicyV2 = AlertPolicyV2()
+    ): AlertDecision {
+        if (freshness != Freshness.FRESH) {
+            return AlertDecision(
+                emit = false,
+                kind = null,
+                dedupeKey = null,
+                nextMemory = restore.memory,
+                reasonCode = "STALE_CANONICAL_SNAPSHOT"
+            )
+        }
+        val view = current.toAlertView()
+        return if (restore.suppressFirstCanonicalEvaluation) {
+            AlertStartupPolicy.primeWithoutEmit(restore, view)
+        } else {
+            evaluate(restore.memory, view, nowMs, policy)
+        }
+    }
+
+    private fun CanonicalDecisionSnapshot.toAlertView() = AlertMarketView(
+        symbol = symbol,
+        snapshotId = snapshotId,
+        setupStatus = setupStatus,
+        evaluatedAtMs = evaluatedAtMs
     )
 
     internal fun evaluate(
