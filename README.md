@@ -1,71 +1,274 @@
-# manutSosi V2 Native Android — v0.8 Persistence + Recovery Candidate
+# manutSosi V2 — Native Android v0.10 Delivery Candidate
 
-Native Kotlin / Jetpack Compose Android line. PAPER ONLY. Public Binance market data only. No API key, live orders, Futures, leverage, or central server.
+Native Kotlin / Jetpack Compose Android application for market-data analysis and paper-only scenario simulation.
 
-## Proven baseline carried forward
-- v0.5 independent external re-audit: CRITICAL 0 / MAJOR 0.
-- v0.6 GitHub Android build + real-phone Binance REST/WebSocket smoke PASS.
-- v0.7 HF1 monochrome brand/UI shell + normal-color market chart phone visual smoke PASS.
+**Safety boundary:** public Binance market data only. No API key, no authenticated order endpoint, no live order, no Futures, no leverage, and no paid service is required by this repository.
 
-## v0.8 adds
-- `:data:local` with Room 2.8.4 + SQLite + KSP.
-- Initial schema v1 with exact-string closed candles, checkpoints, stored transport evidence, and recovery journal.
-- Bounded, idempotent manual BTCUSDT 15m/1h recovery diagnostic.
-- Commit-after-verification checkpoint semantics; failed partial recovery rolls back new rows.
-- Persisted smoke evidence is historical only (`STORED / NOT CURRENT`) and cannot restore READY/current health.
-- No destructive migration fallback. Future schema bumps require explicit migrations and migration tests.
+## Delivery status
 
-## Current authority boundaries
-Market Engine remains NOT PORTED and remains the only future authority for READY/WATCH/NO_SETUP/BLOCKED. Portfolio Engine remains NOT PORTED. Discovery/Chart/UI/persistence do not author canonical decisions.
+Branch: `delivery/v0.10-completion`  
+Draft PR: #20
 
-## Required promotion gates
-1. All GitHub Actions gates/tests green.
-2. `:app:assembleDebug` green.
-3. Room schema-v1 artifact generated.
-4. Real-phone v0.8 acceptance in `docs/PHONE-ACCEPTANCE-v0.8.md` passes.
+The delivery target has two levels:
 
-Do not call this FINAL/FROZEN before those gates pass.
+- **Level A — COMPLETE-EXCEPT-BLOCKED:** all non-RC1 work and CI gates pass; exact RC1 parity remains explicitly blocked.
+- **Level B — FINAL:** requires the exact frozen RC1 artifact and computed oracle parity VERIFIED.
 
-## v0.8 HF1 build note
-GitHub Actions exposed one missing Gradle module edge in v0.8: `:app` uses recovery contracts directly but did not declare `:core:contracts`. HF1 adds that direct dependency only (plus build identity bump). See `V0.8-HF1.md`.
+Current canonical Market promotion remains fail-closed because:
 
-## v0.9 P1 — Market parity port begins
-The v0.9 P1 branch adds the canonical Market DecisionSnapshot contract and golden-parity projection only. It does not yet port or claim parity for RC1 decision logic. UI fixtures remain non-authoritative until later parity gates pass.
+```text
+ORACLE_PARITY_UNVERIFIED
+```
 
-## v0.9 P2A — Market technical parity core
+No production UI, Portfolio, Execution or Alert path may manufacture READY/WATCH or bypass this gate.
 
-P2A adds an evidence-backed internal Kotlin port of reviewed RC1 technical semantics (swings, structure, BOS/CHoCH skeleton, breakout/fakeout, resistance states and +3/+4 ATR-capacity feasibility). It does not yet claim full canonical Market Engine parity and does not replace DISCOVER fixtures.
+See `PLAN.md`, `DECISIONS.md`, and `BLOCKERS.md` for the current verified status.
 
+## Architecture
 
-## v0.9 P2B — fail-closed Market promotion gates
+```text
+Public market data / durable closed candles
+                 |
+                 v
+        DISCOVERY ENGINE
+  MATCH / SURGE / PATTERN / ranking
+  + freshness/data-quality envelope
+                 |
+                 v
+          MARKET ENGINE
+ sole owner of READY / WATCH /
+      NO_SETUP / BLOCKED
+                 |
+     canonical snapshot only
+                 v
+        PORTFOLIO ENGINE
+  capital + risk permission only
+                 |
+          ALLOWED only
+                 v
+      EXECUTION SIMULATOR
+            PAPER ONLY
+                 |
+                 v
+           ALERT ENGINE
+ canonical transitions + freshness
+     + dedupe/restart policy
+```
 
-P2B adds runtime/recovery/freshness/tradability, context-dependency and oracle-parity gates between the P2A technical core and future canonical Market authoring. It intentionally does not invent missing RC1 scoring. Canonical snapshot authoring remains blocked until exact frozen RC1 oracle parity is VERIFIED.
+Supporting engines — Fundamental, Valuation, Sentiment and Research — are read-only evidence/report modules. They cannot author Market setup state or Portfolio/Execution action state.
 
+## Implemented delivery work
 
-## v0.9 P2C — frozen oracle verification scaffold
+### Discovery
 
-P2C phase 0 adds immutable RC1 archive/source hashes, SHA-256 verification and exact GoldenDecision parity verification. Oracle parity remains UNVERIFIED until recovered frozen source identity and a non-empty exact golden-vector set both pass. No RC1 scoring thresholds are invented in this phase.
+- lifecycle ENTERED / STILL_ACTIVE / LEFT
+- pattern candidates and closed-bar pattern detector
+- SURGE + RVOL + Volume Z evidence
+- multi-timeframe alignment and priority evidence
+- explicit data availability/freshness/closed-through metadata
+- stale, missing and insufficient data cannot be forwarded to Market
 
+Discovery never authors READY/WATCH/NO_SETUP/BLOCKED.
 
-## v0.9 P2D — independent audit hardening
+### Market
 
-P2D closes confirmed audit gaps that do not depend on the missing frozen RC1 oracle: CI now enforces persistence/UI gates and compiles/tests Market-adjacent modules, v0.9 acceptance coverage rejects trivial name-only tests, and P2A technical evidence accepts closed bars only with adversarial exact-boundary coverage. Android artifacts now identify the v0.9 development line. RC1 semantic parity remains UNVERIFIED and canonical Market output remains blocked.
+- `CanonicalDecisionSnapshot` is constructed only inside `:engine:market`
+- technical evidence core and P2B promotion gate remain in place
+- runtime/recovery/gap/freshness/tradability/context failures are fail-closed
+- `MarketRuntimeAvailability` exposes why canonical output is unavailable without inventing a setup status
+- parity remains UNVERIFIED until the frozen identity and exact golden vectors pass
 
+### Portfolio
 
-## v0.9 P2E — frozen oracle intake gate
+- risk-distance sizing
+- capital floor
+- portfolio/symbol/theme concentration limits
+- add-to-winner policy
+- new production path accepts `CanonicalDecisionSnapshot` through `PortfolioCanonicalGateway`
+- Portfolio decisions never rewrite Market setup state
 
-P2E adds an offline verifier for recovered RC1 FINAL/FROZEN material. It can verify the exact frozen ZIP or the four exact decision-source files and fails closed on hash/path ambiguity. CI runs only a synthetic verifier self-test; the repository still does not contain or fabricate the missing RC1 oracle. Semantic parity remains UNVERIFIED and canonical Market output remains blocked.
+### Execution
 
+- PAPER-only simulator
+- explicit fee and slippage assumptions
+- stop, TP1/TP2, break-even and reward/risk calculations
+- public simulation path requires Portfolio `ALLOWED` and matching size/stop
+- no authenticated trading code
 
-## v0.9 P2F — canonical contract containment
+### Alert
 
-P2F freezes the remaining legacy `MarketDecision` operational consumers to the known Alert/Portfolio compatibility paths and expands authority gates to cover `CanonicalDecisionSnapshot` plus both Market author seams. It does not migrate downstream consumers before exact RC1 parity; it only prevents duplicated Market authority from spreading further.
+- canonical snapshot production API
+- transition, dedupe and cooldown policy
+- stale canonical snapshots are suppressed
+- versioned restart dedupe memory
+- missing/expired/invalid restart memory primes the first fresh canonical snapshot without emitting
+- transport-neutral delivery boundary tested with an in-memory recorder only
 
+### Supporting / Research
 
-## v0.10 P3A — supporting engines foundation
+- source ID, observation/fetch timestamps, availability, freshness and limitations
+- non-current Fundamental/Valuation/Sentiment evidence must become UNKNOWN
+- closed-history replay exposes only data through the current historical step
+- anti-lookahead regression tests
+- Research reports carry dataset range and policy identity
 
-P3A extends the same manutSosi V2 project with four non-authoritative intelligence modules: `:engine:fundamental`, `:engine:valuation`, `:engine:sentiment`, and `:engine:research`. These modules produce evidence/reports only and are prevented by CI from owning Market setup states or trading actions. The Core Decision Path remains Discovery → Market → Portfolio → Execution → Alert.
+### UI
 
-## v0.10 P3B — Discovery upgrade
+Production market/setup fixtures were removed.
 
-P3B upgrades `:engine:discovery` with event lifecycle (ENTERED/STILL_ACTIVE/LEFT), typed chart-pattern candidates, multi-timeframe alignment evidence, and a What Changed delta engine. Discovery remains non-authoritative: it finds/ranks candidates but cannot create Market setup state or trading actions.
+Every tab uses the shared runtime state vocabulary:
+
+```text
+LOADING
+EMPTY
+ERROR
+OFFLINE
+STALE
+BLOCKED
+CONTENT
+```
+
+The current fail-closed view exposes exact reasons such as `ORACLE_PARITY_UNVERIFIED` and `CANONICAL_SNAPSHOT_UNAVAILABLE`. Hardcoded READY/WATCH rows and hardcoded chart candles are forbidden by the UI static gate.
+
+### Persistence / recovery
+
+Room/SQLite persistence remains fail-closed:
+
+- closed-candle exact string values
+- bounded recovery
+- commit checkpoint only after gap verification
+- rollback on incomplete recovery
+- persisted transport evidence is `STORED / NOT CURRENT`
+- stale/restored READY cannot be presented as current READY
+
+## RC1 frozen oracle gate
+
+Expected artifact:
+
+```text
+manutSosi-RC1-FC2-FINAL-FROZEN.zip
+SHA-256:
+2409949900c11bccf7fea2fabf4474f4f846f1303b7c45fcbac7d33befa12438
+```
+
+Required decision-source hashes are locked in both Kotlin and `scripts/verify-rc1-oracle.py`.
+
+Identity check:
+
+```bash
+python scripts/verify-rc1-oracle.py \
+  --archive /path/to/manutSosi-RC1-FC2-FINAL-FROZEN.zip
+```
+
+Fail-closed parity harness self-check:
+
+```bash
+python scripts/verify-rc1-parity.py --check-harness
+```
+
+Actual parity attempt after the frozen artifact and parity input corpus are available:
+
+```bash
+python scripts/verify-rc1-parity.py \
+  --archive /path/to/manutSosi-RC1-FC2-FINAL-FROZEN.zip \
+  --inputs /path/to/rc1-parity-inputs.json
+```
+
+The harness computes VERIFIED only through exact frozen identity + frozen-JS execution + repository-owned Kotlin runner + exact non-empty vector equality. There is no caller flag that forces VERIFIED.
+
+At present the exact Kotlin RC1 evaluator remains intentionally unavailable until the frozen oracle is recovered and the exact port can be implemented without guessing. This is documented in `BLOCKERS.md`.
+
+## Prerequisites
+
+The CI configuration uses:
+
+- JDK 17
+- Android SDK with compile/target SDK 37
+- Gradle 9.6.0
+- Python 3.13 for static gates
+- Node.js is required only when executing the actual frozen-JS parity harness
+
+The repository workflow uses an installed Gradle command rather than relying on a project wrapper.
+
+## Static verification
+
+From the repository root:
+
+```bash
+python scripts/check-acceptance-coverage.py
+python scripts/verify-rc1-oracle.py --self-test
+python scripts/verify-rc1-parity.py --check-harness
+python scripts/check-authority-boundary.py
+python scripts/check-public-transport-boundary.py
+python scripts/check-persistence-boundary.py
+python scripts/check-ui-boundary.py
+python scripts/check-supporting-engine-boundary.py
+python scripts/check-execution-boundary.py
+python scripts/check-secrets.py
+```
+
+The history-aware secret scan requires a full Git checkout with the `origin/main` history available.
+
+## Unit / integration / regression tests
+
+Use the same command as CI:
+
+```bash
+gradle --no-daemon \
+  :core:contracts:test \
+  :engine:market:test \
+  :engine:alert:test \
+  :engine:discovery:test \
+  :engine:portfolio:test \
+  :engine:fundamental:test \
+  :engine:valuation:test \
+  :engine:sentiment:test \
+  :engine:research:test \
+  :engine:execution:test \
+  :data:binance:test \
+  :data:local:testDebugUnitTest \
+  :app:testDebugUnitTest
+```
+
+## Android lint
+
+```bash
+gradle --no-daemon :app:lintDebug
+```
+
+## Build APK
+
+```bash
+gradle --no-daemon :app:assembleDebug
+```
+
+Expected artifact:
+
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Run on an Android device/emulator
+
+With Android SDK platform tools installed and a device/emulator visible to `adb devices`:
+
+```bash
+gradle --no-daemon :app:installDebug
+```
+
+Then launch **manutSosi V2** from the Android launcher.
+
+The SYSTEM tab contains manual public-transport and persistence/recovery diagnostics. These diagnostics do not start trading, do not create canonical READY, and do not require credentials.
+
+## Verification evidence
+
+Do not treat implementation presence as PASS. The authoritative delivery commit and successful GitHub Actions run are recorded in `PLAN.md` only after the latest branch head completes all CI gates.
+
+## Non-goals
+
+- live trading
+- account connection
+- Futures/leverage
+- paid data/service dependency
+- deployment/publishing
+- bypassing or redefining RC1 parity
