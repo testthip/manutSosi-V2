@@ -115,3 +115,18 @@ Current limitation: the exact Kotlin RC1 evaluator is intentionally unavailable 
 Reason: accepting caller-supplied expected output or behavioral-compatibility output as authoritative could create false parity.
 
 Verification: `scripts/verify-rc1-parity.py --check-harness` in CI; actual FINAL verification remains blocked by B-001.
+
+
+## D-013 — v0.10 artifact identity explicitly records the RC1 blocker
+Decision: set Android `versionName = "0.10.0-rc1-blocked"` and `versionCode = 6`.
+
+Alternatives considered:
+- `0.10.0`, which could imply FINAL;
+- retain `0.9.0-dev`, which no longer describes the delivered non-RC1 scope;
+- a v0.10 identity that explicitly states the unresolved parity gate.
+
+Chosen: `0.10.0-rc1-blocked`.
+
+Reason: the non-RC1 delivery scope is v0.10, while canonical READY is still prohibited until exact RC1 parity is verifier-computed.
+
+Verification: required historical acceptance ID `V09-P2D-009` is retained and now asserts the v0.10 delivery identity; GitHub Actions run #116 passed the updated acceptance check, tests, lint and APK build.
