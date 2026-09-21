@@ -262,7 +262,19 @@ The SYSTEM tab contains manual public-transport and persistence/recovery diagnos
 
 ## Verification evidence
 
-Do not treat implementation presence as PASS. The authoritative delivery commit and successful GitHub Actions run are recorded in `PLAN.md` only after the latest branch head completes all CI gates.
+Verified implementation candidate:
+
+- commit: `d74879aa5808fb3391a3961cf5ffea3a673e2015`
+- GitHub Actions: GitHub Actions run #116 (35560653769) — SUCCESS
+- static authority/data/UI/execution gates: PASS
+- full unit/integration/regression matrix: PASS
+- Android lint: PASS
+- debug APK build: PASS
+- artifact upload: PASS
+- APK artifact name: `manutSosi-V2-debug-apk`
+- artifact archive digest: `sha256:3e24b06f1585db4913024636a9a3bda91a0652d17ee21f66461f49b3c3ae1f9f`
+
+The app identity is `0.10.0-rc1-blocked` (versionCode 6). This is a Level-A delivery candidate only; it is not FINAL because RC1 exact parity remains UNVERIFIED.
 
 ## Non-goals
 
