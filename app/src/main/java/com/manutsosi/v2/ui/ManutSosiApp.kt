@@ -67,9 +67,11 @@ private enum class Tab(val label: String, val glyph: String) {
 }
 
 @Composable
-fun ManutSosiApp() {
+fun ManutSosiApp(
+    runtimeStates: Map<RuntimeUiSection, RuntimeUiState> = RuntimeUiStatePolicy.currentFailClosed()
+) {
+    require(RuntimeUiSection.entries.all { it in runtimeStates })
     var selected by remember { mutableStateOf(Tab.DISCOVER) }
-    val runtimeStates = remember { RuntimeUiStatePolicy.currentFailClosed() }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
