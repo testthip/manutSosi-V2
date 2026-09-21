@@ -44,6 +44,9 @@ jobs:
       - name: Frozen RC1 oracle intake verifier self-test
         run: python scripts/verify-rc1-oracle.py --self-test
 
+      - name: RC1 parity harness fail-closed self-check
+        run: python scripts/verify-rc1-parity.py --check-harness
+
       - name: Canonical authority boundary gate
         run: python scripts/check-authority-boundary.py
 
