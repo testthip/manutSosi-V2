@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -60,8 +62,14 @@ jobs:
       - name: Paper execution boundary gate
         run: python scripts/check-execution-boundary.py
 
+      - name: Secret and credential scan
+        run: python scripts/check-secrets.py
+
       - name: Step 4 fail-closed contract + engine + transport tests
         run: gradle --no-daemon :core:contracts:test :engine:market:test :engine:alert:test :engine:discovery:test :engine:portfolio:test :engine:fundamental:test :engine:valuation:test :engine:sentiment:test :engine:research:test :engine:execution:test :data:binance:test :data:local:testDebugUnitTest :app:testDebugUnitTest
+
+      - name: Android lint
+        run: gradle --no-daemon :app:lintDebug
 
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
