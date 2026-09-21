@@ -69,3 +69,10 @@ Needed to unlock:
 3. execute a non-empty parity input corpus against the verified JS oracle;
 4. port/enable the exact Kotlin evaluator;
 5. run the fixed parity harness and obtain computed VERIFIED.
+
+
+## Delivery verification evidence
+
+Non-RC1 implementation candidate `d74879aa5808fb3391a3961cf5ffea3a673e2015` passed GitHub Actions run #116 (35560653769), including authority/static gates, full tests, Android lint, APK build and artifact upload.
+
+This evidence does not resolve B-001 or B-003 and does not change `OracleParityState`. The exact RC1 parity path remains UNVERIFIED and fail-closed.
