@@ -7,14 +7,17 @@ import kotlin.test.assertTrue
 
 class ClosedHistoryReplayEngineTest {
 
-    private fun bar(i: Int) = ResearchBar(
-        closeTimeMs = i * 60_000L,
-        open = 100.0,
-        high = 101.0,
-        low = 99.0,
-        close = 100.0 + i,
-        volume = 1000.0
-    )
+    private fun bar(i: Int): ResearchBar {
+        val close = 100.0 + i
+        return ResearchBar(
+            closeTimeMs = i * 60_000L,
+            open = 100.0,
+            high = close + 1.0,
+            low = 99.0,
+            close = close,
+            volume = 1000.0
+        )
+    }
 
     @Test
     fun RPL_001_evaluatorSeesOnlyHistoryThroughCurrentStep() {
