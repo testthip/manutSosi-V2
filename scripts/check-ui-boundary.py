@@ -11,6 +11,8 @@ for p, text in text_by_file.items():
     rel = p.relative_to(root).as_posix()
     if 'com.manutsosi.v2.market' in text:
         errors.append(f'{rel}: UI must not import Market Engine authoring code')
+    if 'DiscoverFixture' in text or 'discoverFixtures' in text:
+        errors.append(f'{rel}: production Discovery fixtures are forbidden')
     for forbidden in ('WebSocket(', 'OkHttpClient(', 'fetch(', 'MarketDecisionAuthor'):
         if forbidden in text:
             errors.append(f'{rel}: forbidden UI authority/network token {forbidden}')
