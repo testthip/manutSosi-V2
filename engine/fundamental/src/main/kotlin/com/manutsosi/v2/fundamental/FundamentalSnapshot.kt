@@ -1,5 +1,7 @@
 package com.manutsosi.v2.fundamental
 
+import com.manutsosi.v2.contracts.EvidenceSourceMetadata
+
 enum class FundamentalDomain { EQUITY, CRYPTO, OTHER, UNKNOWN }
 enum class FundamentalQuality { STRONG, NEUTRAL, WEAK, UNKNOWN }
 
@@ -21,11 +23,18 @@ data class FundamentalSnapshot(
     val quality: FundamentalQuality,
     val metrics: List<FundamentalMetric>,
     val reasonCodes: List<String>,
-    val evaluatedAtMs: Long
+    val evaluatedAtMs: Long,
+    val source: EvidenceSourceMetadata
 ) {
     init {
         require(assetId.isNotBlank())
         require(reasonCodes.none { it.isBlank() })
         require(evaluatedAtMs >= 0)
+        require(evaluatedAtMs >= source.fetchedAtMs)
+        if (!source.usableAsCurrentEvidence) {
+            require(quality == FundamentalQuality.UNKNOWN) {
+                "non-current fundamental evidence must be UNKNOWN"
+            }
+        }
     }
 }
