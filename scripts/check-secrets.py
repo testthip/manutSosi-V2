@@ -53,12 +53,24 @@ for rel in tracked:
     text = path.read_text(errors="replace")
     violations.extend(findings(rel, text))
 
-# Branch history: inspect only additions and commit messages on delivery branch.
-try:
-    commits = run("git", "rev-list", "--reverse", "main..HEAD").splitlines()
-except subprocess.CalledProcessError:
-    print("Secret scan FAIL: main..HEAD history unavailable; full-history checkout is required")
+# Branch history: inspect only additions and commit messages after the main merge-base.
+# PR checkouts may not create a local "main" ref, so prefer origin/main.
+base_ref = None
+merge_base = None
+for candidate in ("origin/main", "main"):
+    try:
+        merge_base = run("git", "merge-base", "HEAD", candidate).strip()
+        if merge_base:
+            base_ref = candidate
+            break
+    except subprocess.CalledProcessError:
+        pass
+
+if merge_base is None:
+    print("Secret scan FAIL: main merge-base unavailable; full-history checkout is required")
     sys.exit(1)
+
+commits = run("git", "rev-list", "--reverse", merge_base + "..HEAD").splitlines()
 
 for commit in commits:
     message = run("git", "show", "-s", "--format=%B", commit)
@@ -78,4 +90,7 @@ if violations:
         print(" -", item)
     sys.exit(1)
 
-print(f"Secret scan PASS: {len(tracked)} tracked files + {len(commits)} delivery-branch commits checked")
+print(
+    f"Secret scan PASS: {len(tracked)} tracked files + {len(commits)} commits "
+    f"after merge-base with {base_ref} checked"
+)
