@@ -1,5 +1,8 @@
 package com.manutsosi.v2.execution
 
+import com.manutsosi.v2.portfolio.PortfolioDecision
+import com.manutsosi.v2.portfolio.PortfolioRiskReason
+import com.manutsosi.v2.portfolio.RiskPermission
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -53,5 +56,51 @@ class PaperExecutionSimulatorV1Test {
     @Test
     fun P3F_006_policyIsExplicitlyPaperOnlyVersioned() {
         assertEquals("P3F_PAPER_EXECUTION_V1", PaperExecutionPolicy().version)
+    }
+
+    @Test
+    fun INT_001_portfolioDeniedCannotSimulate() {
+        val denied = PortfolioDecision(
+            riskPermission = RiskPermission.DENIED,
+            reasonCodes = listOf(PortfolioRiskReason.MARKET_NOT_READY),
+            positionSizeUnits = 0.0,
+            riskAmount = 0.0,
+            stopPrice = null
+        )
+        val result = PaperExecutionSimulatorV1.simulateAuthorized(denied, plan)
+        assertTrue(result is PaperExecutionResult.NotEligible)
+        assertEquals(
+            ExecutionEligibilityReason.PORTFOLIO_DENIED,
+            (result as PaperExecutionResult.NotEligible).reason
+        )
+    }
+
+    @Test
+    fun INT_002_portfolioAllowedMatchingPlanCanSimulate() {
+        val allowed = PortfolioDecision(
+            riskPermission = RiskPermission.ALLOWED,
+            reasonCodes = listOf(PortfolioRiskReason.ALLOWED_BASE_ENTRY),
+            positionSizeUnits = plan.units,
+            riskAmount = 50.0,
+            stopPrice = plan.stopPrice
+        )
+        val result = PaperExecutionSimulatorV1.simulateAuthorized(allowed, plan)
+        assertTrue(result is PaperExecutionResult.Simulated)
+    }
+
+    @Test
+    fun INT_003_mismatchedPortfolioSizeCannotSimulate() {
+        val allowed = PortfolioDecision(
+            riskPermission = RiskPermission.ALLOWED,
+            reasonCodes = listOf(PortfolioRiskReason.ALLOWED_BASE_ENTRY),
+            positionSizeUnits = plan.units + 1.0,
+            riskAmount = 50.0,
+            stopPrice = plan.stopPrice
+        )
+        val result = PaperExecutionSimulatorV1.simulateAuthorized(allowed, plan)
+        assertEquals(
+            ExecutionEligibilityReason.SIZE_MISMATCH,
+            (result as PaperExecutionResult.NotEligible).reason
+        )
     }
 }

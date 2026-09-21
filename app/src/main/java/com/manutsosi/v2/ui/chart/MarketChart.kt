@@ -23,42 +23,30 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * PRESENTATION-only OHLC fixture. This renderer must never calculate READY/WATCH,
- * targets, structure, or any other market decision. Canonical engine data will
- * replace this fixture after the Market Engine parity port.
+ * Presentation-only OHLC renderer. It receives caller-supplied market data and must
+ * never calculate READY/WATCH, targets, structure, or target feasibility.
  */
-data class CandleFixture(
+data class ChartCandle(
     val open: Float,
     val high: Float,
     val low: Float,
     val close: Float,
     val volume: Float
-)
-
-private val fixtureCandles = listOf(
-    CandleFixture(100f, 104f, 98f, 102f, 30f),
-    CandleFixture(102f, 107f, 101f, 106f, 48f),
-    CandleFixture(106f, 108f, 103f, 104f, 35f),
-    CandleFixture(104f, 110f, 103f, 109f, 60f),
-    CandleFixture(109f, 112f, 107f, 108f, 42f),
-    CandleFixture(108f, 109f, 103f, 104f, 55f),
-    CandleFixture(104f, 106f, 101f, 102f, 44f),
-    CandleFixture(102f, 105f, 100f, 104f, 39f),
-    CandleFixture(104f, 111f, 103f, 110f, 72f),
-    CandleFixture(110f, 114f, 108f, 113f, 68f),
-    CandleFixture(113f, 115f, 110f, 111f, 47f),
-    CandleFixture(111f, 116f, 110f, 115f, 80f),
-    CandleFixture(115f, 118f, 113f, 117f, 74f),
-    CandleFixture(117f, 119f, 114f, 115f, 52f),
-    CandleFixture(115f, 120f, 114f, 119f, 92f),
-    CandleFixture(119f, 121f, 116f, 118f, 61f),
-    CandleFixture(118f, 122f, 117f, 121f, 88f),
-    CandleFixture(121f, 124f, 119f, 123f, 96f)
-)
+) {
+    init {
+        require(high >= low)
+        require(open in low..high)
+        require(close in low..high)
+        require(volume >= 0f)
+    }
+}
 
 @Composable
-fun ColoredMarketChart(modifier: Modifier = Modifier) {
-    val candles = fixtureCandles
+fun ColoredMarketChart(
+    candles: List<ChartCandle>,
+    modifier: Modifier = Modifier
+) {
+    if (candles.isEmpty()) return
     val low = candles.minOf { it.low }
     val high = candles.maxOf { it.high }
     val range = max(1f, high - low)

@@ -1,5 +1,7 @@
 package com.manutsosi.v2.valuation
 
+import com.manutsosi.v2.contracts.EvidenceSourceMetadata
+
 enum class ValuationMethod {
     PE_MULTIPLE,
     DCF,
@@ -31,10 +33,17 @@ data class ValuationEstimate(
 data class ValuationSnapshot(
     val assetId: String,
     val estimates: List<ValuationEstimate>,
-    val evaluatedAtMs: Long
+    val evaluatedAtMs: Long,
+    val source: EvidenceSourceMetadata
 ) {
     init {
         require(assetId.isNotBlank())
         require(evaluatedAtMs >= 0)
+        require(evaluatedAtMs >= source.fetchedAtMs)
+        if (!source.usableAsCurrentEvidence) {
+            require(estimates.all { it.state == ValuationState.UNKNOWN }) {
+                "non-current valuation evidence must be UNKNOWN"
+            }
+        }
     }
 }

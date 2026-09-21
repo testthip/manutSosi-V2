@@ -1,5 +1,7 @@
 package com.manutsosi.v2.execution
 
+import com.manutsosi.v2.portfolio.PortfolioDecision
+import com.manutsosi.v2.portfolio.RiskPermission
 import kotlin.math.abs
 
 data class PaperExecutionPolicy(
@@ -37,6 +39,13 @@ data class PaperTradePlan(
     }
 }
 
+enum class ExecutionEligibilityReason { PORTFOLIO_DENIED, SIZE_MISMATCH, STOP_MISMATCH }
+
+sealed interface PaperExecutionResult {
+    data class Simulated(val snapshot: PaperExecutionSnapshot) : PaperExecutionResult
+    data class NotEligible(val reason: ExecutionEligibilityReason) : PaperExecutionResult
+}
+
 data class PaperExecutionSnapshot(
     val symbol: String,
     val units: Double,
@@ -54,7 +63,25 @@ data class PaperExecutionSnapshot(
 )
 
 object PaperExecutionSimulatorV1 {
-    fun simulate(
+    fun simulateAuthorized(
+        portfolio: PortfolioDecision,
+        plan: PaperTradePlan,
+        policy: PaperExecutionPolicy = PaperExecutionPolicy()
+    ): PaperExecutionResult {
+        if (portfolio.riskPermission != RiskPermission.ALLOWED) {
+            return PaperExecutionResult.NotEligible(ExecutionEligibilityReason.PORTFOLIO_DENIED)
+        }
+        if (kotlin.math.abs(portfolio.positionSizeUnits - plan.units) > 1e-9) {
+            return PaperExecutionResult.NotEligible(ExecutionEligibilityReason.SIZE_MISMATCH)
+        }
+        val portfolioStop = portfolio.stopPrice
+        if (portfolioStop == null || kotlin.math.abs(portfolioStop - plan.stopPrice) > 1e-9) {
+            return PaperExecutionResult.NotEligible(ExecutionEligibilityReason.STOP_MISMATCH)
+        }
+        return PaperExecutionResult.Simulated(simulate(plan, policy))
+    }
+
+    internal fun simulate(
         plan: PaperTradePlan,
         policy: PaperExecutionPolicy = PaperExecutionPolicy()
     ): PaperExecutionSnapshot {

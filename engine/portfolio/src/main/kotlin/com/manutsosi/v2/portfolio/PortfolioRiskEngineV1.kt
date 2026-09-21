@@ -72,7 +72,7 @@ data class PortfolioState(
     }
 }
 
-data class EntryRequest(
+internal data class EntryRequest(
     val symbol: String,
     val marketState: SetupStatus,
     val entryPrice: Double,
@@ -85,7 +85,7 @@ data class EntryRequest(
     }
 }
 
-data class AddRequest(
+internal data class AddRequest(
     val symbol: String,
     val marketState: SetupStatus,
     val entryPrice: Double,
@@ -109,7 +109,7 @@ data class PortfolioDecision(
     }
 }
 
-object PortfolioRiskEngineV1 {
+internal object PortfolioRiskEngineV1 {
 
     fun evaluateEntry(
         state: PortfolioState,
