@@ -42,6 +42,9 @@ for p in root.rglob('*.kt'):
     if not in_market and any(token in txt for token in reflection_tokens):
         violations.append(f'{rel}: reflection-capable production path outside :engine:market')
 
+    if '/src/main/' in rel and not rel.startswith('engine/portfolio/') and 'PortfolioDecision(' in txt:
+        violations.append(f'{rel}: constructs PortfolioDecision outside :engine:portfolio')
+
     if not in_market and 'MarketDecision' in txt and rel not in LEGACY_MARKET_DECISION_CONSUMERS:
         violations.append(
             f'{rel}: new legacy MarketDecision consumer is forbidden; '
