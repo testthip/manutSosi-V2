@@ -98,12 +98,12 @@ class PatternDetectorV1Test {
             highs = listOf(
                 13.0, 13.3, 14.0, 13.0, 12.8,
                 12.9, 13.5, 12.8, 12.5,
-                12.4, 13.0, 12.1, 11.8, 11.0
+                12.4, 13.0, 12.1, 11.8, 11.6, 11.4, 11.0
             ),
             lows = listOf(
                 10.5, 10.2, 10.1, 9.0, 9.8,
                 10.0, 10.1, 9.02, 9.8,
-                10.0, 10.1, 9.01, 9.7, 8.7
+                10.0, 10.1, 9.01, 9.7, 9.6, 9.5, 8.7
             ),
             lastClose = 8.8
         )
@@ -112,6 +112,7 @@ class PatternDetectorV1Test {
         assertNotNull(p)
         assertEquals(DiscoveryBias.BEARISH, p.bias)
         assertTrue(p.breakoutConfirmed)
+        assertTrue(p.patternEndMs < input.last().openTimeMs)
     }
 
     @Test
