@@ -11,8 +11,8 @@ android {
         applicationId = "com.manutsosi.v2"
         minSdk = 26
         targetSdk = 37
-        versionCode = 5
-        versionName = "0.9.0-dev"
+        versionCode = 6
+        versionName = "0.10.0-rc1-blocked"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
