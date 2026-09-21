@@ -14,21 +14,21 @@ Status legend:
 
 | Requirement | Current implementation | Verification required | Status |
 |---|---|---|---|
-| Discovery finds/ranks candidates without Market authority | lifecycle, PatternDetectorV1, SURGE/volume, MTF, priority, What Changed | unit tests, authority gate, end-to-end integration | IMPLEMENTED / CI PENDING |
-| Discovery validates data quality/freshness | `DiscoveryDataQuality` + candidate forwarding gate | stale/missing/insufficient tests + integration | IMPLEMENTED / CI PENDING |
-| Market is sole owner READY/WATCH/NO_SETUP/BLOCKED | internal `CanonicalDecisionSnapshot`, P2B promotion gate, `MarketRuntimeAvailability` | authority tests + fail-closed integration | IMPLEMENTED / CI PENDING |
+| Discovery finds/ranks candidates without Market authority | lifecycle, PatternDetectorV1, SURGE/volume, MTF, priority, What Changed | unit tests, authority gate, end-to-end integration | PASS — CI #116 @ d74879aa |
+| Discovery validates data quality/freshness | `DiscoveryDataQuality` + candidate forwarding gate | stale/missing/insufficient tests + integration | PASS — CI #116 @ d74879aa |
+| Market is sole owner READY/WATCH/NO_SETUP/BLOCKED | internal `CanonicalDecisionSnapshot`, P2B promotion gate, `MarketRuntimeAvailability` | authority tests + fail-closed integration | PASS — CI #116 @ d74879aa |
 | Oracle parity prerequisite | `OracleParityState`, frozen identity verifier, golden verifier | exact authoritative oracle identity + non-empty golden parity | BLOCKED |
 | Canonical Market runtime input → snapshot | runtime gate exists; canonical authoring remains intentionally unavailable while parity is UNVERIFIED | exact frozen parity + evaluator port | BLOCKED (RC1) |
-| Portfolio consumes canonical Market decision, cannot mutate state | `PortfolioCanonicalGateway`; raw requests internal; legacy bridge allowlisted only | regression + end-to-end integration | IMPLEMENTED / CI PENDING |
-| Supporting Engines are read-only | provenance/freshness/availability contracts + authority boundary | missing/stale tests + module tests | IMPLEMENTED / CI PENDING |
-| Backtest prevents future leakage | `ClosedHistoryReplayEngine` exposes only closed historical prefixes | anti-lookahead regression tests | IMPLEMENTED / CI PENDING |
-| Execution is simulation only | authorized paper simulator requires Portfolio ALLOWED + matching size/stop | unit/integration + no-live boundary | IMPLEMENTED / CI PENDING |
-| Alert follows canonical snapshot | canonical API, freshness suppression, restart memory, local transport; legacy recovery bridge contained | alert/integration/restart tests | IMPLEMENTED / CI PENDING |
-| Persistence does not elevate stale snapshot | Room/recovery + `StoredEvidencePolicy` + `RestoredDecisionState` | existing stale/recovery regression + CI | IMPLEMENTED / CI PENDING |
-| UI reflects engine state/reasons/limitations | production fixtures removed; injectable `RuntimeUiState` on all tabs | UI unit/static gate + APK build | IMPLEMENTED / CI PENDING |
-| Build/static/lint | boundary gates + secret/history scan + module tests + Android lint + APK build configured | successful latest delivery-branch CI | NOT VERIFIED |
-| Docs/version reflect release | README still opens as v0.8 candidate; app version 0.9.0-dev | update after verified scope is final | IN PROGRESS |
-| No secrets/live trading | public transport/execution boundaries + full-history secret scanner | successful CI gates | NOT VERIFIED |
+| Portfolio consumes canonical Market decision, cannot mutate state | `PortfolioCanonicalGateway`; raw requests internal; legacy bridge allowlisted only | regression + end-to-end integration | PASS — CI #116 @ d74879aa |
+| Supporting Engines are read-only | provenance/freshness/availability contracts + authority boundary | missing/stale tests + module tests | PASS — CI #116 @ d74879aa |
+| Backtest prevents future leakage | `ClosedHistoryReplayEngine` exposes only closed historical prefixes | anti-lookahead regression tests | PASS — CI #116 @ d74879aa |
+| Execution is simulation only | authorized paper simulator requires Portfolio ALLOWED + matching size/stop | unit/integration + no-live boundary | PASS — CI #116 @ d74879aa |
+| Alert follows canonical snapshot | canonical API, freshness suppression, restart memory, local transport; legacy recovery bridge contained | alert/integration/restart tests | PASS — CI #116 @ d74879aa |
+| Persistence does not elevate stale snapshot | Room/recovery + `StoredEvidencePolicy` + `RestoredDecisionState` | existing stale/recovery regression + CI | PASS — CI #116 @ d74879aa |
+| UI reflects engine state/reasons/limitations | production fixtures removed; injectable `RuntimeUiState` on all tabs | UI unit/static gate + APK build | PASS — CI #116 @ d74879aa |
+| Build/static/lint | boundary gates + secret/history scan + module tests + Android lint + APK build configured | GitHub Actions run #116 (35560653769) | PASS |
+| Docs/version reflect release | README v0.10 delivery docs; app 0.10.0-rc1-blocked / code 6 | source review + GitHub Actions run #116 (35560653769) | PASS |
+| No secrets/live trading | public transport/execution boundaries + full-history secret scanner | GitHub Actions run #116 (35560653769) | PASS |
 
 ## Work checklist
 
@@ -36,7 +36,7 @@ Status legend:
 - [x] Inspect README, settings, workflow, app version, architecture contracts, Market/Portfolio/Alert/Execution/Supporting modules.
 - [x] Confirm `AGENTS.md`, `PLAN.md`, `DECISIONS.md`, `BLOCKERS.md` were absent at baseline.
 - [x] Create delivery branch from verified baseline SHA.
-- [ ] Run delivery-branch CI after governance files are committed.
+- [x] Run delivery-branch CI after governance files are committed — GitHub Actions run #116 (35560653769) passed on `d74879aa5808fb3391a3961cf5ffea3a673e2015`.
 
 ### Phase B — Discovery completion
 - [x] Bring pattern detector V1 onto delivery branch after reviewing closed-bar assumptions.
@@ -106,13 +106,22 @@ Acceptance:
 - fixture data is restricted to previews/tests.
 
 ### Phase H — release verification and docs
-- [ ] Run all static boundary gates.
-- [ ] Run unit/integration/regression tests.
-- [ ] Run configured Android lint if available; if absent, record explicitly.
-- [ ] Build debug APK.
-- [ ] Scan for secrets/live-order endpoints.
-- [ ] Update README and version only to the level actually verified.
-- [ ] Update DECISIONS/BLOCKERS with final evidence.
+
+Verified implementation candidate:
+- commit: `d74879aa5808fb3391a3961cf5ffea3a673e2015`
+- workflow: GitHub Actions run #116 (35560653769) — SUCCESS
+- APK artifact: `manutSosi-V2-debug-apk`
+- artifact archive digest: `sha256:3e24b06f1585db4913024636a9a3bda91a0652d17ee21f66461f49b3c3ae1f9f`
+- all static gates, full tests, Android lint, APK build and artifact upload passed.
+
+The documentation-status commit made after this evidence must itself receive a green CI run before Level A is declared.
+- [x] Run all static boundary gates.
+- [x] Run unit/integration/regression tests.
+- [x] Run configured Android lint if available; if absent, record explicitly.
+- [x] Build debug APK.
+- [x] Scan for secrets/live-order endpoints.
+- [x] Update README and version only to the level actually verified.
+- [x] Update DECISIONS/BLOCKERS with final evidence.
 
 ## Completion levels
 
