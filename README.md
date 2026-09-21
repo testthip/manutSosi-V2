@@ -60,3 +60,8 @@ P2E adds an offline verifier for recovered RC1 FINAL/FROZEN material. It can ver
 ## v0.9 P2F — canonical contract containment
 
 P2F freezes the remaining legacy `MarketDecision` operational consumers to the known Alert/Portfolio compatibility paths and expands authority gates to cover `CanonicalDecisionSnapshot` plus both Market author seams. It does not migrate downstream consumers before exact RC1 parity; it only prevents duplicated Market authority from spreading further.
+
+
+## v0.10 P3A — supporting engines foundation
+
+P3A extends the same manutSosi V2 project with four non-authoritative intelligence modules: `:engine:fundamental`, `:engine:valuation`, `:engine:sentiment`, and `:engine:research`. These modules produce evidence/reports only and are prevented by CI from owning Market setup states or trading actions. The Core Decision Path remains Discovery → Market → Portfolio → Execution → Alert.
