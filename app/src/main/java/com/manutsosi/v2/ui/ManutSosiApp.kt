@@ -69,6 +69,7 @@ private enum class Tab(val label: String, val glyph: String) {
 @Composable
 fun ManutSosiApp() {
     var selected by remember { mutableStateOf(Tab.DISCOVER) }
+    val runtimeStates = remember { RuntimeUiStatePolicy.currentFailClosed() }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -107,12 +108,21 @@ fun ManutSosiApp() {
         }
     ) { padding ->
         when (selected) {
-            Tab.DISCOVER -> DiscoverScreen(padding)
-            Tab.CHART -> ChartScreen(padding)
-            Tab.PORT -> PortScreen(padding)
-            Tab.ALERTS -> AlertsScreen(padding)
-            Tab.SYSTEM -> SystemScreen(padding)
+            Tab.DISCOVER -> DiscoverScreen(padding, runtimeStates.getValue(RuntimeUiSection.DISCOVER))
+            Tab.CHART -> ChartScreen(padding, runtimeStates.getValue(RuntimeUiSection.CHART))
+            Tab.PORT -> PortScreen(padding, runtimeStates.getValue(RuntimeUiSection.PORT))
+            Tab.ALERTS -> AlertsScreen(padding, runtimeStates.getValue(RuntimeUiSection.ALERTS))
+            Tab.SYSTEM -> SystemScreen(padding, runtimeStates.getValue(RuntimeUiSection.SYSTEM))
         }
+    }
+}
+
+@Composable
+private fun RuntimeStatePanel(state: RuntimeUiState) {
+    MonoPanel {
+        Text(state.kind.name, style = MaterialTheme.typography.headlineMedium)
+        Text(state.reasonCode, style = MaterialTheme.typography.labelMedium, color = MutedGray)
+        Text(state.message, color = MutedGray)
     }
 }
 
@@ -140,13 +150,14 @@ private fun BrandHeader(section: String, subtitle: String) {
 }
 
 @Composable
-private fun DiscoverScreen(padding: PaddingValues) {
+private fun DiscoverScreen(padding: PaddingValues, runtimeState: RuntimeUiState) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { BrandHeader("DISCOVER", "CANDIDATE EVIDENCE · FAIL CLOSED") }
+        item { RuntimeStatePanel(runtimeState) }
         item {
             MonoPanel {
                 Text("DISCOVERY ENGINE", style = MaterialTheme.typography.titleMedium)
@@ -175,60 +186,35 @@ private fun DiscoverScreen(padding: PaddingValues) {
 }
 
 @Composable
-private fun ChartScreen(padding: PaddingValues) {
+private fun ChartScreen(padding: PaddingValues, runtimeState: RuntimeUiState) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { BrandHeader("CHART", "MARKET DATA MAY USE NORMAL TRADING COLORS") }
-        item {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("PEPE/USDT", style = MaterialTheme.typography.titleLarge)
-                    Text("PRESENTATION FIXTURE · NOT A SIGNAL", style = MaterialTheme.typography.labelSmall, color = MutedGray)
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text("0.0000124", style = MaterialTheme.typography.titleLarge)
-                    Text("+12.4%", color = com.manutsosi.v2.ui.theme.ChartUp)
-                }
-            }
-        }
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                listOf("1m", "5m", "15m", "1h", "4h", "1D").forEach { tf ->
-                    MiniChip(tf, selected = tf == "1h")
-                }
-            }
-        }
-        item { ColoredMarketChart() }
-        item {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Legend("UP", com.manutsosi.v2.ui.theme.ChartUp)
-                Legend("DOWN", com.manutsosi.v2.ui.theme.ChartDown)
-                Legend("REFERENCE", com.manutsosi.v2.ui.theme.ChartLevel)
-            }
-        }
+        item { BrandHeader("CHART", "CURRENT MARKET DATA ONLY") }
+        item { RuntimeStatePanel(runtimeState) }
         item {
             MonoPanel {
                 Text("CHART AUTHORITY", style = MaterialTheme.typography.titleMedium)
-                Text("Candles and indicators may be colorful. This screen renders data only; it must not compute READY, WATCH, structure, targets, or feasibility.", color = MutedGray)
+                Text(
+                    "Chart presentation is disabled until current canonical market data is available. This screen never computes READY, WATCH, structure, targets, or feasibility.",
+                    color = MutedGray
+                )
             }
         }
     }
 }
 
 @Composable
-private fun PortScreen(padding: PaddingValues) {
+private fun PortScreen(padding: PaddingValues, runtimeState: RuntimeUiState) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { BrandHeader("PORT", "CAPITAL PROTECTION FIRST · PAPER ONLY") }
+        item { RuntimeStatePanel(runtimeState) }
         item {
             MonoPanel {
                 Text("PORTFOLIO RISK ENGINE", style = MaterialTheme.typography.titleMedium)
@@ -255,13 +241,14 @@ private fun PortScreen(padding: PaddingValues) {
 }
 
 @Composable
-private fun AlertsScreen(padding: PaddingValues) {
+private fun AlertsScreen(padding: PaddingValues, runtimeState: RuntimeUiState) {
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { BrandHeader("ALERTS", "CANONICAL TRANSITIONS ONLY") }
+        item { RuntimeStatePanel(runtimeState) }
         item {
             MonoPanel {
                 Text("ALERT ENGINE V2", style = MaterialTheme.typography.titleMedium)
@@ -279,7 +266,7 @@ private fun AlertsScreen(padding: PaddingValues) {
 }
 
 @Composable
-private fun SystemScreen(padding: PaddingValues) {
+private fun SystemScreen(padding: PaddingValues, runtimeState: RuntimeUiState) {
     val state = mockSystemState
     val context = LocalContext.current.applicationContext
     val controller = remember(context) { TransportSmokeController(context) }
@@ -297,6 +284,7 @@ private fun SystemScreen(padding: PaddingValues) {
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { BrandHeader("SYSTEM", "STEP 5 · ROOM / PERSISTENCE / RECOVERY") }
+        item { RuntimeStatePanel(runtimeState) }
         item {
             MonoPanel {
                 SystemRow("Monitoring", state.monitoring.name)
