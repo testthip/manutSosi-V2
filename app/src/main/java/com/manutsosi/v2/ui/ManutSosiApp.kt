@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -66,24 +65,6 @@ private enum class Tab(val label: String, val glyph: String) {
     ALERTS("ALERTS", "A"),
     SYSTEM("SYSTEM", "S")
 }
-
-private data class DiscoverFixture(
-    val symbol: String,
-    val price: String,
-    val change24h: String,
-    val status: String,
-    val timeframe15m: String,
-    val timeframe1h: String
-)
-
-private val discoverFixtures = listOf(
-    DiscoverFixture("PEPEUSDT", "0.0000124", "+12.4%", "READY", "BULL", "BULL"),
-    DiscoverFixture("DOGEUSDT", "0.1587", "+3.2%", "WATCH", "BULL", "BULL"),
-    DiscoverFixture("SHIBUSDT", "0.0000081", "-1.1%", "NO_SETUP", "NEUT", "BEAR"),
-    DiscoverFixture("FLOKIUSDT", "0.000112", "+5.6%", "READY", "BULL", "NEUT"),
-    DiscoverFixture("BONKUSDT", "0.000021", "+2.3%", "WATCH", "BULL", "BULL"),
-    DiscoverFixture("WIFUSDT", "0.8431", "-4.7%", "BLOCKED", "BEAR", "BEAR")
-)
 
 @Composable
 fun ManutSosiApp() {
@@ -165,46 +146,29 @@ private fun DiscoverScreen(padding: PaddingValues) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item {
-            BrandHeader("DISCOVER", "FIND OPPORTUNITIES · UI FIXTURE ONLY")
-        }
+        item { BrandHeader("DISCOVER", "CANDIDATE EVIDENCE · FAIL CLOSED") }
         item {
             MonoPanel {
-                Text("SEARCH SYMBOL…", color = MutedGray)
-                HorizontalDivider(color = FrameGray, modifier = Modifier.padding(vertical = 8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    MiniChip("ALL", selected = true)
-                    MiniChip("MEME")
-                    MiniChip("L1")
-                    MiniChip("DEFI")
-                }
-            }
-        }
-        item {
-            Row(modifier = Modifier.fillMaxWidth()) {
-                Text("SYMBOL", modifier = Modifier.weight(1.45f), style = MaterialTheme.typography.labelSmall)
-                Text("PRICE", modifier = Modifier.weight(1.1f), style = MaterialTheme.typography.labelSmall)
-                Text("24H", modifier = Modifier.weight(0.8f), style = MaterialTheme.typography.labelSmall)
-                Text("STATUS", modifier = Modifier.weight(1.05f), style = MaterialTheme.typography.labelSmall)
-            }
-            HorizontalDivider(color = Color.White, modifier = Modifier.padding(top = 6.dp))
-        }
-        items(discoverFixtures) { row ->
-            Column {
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(row.symbol, modifier = Modifier.weight(1.45f), fontWeight = FontWeight.Bold)
-                    Text(row.price, modifier = Modifier.weight(1.1f), style = MaterialTheme.typography.bodySmall)
-                    Text(row.change24h, modifier = Modifier.weight(0.8f), style = MaterialTheme.typography.bodySmall)
-                    Box(modifier = Modifier.weight(1.05f)) { StatusChip(row.status) }
-                }
-                Text("15m ${row.timeframe15m}  ·  1h ${row.timeframe1h}", style = MaterialTheme.typography.labelSmall, color = MutedGray)
-                HorizontalDivider(color = FrameGray, modifier = Modifier.padding(top = 8.dp))
+                Text("DISCOVERY ENGINE", style = MaterialTheme.typography.titleMedium)
+                Text("RUNTIME PROMOTION BLOCKED", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Pattern, SURGE, MTF and data-quality logic are implemented, but candidates are not presented as current Market setups until canonical Market authoring is verified.",
+                    color = MutedGray
+                )
             }
         }
         item {
             MonoPanel {
-                Text("WHAT CHANGED", style = MaterialTheme.typography.titleMedium)
-                Text("UI shell only. Discovery does not author READY. Canonical Market Engine remains the future authority after parity port.", color = MutedGray)
+                Text("CANONICAL MARKET", style = MaterialTheme.typography.titleMedium)
+                Text("UNAVAILABLE", style = MaterialTheme.typography.headlineMedium)
+                Text("ORACLE_PARITY_UNVERIFIED", color = MutedGray)
+                Text("No READY / WATCH / NO_SETUP result is fabricated in this state.", color = MutedGray)
+            }
+        }
+        item {
+            MonoPanel {
+                Text("DATA QUALITY", style = MaterialTheme.typography.titleMedium)
+                Text("Only fresh, complete, closed-bar candidates may be forwarded to Market. Stale, missing, or insufficient history is suppressed.", color = MutedGray)
             }
         }
     }
@@ -267,20 +231,24 @@ private fun PortScreen(padding: PaddingValues) {
         item { BrandHeader("PORT", "CAPITAL PROTECTION FIRST · PAPER ONLY") }
         item {
             MonoPanel {
-                Text("PORTFOLIO ENGINE", style = MaterialTheme.typography.titleMedium)
-                Text("NOT PORTED", style = MaterialTheme.typography.headlineMedium)
-                Text("No position, P&L, Capital Floor, TP1/TP2 or trailing value shown here is fabricated.", color = MutedGray)
+                Text("PORTFOLIO RISK ENGINE", style = MaterialTheme.typography.titleMedium)
+                Text("POLICY READY · RUNTIME INPUT BLOCKED", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Risk-distance sizing, capital floor, concentration limits and add-to-winner policy are implemented. No risk permission is shown without a canonical Market snapshot.",
+                    color = MutedGray
+                )
             }
         }
         item {
             TwoMetricRow("CASH", "—", "EQUITY", "—")
             Spacer(Modifier.height(8.dp))
-            TwoMetricRow("CAPITAL FLOOR", "—", "RISK PERMISSION", "—")
+            TwoMetricRow("CAPITAL FLOOR", "—", "RISK PERMISSION", "UNAVAILABLE")
         }
         item {
             MonoPanel {
-                Text("LOCKED RC1 POLICY TO PORT LATER", style = MaterialTheme.typography.titleMedium)
-                Text("PAPER ONLY · TP1/TP2 50/50 · PROTECTIVE_STOP_FIRST · structure trailing after TP1 · one position per symbol", color = MutedGray)
+                Text("EXECUTION SIMULATOR", style = MaterialTheme.typography.titleMedium)
+                Text("PAPER ONLY", style = MaterialTheme.typography.headlineMedium)
+                Text("Simulation requires Portfolio ALLOWED. No live order or authenticated trading path exists.", color = MutedGray)
             }
         }
     }
@@ -293,25 +261,20 @@ private fun AlertsScreen(padding: PaddingValues) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item { BrandHeader("ALERTS", "RELEVANT · DEDUPED · ACTIONABLE") }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                MiniChip("ALL", true)
-                MiniChip("READY")
-                MiniChip("TARGET")
-                MiniChip("SYSTEM")
-            }
-        }
+        item { BrandHeader("ALERTS", "CANONICAL TRANSITIONS ONLY") }
         item {
             MonoPanel {
-                Text("NATIVE ALERT ENGINE", style = MaterialTheme.typography.titleMedium)
-                Text("NOT WIRED", style = MaterialTheme.typography.headlineMedium)
-                Text("Notification permission, vibration, cooldown, dedupe, mute and deep links remain a later step. No mock READY alerts are emitted.", color = MutedGray)
+                Text("ALERT ENGINE V2", style = MaterialTheme.typography.titleMedium)
+                Text("POLICY READY · INPUT UNAVAILABLE", style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    "Transition, dedupe and cooldown logic are implemented. Production alert evaluation requires a canonical Market snapshot, so no READY alert is emitted while parity is unverified.",
+                    color = MutedGray
+                )
             }
         }
-        item { AlertShellRow("SYSTEM", "Transport smoke evidence is available in SYSTEM", "LOCAL") }
-        item { AlertShellRow("READY", "Waiting for canonical Market Engine port", "BLOCKED") }
-        item { AlertShellRow("TARGET", "Waiting for Portfolio/Alert integration", "BLOCKED") }
+        item { AlertShellRow("SYSTEM", "Transport and recovery diagnostics remain available in SYSTEM", "LOCAL") }
+        item { AlertShellRow("MARKET", "Canonical snapshot unavailable", "BLOCKED") }
+        item { AlertShellRow("ALERT", "No canonical transition to evaluate", "SUPPRESSED") }
     }
 }
 
