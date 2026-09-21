@@ -19,6 +19,7 @@ include(":engine:fundamental")
 include(":engine:valuation")
 include(":engine:sentiment")
 include(":engine:research")
+include(":engine:execution")
 
 include(":data:binance")
 include(":data:local")
