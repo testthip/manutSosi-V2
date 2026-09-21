@@ -8,9 +8,9 @@ import com.manutsosi.v2.contracts.RecoveryState
 import com.manutsosi.v2.discovery.DiscoveryCandidateEnvelope
 import com.manutsosi.v2.discovery.DiscoveryDataQualityPolicy
 import com.manutsosi.v2.discovery.DiscoverySignal
+import com.manutsosi.v2.discovery.toMarketHandoffOrNull
 import com.manutsosi.v2.market.CanonicalDecisionSnapshot
 import com.manutsosi.v2.market.EvidenceSummary
-import com.manutsosi.v2.market.MarketAvailabilityInput
 import com.manutsosi.v2.market.MarketDirection
 import com.manutsosi.v2.market.MarketRuntimeAvailability
 import com.manutsosi.v2.market.ResistanceAssessment
@@ -76,18 +76,17 @@ class EndToEndPipelineIntegrationTest {
             discoveredAtMs = 1_000L
         )
         assertTrue(discovery.mayForwardToMarket)
+        val handoff = requireNotNull(discovery.toMarketHandoffOrNull())
 
-        val market = MarketRuntimeAvailability.evaluate(
-            MarketAvailabilityInput(
-                recoveryState = RecoveryState.ACTIVE,
-                unresolvedGaps = 0,
-                freshness = Freshness.FRESH,
-                symbolTradable = true,
-                contextRequired = true,
-                contextAvailable = true,
-                contextHardBlocked = false,
-                evaluatedAtMs = 1_000L
-            )
+        val market = MarketRuntimeAvailability.evaluateCandidate(
+            candidate = handoff,
+            recoveryState = RecoveryState.ACTIVE,
+            unresolvedGaps = 0,
+            symbolTradable = true,
+            contextRequired = true,
+            contextAvailable = true,
+            contextHardBlocked = false,
+            evaluatedAtMs = 1_000L
         )
 
         assertTrue(market.mayEvaluateTechnicalEvidence)
