@@ -1,6 +1,7 @@
 package com.manutsosi.v2.market
 
 import com.manutsosi.v2.contracts.Freshness
+import com.manutsosi.v2.contracts.MarketCandidateHandoff
 import com.manutsosi.v2.contracts.RecoveryState
 
 /**
@@ -49,6 +50,28 @@ data class MarketAvailabilityInput(
  * The parity state is fixed internally to UNVERIFIED; callers cannot override it.
  */
 object MarketRuntimeAvailability {
+    fun evaluateCandidate(
+        candidate: MarketCandidateHandoff,
+        recoveryState: RecoveryState,
+        unresolvedGaps: Int,
+        symbolTradable: Boolean,
+        contextRequired: Boolean,
+        contextAvailable: Boolean,
+        contextHardBlocked: Boolean,
+        evaluatedAtMs: Long
+    ): MarketAvailabilityView = evaluate(
+        MarketAvailabilityInput(
+            recoveryState = recoveryState,
+            unresolvedGaps = unresolvedGaps,
+            freshness = candidate.freshness,
+            symbolTradable = symbolTradable,
+            contextRequired = contextRequired,
+            contextAvailable = contextAvailable,
+            contextHardBlocked = contextHardBlocked,
+            evaluatedAtMs = evaluatedAtMs
+        )
+    )
+
     fun evaluate(input: MarketAvailabilityInput): MarketAvailabilityView {
         val decision = Rc1MarketPromotionGate.evaluate(
             runtime = RuntimeGateInput(
