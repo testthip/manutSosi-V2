@@ -42,9 +42,9 @@ class AuditHardeningGateTest {
     }
 
     @Test
-    fun V09_P2D_009_androidArtifactIdentifiesV09DevelopmentLine() {
+    fun V09_P2D_009_androidArtifactIdentifiesV10DeliveryLine() {
         val appBuild = read("app/build.gradle.kts")
-        assertTrue(appBuild.contains("versionName = \"0.9.0-dev\""))
-        assertTrue(appBuild.contains("versionCode = 5"))
+        assertTrue(appBuild.contains("versionName = \"0.10.0-rc1-blocked\""))
+        assertTrue(appBuild.contains("versionCode = 6"))
     }
 }
