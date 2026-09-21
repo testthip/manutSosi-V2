@@ -15,7 +15,10 @@ include(":engine:market")
 include(":engine:discovery")
 include(":engine:portfolio")
 include(":engine:alert")
+include(":engine:fundamental")
+include(":engine:valuation")
+include(":engine:sentiment")
+include(":engine:research")
 
 include(":data:binance")
-
 include(":data:local")
