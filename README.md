@@ -65,3 +65,8 @@ P2F freezes the remaining legacy `MarketDecision` operational consumers to the k
 ## v0.10 P3A — supporting engines foundation
 
 P3A extends the same manutSosi V2 project with four non-authoritative intelligence modules: `:engine:fundamental`, `:engine:valuation`, `:engine:sentiment`, and `:engine:research`. These modules produce evidence/reports only and are prevented by CI from owning Market setup states or trading actions. The Core Decision Path remains Discovery → Market → Portfolio → Execution → Alert.
+
+
+## v0.10 P3B — Discovery upgrade
+
+P3B upgrades `:engine:discovery` with event lifecycle (ENTERED/STILL_ACTIVE/LEFT), typed chart-pattern candidates, multi-timeframe alignment evidence, and a What Changed delta engine. Discovery remains non-authoritative: it finds/ranks candidates but cannot create Market setup state or trading actions.
