@@ -1,0 +1,72 @@
+[
+ {
+  "at": "2026-12-26T22:55Z",
+  "engine": "858e3c949cfb",
+  "cfgId": "slAtr1.5_regime-on",
+  "boundaries": [
+   {
+    "t": "2026-12-26T00:00Z",
+    "evaluated": 30,
+    "READY": 0,
+    "WATCH": 5,
+    "NO_SETUP": 25,
+    "UNAVAILABLE": 0,
+    "busy": 0,
+    "regime": "BEAR"
+   },
+   {
+    "t": "2026-12-26T04:00Z",
+    "evaluated": 30,
+    "READY": 0,
+    "WATCH": 0,
+    "NO_SETUP": 30,
+    "UNAVAILABLE": 0,
+    "busy": 0,
+    "regime": "BEAR"
+   },
+   {
+    "t": "2026-12-26T08:00Z",
+    "evaluated": 30,
+    "READY": 0,
+    "WATCH": 2,
+    "NO_SETUP": 28,
+    "UNAVAILABLE": 0,
+    "busy": 0,
+    "regime": "BEAR"
+   },
+   {
+    "t": "2026-12-26T12:00Z",
+    "evaluated": 30,
+    "READY": 0,
+    "WATCH": 1,
+    "NO_SETUP": 29,
+    "UNAVAILABLE": 0,
+    "busy": 0,
+    "regime": "BEAR"
+   },
+   {
+    "t": "2026-12-26T16:00Z",
+    "evaluated": 30,
+    "READY": 0,
+    "WATCH": 0,
+    "NO_SETUP": 30,
+    "UNAVAILABLE": 0,
+    "busy": 0,
+    "regime": "BEAR"
+   },
+   {
+    "t": "2026-12-26T20:00Z",
+    "evaluated": 30,
+    "READY": 0,
+    "WATCH": 1,
+    "NO_SETUP": 29,
+    "UNAVAILABLE": 0,
+    "busy": 0,
+    "regime": "BEAR"
+   }
+  ],
+  "newSignals": [],
+  "closed": [],
+  "errors": []
+ }
+]

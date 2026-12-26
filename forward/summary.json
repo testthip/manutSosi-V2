@@ -1,0 +1,24 @@
+{
+ "updatedAt": "2026-12-26T22:55Z",
+ "engine": "858e3c949cfb",
+ "cfgId": "slAtr1.5_regime-on",
+ "startedAt": null,
+ "weeks": 0,
+ "signals": 0,
+ "closed": 0,
+ "byState": {},
+ "meanR1": null,
+ "meanR15": null,
+ "winRate": null,
+ "research": {
+  "verdict": "NOT_VALIDATED",
+  "meanR1": -0.0822,
+  "ci95": [
+   -0.1933,
+   0.02
+  ]
+ },
+ "status": "COLLECTING",
+ "liveEligible": false,
+ "rule": "LIVE_ELIGIBLE needs a VALIDATED_BACKTEST verdict plus >= 30 closed forward trades over >= 8 weeks with mean R (1x) inside the research 95% CI"
+}
