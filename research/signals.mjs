@@ -30,6 +30,7 @@ for (const [fi, file] of files.entries()) {
   raw.members = memberOf[raw.s] || [];
   if (!raw.members.length) continue;
   const w1 = raw.w1.map(obj), d1 = raw.d1.map(obj), h4 = raw.h4.map(obj), h1 = raw.h1.map(obj);
+  const dead = h1.length > 0 && h1.at(-1).t < END - 2 * 864e5; // data stops early = delisted
   let prev = {}, busyOff = 0, busyOn = 0, lastM = null;
   for (const m of raw.members.sort((a, b) => a - b)) {
     const mEnd = Math.min(END, Date.UTC(new Date(m).getUTCFullYear(), new Date(m).getUTCMonth() + 1, 1));
@@ -53,7 +54,7 @@ for (const [fi, file] of files.entries()) {
       const from = h1.findIndex(b => b.t >= t);
       if (from < 0) continue;
       const res = {};
-      for (const k of [1, 1.5, 2]) res['c' + k] = simulate(x.plan, x.zone, h1, from, { ...cfg, slipIn, slipStop, tpThrough: true, costMult: k });
+      for (const k of [1, 1.5, 2]) res['c' + k] = simulate(x.plan, x.zone, h1, from, { ...cfg, slipIn, slipStop, tpThrough: true, costMult: k, forceCloseAtEnd: dead });
       const c = { sym: raw.s, t, month: m, vol: volOf[raw.s + '@' + m], regime: x.regime, priority: x.priority.final,
         entry: x.plan.entry, sl: x.plan.sl, tp1: x.plan.tp1, tp2: x.plan.tp2, res };
       const endT = res.c1.endT === Infinity ? END : res.c1.endT;
