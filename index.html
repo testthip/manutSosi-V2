@@ -33,8 +33,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .top{padding:20px 16px 8px}
 .top h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800}
 .top p{margin:0;color:var(--mute);font-size:14px}
-.tabs{display:flex;gap:6px;margin-top:14px;border-bottom:1px solid var(--line)}
-.tabs button{border:0;border-radius:0;background:transparent;color:var(--mute);border-bottom:2px solid transparent}
+.tabs{display:flex;gap:2px;margin-top:14px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;border-radius:0;background:transparent;color:var(--mute);border-bottom:2px solid transparent;padding:0 12px;flex:none}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--a)}
 </style>
 <header class="wrap top">
@@ -42,7 +42,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
   <p>สแกน Binance Spot ด้วยเอนจิน MANUSS0SI + แพทเทิร์น 4 ด่าน: คุณภาพข้อมูล → หลักฐาน Discovery → สถานะ Market → แผนและขนาดไม้</p>
   <nav class="tabs" role="tablist">
     <button id="tabScan" role="tab" aria-selected="true">สแกน</button>
-    <button id="tabJournal" role="tab" aria-selected="false">บันทึกผล</button>
+    <button id="tabPaper" role="tab" aria-selected="false">Paper</button>
+    <button id="tabJournal" role="tab" aria-selected="false">บันทึก</button>
     <button id="tabBt" role="tab" aria-selected="false">Backtest</button>
   </nav>
 </header>
@@ -179,6 +180,45 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 .jrow button{min-height:32px;padding:0 10px;font-size:13px;color:var(--mute)}
 .jlist{display:grid;gap:8px;margin-top:12px}
 </style>
+<style>
+.grid select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.prow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.prow .t{font-weight:800;font-size:18px}
+.prow .s{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.prow .r{text-align:right;font-weight:700;font-family:"Red Hat Display",sans-serif}
+.prow .act{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.prow .act button{min-height:36px;padding:0 12px;font-size:14px}
+.pos{color:#16a34a}.neg{color:#dc2626}
+</style>
+<section class="wrap" id="paperView" hidden>
+  <div class="stats" id="pStats"></div>
+  <div class="jbar">
+    <button id="pRefresh">อัปเดตราคา</button>
+    <button id="pNew" class="primary">เปิดออร์เดอร์ใหม่</button>
+    <button id="pReset">รีเซ็ตบัญชี</button>
+    <button id="pResetYes" hidden>ยืนยันรีเซ็ต (เริ่มใหม่ด้วยทุนในหน้าตั้งค่า)</button>
+  </div>
+  <p class="note" id="pMsg">เงินจำลองล้วน ไม่มีการส่งคำสั่งไป Binance · ราคาจริงจาก Binance · ค่าธรรมเนียมและอัตราแลกตามหน้าตั้งค่า</p>
+  <form class="set" id="pForm" hidden>
+    <h2>เปิดออร์เดอร์ (เงินจำลอง)</h2>
+    <div class="grid">
+      <label>เหรียญ<input id="pfSym" autocomplete="off" autocapitalize="characters" placeholder="เช่น PEPE"></label>
+      <label>ประเภท<select id="pfType"><option value="market">Market (ซื้อทันที)</option><option value="limit">Limit (รอราคาลงมา)</option></select></label>
+      <label>ราคา Limit<input id="pfPx" type="number" inputmode="decimal" step="any"></label>
+      <label>จำนวนเงิน (บาท)<input id="pfAmt" type="number" inputmode="decimal"></label>
+      <label>SL (ไม่บังคับ)<input id="pfSl" type="number" inputmode="decimal" step="any"></label>
+      <label>TP1 (ไม่บังคับ)<input id="pfTp1" type="number" inputmode="decimal" step="any"></label>
+      <label>TP2 (ไม่บังคับ)<input id="pfTp2" type="number" inputmode="decimal" step="any"></label>
+    </div>
+    <div class="opts" style="margin-top:12px"><label><input type="checkbox" id="pfHalf" checked> ขายครึ่งที่ TP1 อีกครึ่งที่ TP2</label></div>
+    <p class="note" id="pfInfo"></p>
+    <div class="jbar" style="margin-top:8px"><button type="submit" class="primary">ยืนยันเปิดออร์เดอร์</button><button type="button" id="pfCancel">ยกเลิก</button></div>
+  </form>
+  <div class="sec"><h2>ออร์เดอร์และสถานะที่เปิดอยู่</h2><div class="jlist" id="pOpen"></div></div>
+  <div class="sec"><h2>ประวัติ</h2><div class="jlist" id="pHist"></div></div>
+</section>
+
 <section class="wrap" id="journalView" hidden>
   <div class="stats" id="jstats"></div>
   <div class="jbar">
@@ -827,7 +867,14 @@ const Engine = (() => {
     return runBacktest(L, cfg, start, end, (n, t, s) => onProgress && onProgress(t + n, t * 2, s));
   }
 
-  return { scan, one, outcome, backtest, loadData, runBacktest, universe, syncTime, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
+  async function prices(syms) {
+    if (!syms.length) return {};
+    const d = await get('/api/v3/ticker/price?symbols=' + encodeURIComponent(JSON.stringify(syms)));
+    const m = {};
+    for (const x of d) m[x.symbol] = +x.price;
+    return m;
+  }
+  return { scan, one, outcome, backtest, loadData, runBacktest, universe, syncTime, klines, prices, now, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
 })();
 /*ENGINE-END*/
 
@@ -918,7 +965,7 @@ const Engine = (() => {
         ${pats}${sg}${liqHtml}
         ${r.zone ? `<p class="note">หลักฐานโซน: ${esc(r.zone.kinds.join(' + '))} · ATR 4H ${(r.a4 / r.price * 100).toFixed(2)}% · TP1 อิง ${esc(p.res1.join(' + '))} · ยกเลิกแผนถ้าแท่ง 4H ปิดต่ำกว่า ${fp(r.zone.lo)}</p>` : '<p class="note">ไม่พบโซนที่มีหลักฐานซ้อนกัน 2 อย่างใน 4 ATR ใต้ราคา</p>'}
       </details>
-      <div class="track">${r.bars ? `<button class="open" data-open="${esc(r.sym)}">ดูกราฟ + อธิบายแบบเข้าใจง่าย</button>` : ''}${p.entry && r.status !== 'READY' ? `<button data-track="${esc(r.sym)}" ${inJ ? 'disabled' : ''}>${inJ ? 'อยู่ในบันทึกแล้ว' : 'ติดตามแผนนี้ (paper)'}</button>` : ''}</div>
+      <div class="track">${r.bars ? `<button class="open" data-open="${esc(r.sym)}">ดูกราฟ + อธิบายแบบเข้าใจง่าย</button>` : ''}${r.status !== 'UNAVAILABLE' ? `<button data-paper="${esc(r.sym)}">Paper trade</button>` : ''}${p.entry && r.status !== 'READY' ? `<button data-track="${esc(r.sym)}" ${inJ ? 'disabled' : ''}>${inJ ? 'อยู่ในบันทึกแล้ว' : 'ติดตามแผนนี้ (paper)'}</button>` : ''}</div>
     </article>`;
   }
 
@@ -931,6 +978,8 @@ const Engine = (() => {
     $('list').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">ไม่มีเหรียญที่เข้าเงื่อนไขในตัวกรองนี้ ซึ่งแปลว่ายังไม่มีจังหวะ</p>';
   }
   $('list').addEventListener('click', e => {
+    const pp = e.target.closest('[data-paper]');
+    if (pp) { const r = results.find(x => x.sym === pp.dataset.paper); if (r) openPaperForm(r); return; }
     const op = e.target.closest('[data-open]') || (e.target.closest('.hd') && e.target.closest('.card')?.querySelector('[data-open]'));
     if (op) { location.hash = 'coin-' + op.dataset.open; return; }
     const btn = e.target.closest('[data-track]');
@@ -1110,8 +1159,9 @@ const Engine = (() => {
     $('dSum').textContent = e.sum;
     $('dChk').innerHTML = e.items.map(x => `<li><i class="mk ${x.ok ? 'y' : 'n'}" aria-label="${x.ok ? 'ผ่าน' : 'ไม่ผ่าน'}">${x.ok ? '✓' : '✗'}</i><b>${esc(x.txt)}</b><span>${esc(x.why)}</span></li>`).join('');
     $('dStory').innerHTML = e.story;
-    $('dPlan').innerHTML = e.plan + '<p class="note">เป็นการคำนวณจากกฎของแอป ไม่ใช่คำแนะนำการลงทุน</p>';
-    ['scanView', 'scanList', 'journalView', 'btView'].forEach(id => $(id).hidden = true);
+    $('dPlan').innerHTML = e.plan + (r.status !== 'UNAVAILABLE' ? '<div class="jbar" style="margin-top:8px"><button class="primary" id="dPaper">ทดลองเทรดแผนนี้ด้วยเงินจำลอง</button></div>' : '') + '<p class="note">เป็นการคำนวณจากกฎของแอป ไม่ใช่คำแนะนำการลงทุน</p>';
+    if ($('dPaper')) $('dPaper').onclick = () => { location.hash = ''; setTimeout(() => openPaperForm(r), 0); };
+    ['scanView', 'scanList', 'journalView', 'btView', 'paperView'].forEach(id => $(id).hidden = true);
     document.querySelector('.top').hidden = true;
     $('detail').hidden = false;
     window.scrollTo(0, 0);
@@ -1143,18 +1193,184 @@ const Engine = (() => {
     drawChart();
   });
 
+  // ---------- Paper trading (เงินจำลอง) ----------
+  const PKEY = 'coinscout.paper.v1';
+  const newAccount = () => ({ start: num('sCap'), cash: num('sCap'), pos: [], hist: [], created: Date.now() });
+  let paper = load(PKEY, null) || newAccount(), pBusy = false, pTimer = null;
+  const savePaper = () => store(PKEY, paper);
+  const signB = x => (x >= 0 ? '+' : '−') + baht(Math.abs(x));
+  const pnlClass = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
+
+  function openPaperForm(r) {
+    tab('paper');
+    $('pForm').hidden = false;
+    const p = r && r.plan, c = cfg();
+    $('pfSym').value = r ? r.sym.replace(/USDT$/, '') : '';
+    if (p && p.entry) {
+      $('pfType').value = 'limit'; $('pfPx').value = +p.entry.toPrecision(6);
+      $('pfAmt').value = Math.round(Math.min(paper.cash, p.size || p.riskSize));
+      $('pfSl').value = +p.sl.toPrecision(6); $('pfTp1').value = +p.tp1.toPrecision(6); $('pfTp2').value = +p.tp2.toPrecision(6);
+    } else {
+      $('pfType').value = 'market'; $('pfPx').value = ''; $('pfAmt').value = Math.round(Math.min(paper.cash, c.capital * 0.2));
+      $('pfSl').value = $('pfTp1').value = $('pfTp2').value = '';
+    }
+    $('pForm').dataset.ref = r ? r.price : '';
+    pfInfo();
+    $('pForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function pfInfo() {
+    const c = cfg(), f = c.fee, amt = +$('pfAmt').value || 0;
+    const px = $('pfType').value === 'limit' ? +$('pfPx').value : +$('pForm').dataset.ref || +$('pfPx').value;
+    const sl = +$('pfSl').value, t1 = +$('pfTp1').value, t2 = +$('pfTp2').value;
+    const bits = [`เงินสดคงเหลือ ${baht(paper.cash)} บาท`];
+    if (px > 0 && sl > 0 && sl < px) {
+      const loss = 1 - (sl / px) * (1 - f) ** 2;
+      bits.push(`ถ้าโดน SL เสีย ≈ ${baht(amt * loss)} บาท (${(loss * 100).toFixed(2)}%)`);
+      if (t1 > px) bits.push(`TP1 ได้ ≈ ${baht(amt * ((t1 / px) * (1 - f) ** 2 - 1))} บาท (R:R ${(((t1 / px) * (1 - f) ** 2 - 1) / loss).toFixed(2)})`);
+    } else if (sl >= px && px > 0) bits.push('SL ต้องต่ำกว่าราคาซื้อ');
+    if (!px && $('pfType').value === 'market') bits.push('ราคาซื้อจะใช้ราคาตลาดตอนกดยืนยัน');
+    $('pfInfo').textContent = bits.join(' · ');
+  }
+  ['pfType', 'pfPx', 'pfAmt', 'pfSl', 'pfTp1', 'pfTp2'].forEach(id => $(id).addEventListener('input', pfInfo));
+  $('pNew').onclick = () => openPaperForm(null);
+  $('pfCancel').onclick = () => { $('pForm').hidden = true; };
+
+  function fillPos(o, px, t) {
+    const c = cfg();
+    o.fillPx = px; o.fillT = t; o.status = 'open'; o.rem = 1;
+    o.qty = (o.amt / c.fx) * (1 - c.fee) / px;
+    o.fee = c.fee; o.fx = c.fx;
+  }
+  function exitLeg(o, frac, px, t, why) {
+    const proceeds = o.qty * frac * px * (1 - o.fee) * o.fx;
+    paper.cash += proceeds;
+    o.legs = o.legs || [];
+    o.legs.push({ frac, px, t, why, proceeds });
+    o.rem = +(o.rem - frac).toFixed(6);
+    if (o.rem <= 1e-6) closePos(o, why);
+  }
+  function closePos(o, why) {
+    o.status = 'closed'; o.closedT = o.legs.at(-1).t; o.why = why;
+    o.pnl = o.legs.reduce((a, l) => a + l.proceeds, 0) - o.amt;
+    if (o.sl) { const risk = o.amt - o.qty * o.sl * (1 - o.fee) * o.fx; o.R = risk > 0 ? o.pnl / risk : null; }
+    paper.pos = paper.pos.filter(x => x !== o);
+    paper.hist.unshift(o);
+  }
+  // ไล่แท่งเทียนที่ปิดแล้วตั้งแต่ตรวจครั้งก่อน: Limit ได้ของ / SL / TP (แท่งเดียวแตะทั้งคู่ นับ SL ก่อน)
+  function stepBars(o, bars) {
+    for (const b of bars) {
+      if (o.status === 'closed') return;
+      if (o.status === 'pending') { if (b.l <= o.limit) fillPos(o, Math.min(b.o, o.limit), b.t); else continue; }
+      if (o.sl && b.l <= o.sl) { exitLeg(o, o.rem, Math.min(b.o, o.sl), b.ct, 'SL'); return; }
+      const t1 = o.tp1, t2 = o.tp2 || o.tp1;
+      if (o.half && t1 && !o.tp1Done && b.h >= t1) { o.tp1Done = true; exitLeg(o, Math.min(0.5, o.rem), t1, b.ct, 'TP1'); if (o.status === 'closed') return; }
+      if (t2 && (o.tp1Done || !o.half) && b.h >= t2) { exitLeg(o, o.rem, t2, b.ct, o.half ? 'TP2' : 'TP'); return; }
+    }
+  }
+  async function refreshPaper() {
+    if (pBusy) return;
+    pBusy = true; $('pRefresh').disabled = true;
+    try {
+      await Engine.syncTime();
+      for (const o of [...paper.pos]) {
+        const since = Math.max(o.lastCheck || o.created, o.created);
+        const iv = Engine.now() - since < 3.4 * 864e5 ? '5m' : '1h';
+        const bars = await Engine.klines(o.sym, iv, 1000, since);
+        stepBars(o, bars.filter(b => b.t >= since));
+        if (bars.length) o.lastCheck = bars.at(-1).ct + 1;
+      }
+      const m = await Engine.prices([...new Set(paper.pos.map(o => o.sym))]);
+      for (const o of paper.pos) if (m[o.sym]) o.mark = m[o.sym];
+      paper.lastRefresh = Date.now();
+      savePaper();
+      $('pMsg').textContent = `อัปเดตล่าสุด ${new Date().toLocaleTimeString('th-TH')} · เงินจำลองล้วน ไม่มีการส่งคำสั่งไป Binance`;
+    } catch (e) { $('pMsg').textContent = 'อัปเดตราคาไม่สำเร็จ: ' + e.message; }
+    pBusy = false; $('pRefresh').disabled = false;
+    renderPaper();
+  }
+  function renderPaper() {
+    const openVal = paper.pos.reduce((a, o) => a + (o.status === 'open' ? o.qty * o.rem * (o.mark || o.fillPx) * (1 - o.fee) * o.fx : o.amt), 0);
+    const eq = paper.cash + openVal, pnl = eq - paper.start;
+    const closed = paper.hist, wins = closed.filter(o => o.pnl > 0);
+    const Rs = closed.map(o => o.R).filter(x => x != null);
+    $('pStats').innerHTML = [
+      ['มูลค่าพอร์ต', baht(eq) + ' ฿'],
+      ['กำไร/ขาดทุนรวม', `<span class="${pnlClass(pnl)}">${signB(pnl)} (${(pnl / paper.start * 100).toFixed(2)}%)</span>`],
+      ['เงินสด', baht(paper.cash) + ' ฿'],
+      ['ปิดแล้ว · ชนะ', `${closed.length} · ${closed.length ? Math.round(wins.length / closed.length * 100) + '%' : '-'}`],
+      ['R เฉลี่ย', Rs.length ? (Rs.reduce((a, x) => a + x, 0) / Rs.length).toFixed(2) : '-']
+    ].map(([b, v]) => `<div><b>${b}</b><span>${v}</span></div>`).join('');
+    $('pOpen').innerHTML = paper.pos.length ? paper.pos.map(o => {
+      const base = o.sym.replace(/USDT$/, '');
+      if (o.status === 'pending') return `<div class="prow"><div><span class="t">${esc(base)}</span> <span class="s">รอซื้อ Limit ${fp(o.limit)} · ${baht(o.amt)} ฿</span></div><div class="r">${fp(o.mark)}</div>
+        <div class="s">SL ${fp(o.sl)} · TP1 ${fp(o.tp1)} · TP2 ${fp(o.tp2)} · สั่งเมื่อ ${new Date(o.created).toLocaleString('th-TH')}</div><div></div>
+        <div class="act"><button data-pcancel="${esc(o.id)}">ยกเลิกออร์เดอร์</button></div></div>`;
+      const val = o.qty * o.rem * (o.mark || o.fillPx) * (1 - o.fee) * o.fx, got = (o.legs || []).reduce((a, l) => a + l.proceeds, 0);
+      const up = val + got - o.amt;
+      return `<div class="prow"><div><span class="t">${esc(base)}</span> <span class="s">ถืออยู่ ${o.rem < 1 ? Math.round(o.rem * 100) + '% (ขายแล้วบางส่วน)' : ''} · ซื้อที่ ${fp(o.fillPx)}</span></div>
+        <div class="r ${pnlClass(up)}">${signB(up)} ฿<br><small>${(up / o.amt * 100).toFixed(2)}%</small></div>
+        <div class="s">ตอนนี้ ${fp(o.mark)} · SL ${fp(o.sl)} · TP1 ${fp(o.tp1)} · TP2 ${fp(o.tp2)} · ลงไป ${baht(o.amt)} ฿</div><div></div>
+        <div class="act"><button data-pclose="${esc(o.id)}">ขายทั้งหมดที่ราคาตลาด</button></div></div>`;
+    }).join('') : '<p class="empty">ยังไม่มีออร์เดอร์ กด "เปิดออร์เดอร์ใหม่" หรือกด Paper trade จากการ์ดในหน้าสแกน</p>';
+    const WHY = { SL: 'โดน SL', TP1: 'ถึง TP1', TP2: 'ถึง TP2', TP: 'ถึง TP', manual: 'ขายเอง' };
+    $('pHist').innerHTML = paper.hist.length ? paper.hist.slice(0, 50).map(o => `<div class="prow">
+        <div><span class="t">${esc(o.sym.replace(/USDT$/, ''))}</span> <span class="s">${esc((o.legs || []).map(l => WHY[l.why] || l.why).join(' → '))}</span></div>
+        <div class="r ${pnlClass(o.pnl)}">${signB(o.pnl)} ฿${o.R != null ? `<br><small>${o.R >= 0 ? '+' : ''}${o.R.toFixed(2)}R</small>` : ''}</div>
+        <div class="s">ซื้อ ${fp(o.fillPx)} · ${new Date(o.fillT).toLocaleString('th-TH')} → ${new Date(o.closedT).toLocaleString('th-TH')}</div><div></div></div>`).join('') : '<p class="empty">ยังไม่มีไม้ที่ปิด</p>';
+  }
+  $('pForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const c = cfg(), sym = $('pfSym').value.trim().toUpperCase().replace(/USDT$/, '') + 'USDT';
+    const amt = +$('pfAmt').value, type = $('pfType').value, limit = +$('pfPx').value;
+    const sl = +$('pfSl').value || null, tp1 = +$('pfTp1').value || null, tp2 = +$('pfTp2').value || null;
+    if (!(amt > 0) || amt > paper.cash) { $('pfInfo').textContent = `จำนวนเงินต้องมากกว่า 0 และไม่เกินเงินสด ${baht(paper.cash)} บาท`; return; }
+    if (type === 'limit' && !(limit > 0)) { $('pfInfo').textContent = 'ใส่ราคา Limit ก่อน'; return; }
+    let mark;
+    try { await Engine.syncTime(); mark = (await Engine.prices([sym]))[sym]; } catch (err) { mark = null; }
+    if (!mark) { $('pfInfo').textContent = 'ไม่พบเหรียญนี้ใน USDT Spot'; return; }
+    const buyPx = type === 'market' ? mark : limit;
+    if (sl && sl >= buyPx) { $('pfInfo').textContent = 'SL ต้องต่ำกว่าราคาซื้อ'; return; }
+    const t = Engine.now();
+    const o = { id: sym + '-' + Math.round(t), sym, type, limit, amt, sl, tp1, tp2, half: $('pfHalf').checked, created: Math.round(t), lastCheck: Math.round(t), status: 'pending', mark };
+    paper.cash -= amt;
+    if (type === 'market' || limit >= mark) fillPos(o, type === 'market' ? mark : Math.min(limit, mark), Math.round(t));
+    paper.pos.unshift(o);
+    savePaper();
+    $('pForm').hidden = true;
+    $('pMsg').textContent = o.status === 'open' ? `ซื้อ ${sym.replace('USDT', '')} ที่ ${fp(o.fillPx)} แล้ว (เงินจำลอง)` : `ตั้ง Limit ${sym.replace('USDT', '')} ที่ ${fp(limit)} แล้ว รอราคาลงมา`;
+    renderPaper();
+  });
+  $('pOpen').addEventListener('click', async e => {
+    const cid = e.target.closest('[data-pcancel]')?.dataset.pcancel;
+    if (cid) { const o = paper.pos.find(x => x.id === cid); if (o) { paper.cash += o.amt; paper.pos = paper.pos.filter(x => x !== o); savePaper(); renderPaper(); } return; }
+    const xid = e.target.closest('[data-pclose]')?.dataset.pclose;
+    if (!xid) return;
+    const o = paper.pos.find(x => x.id === xid);
+    if (!o) return;
+    e.target.disabled = true;
+    try { const px = (await Engine.prices([o.sym]))[o.sym]; if (px) { exitLeg(o, o.rem, px, Engine.now(), 'manual'); savePaper(); } } catch (err) { $('pMsg').textContent = 'ดึงราคาไม่สำเร็จ ลองใหม่'; }
+    renderPaper();
+  });
+  $('pRefresh').onclick = refreshPaper;
+  $('pReset').onclick = () => { $('pResetYes').hidden = false; };
+  $('pResetYes').onclick = () => { paper = newAccount(); savePaper(); $('pResetYes').hidden = true; renderPaper(); };
+  pTimer = setInterval(() => { if (!$('paperView').hidden && !document.hidden && paper.pos.length) refreshPaper(); }, 30000);
+
   // ---------- Tabs & controls ----------
   let curTab = 'scan';
   function tab(t) {
     curTab = t;
-    $('tabScan').setAttribute('aria-selected', t === 'scan'); $('tabJournal').setAttribute('aria-selected', t === 'journal'); $('tabBt').setAttribute('aria-selected', t === 'bt');
+    $('tabScan').setAttribute('aria-selected', t === 'scan'); $('tabPaper').setAttribute('aria-selected', t === 'paper'); $('tabJournal').setAttribute('aria-selected', t === 'journal'); $('tabBt').setAttribute('aria-selected', t === 'bt');
     $('scanView').hidden = $('scanList').hidden = t !== 'scan';
+    $('paperView').hidden = t !== 'paper';
     $('journalView').hidden = t !== 'journal';
     $('btView').hidden = t !== 'bt';
     if (t === 'journal') renderJournal();
     if (t === 'bt') drawCurve();
+    if (t === 'paper') { renderPaper(); refreshPaper(); }
   }
   $('tabScan').onclick = () => tab('scan');
+  $('tabPaper').onclick = () => tab('paper');
   $('tabJournal').onclick = () => tab('journal');
   $('tabBt').onclick = () => tab('bt');
 
