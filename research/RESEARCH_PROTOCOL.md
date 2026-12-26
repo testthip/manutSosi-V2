@@ -93,3 +93,25 @@ Verdict:
 
 Every configuration, fold, cost level and benchmark is written to `research/validation.json`
 together with this protocol version. Nothing is dropped from the report.
+
+## 9. Amendment v1.1 (2026-12-26, before any outcome statistic was computed)
+
+Prompted by an external code audit (`coinscout_gaps.py`, 16 findings). At the time of this amendment
+the pipeline had produced candidate *counts* per configuration only; no win rate, R, return or
+drawdown of the multi-year test had been computed or looked at.
+
+1. **Data fix.** Leveraged tokens are now detected as sibling pairs (`XUP`/`XDOWN`, `XBULL`/`XBEAR`)
+   instead of any name ending in UP/DOWN/BULL/BEAR, which had wrongly excluded real coins (JUP, SYRUP).
+2. **Portfolio rules replace section 4** with the limits of MANUSS0SI `PortfolioRiskEngineV1`:
+   - risk 1% of current equity per trade, sized from the **actual fill price** including costs;
+   - total open risk ≤ 4% of equity (so at most 4 positions at full risk);
+   - cash floor 20%: total cost of open positions ≤ 80% of equity;
+   - one position per symbol; position value ≤ 25% of equity (the size is capped down, not rejected,
+     so the signal set stays the same);
+   - unchanged: no leverage, −3% daily-loss pause, 7-day pause after a 15% drawdown.
+3. **Two more acceptance criteria**, added to section 7 (all must still hold):
+   5. Profit factor of the OOS stream at 1.5× costs ≥ 1.1.
+   6. Mean net R at 1× costs > 0 in **each** BTC regime (BULL / BEAR, by BTC daily close vs EMA50)
+      that has ≥ 30 OOS trades.
+4. **Extra reporting** (no effect on the verdict): results by exit type, by regime, by year, share of
+   total R from the five best symbols, and actual-vs-planned risk at fill.
