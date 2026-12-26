@@ -131,6 +131,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .plan div{background:var(--bg);border-radius:10px;padding:8px 10px}
 .plan b{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .plan span{font-size:16px;font-weight:700;font-family:"Red Hat Display",sans-serif}
+.plan small{display:block;font-size:12px;font-weight:600;margin-top:2px}
 .up{color:var(--a)}.dn{color:var(--red)}
 .fails{margin-top:10px;font-size:13px;color:#ffb3a5}
 details{margin-top:10px}
@@ -656,9 +657,10 @@ const Engine = (() => {
     const planHtml = p.entry ? `<div class="plan">
         <div><b>โซนเข้า</b><span>${fp(r.zone.lo)}–${fp(r.zone.hi)}</span></div>
         <div><b>จุดเข้า (Limit)</b><span>${fp(p.entry)}</span></div>
-        <div><b>SL</b><span class="dn">${fp(p.sl)}</span></div>
-        <div><b>TP1 / TP2</b><span class="up">${fp(p.tp1)} / ${fp(p.tp2)}</span></div>
-        <div><b>R:R สุทธิ</b><span>${p.rr1.toFixed(2)} / ${p.rr2.toFixed(2)}</span></div>
+        <div><b>SL</b><span class="dn">${fp(p.sl)}</span><small class="dn">${pct(p.sl / p.entry - 1)} · สุทธิ −${(p.loss * 100).toFixed(2)}%</small></div>
+        <div><b>TP1</b><span class="up">${fp(p.tp1)}</span><small class="up">${pct(p.tp1 / p.entry - 1)} · สุทธิ ${pct(p.w1p)}</small></div>
+        <div><b>TP2</b><span class="up">${fp(p.tp2)}</span><small class="up">${pct(p.tp2 / p.entry - 1)} · สุทธิ ${pct(p.w2p)}</small></div>
+        <div><b>R:R สุทธิ TP1 / TP2</b><span>${p.rr1.toFixed(2)} / ${p.rr2.toFixed(2)}</span></div>
         ${p.size ? `<div><b>ขนาดไม้</b><span>${baht(p.size)} ฿</span></div><div><b>ได้ TP1 / เสีย SL</b><span><span class="up">+${baht(p.size * p.w1p)}</span> / <span class="dn">−${baht(p.size * p.loss)}</span></span></div>` : ''}
       </div>` : '';
     const liqHtml = L ? `<p class="note">สภาพคล่อง: spread ${(L.spread * 100).toFixed(2)}% · slippage ซื้อ 100 USDT ${L.slip100 == null ? 'ไม่พอ' : (L.slip100 * 100).toFixed(2) + '%'}${L.slipSize != null ? ` · ที่ขนาดไม้ ${(L.slipSize * 100).toFixed(2)}%` : ''} · ความลึก ±2% $${baht(L.depth)} ${L.fails.length ? `<span class="bad">(${esc(L.fails.join(', '))})</span>` : '<span class="ok">(ผ่าน)</span>'}</p>` : '';
@@ -711,7 +713,7 @@ const Engine = (() => {
     $('jlist').innerHTML = journal.length ? journal.map(j => `<div class="jrow">
         <div><span class="t">${esc(j.sym.replace(/USDT$/, ''))}</span> <span class="s">${esc(j.status)}${j.auto ? '' : ' · ติดตามเอง'} · ${new Date(j.ts).toLocaleString('th-TH')}</span></div>
         <div class="r ${j.state === 'win' ? 'up' : j.state === 'loss' ? 'dn' : ''}">${label[j.state] || esc(j.state)}${j.R != null ? ` ${j.R >= 0 ? '+' : ''}${j.R.toFixed(2)}R` : ''}</div>
-        <div class="s">เข้า ${fp(j.entry)} · SL ${fp(j.sl)} · TP1 ${fp(j.tp1)}</div>
+        <div class="s">เข้า ${fp(j.entry)} · SL ${fp(j.sl)} (${pct(j.sl / j.entry - 1)}) · TP1 ${fp(j.tp1)} (${pct(j.tp1 / j.entry - 1)})</div>
         <div><button data-del="${esc(j.id)}">ลบ</button></div>
       </div>`).join('') : '<p class="empty">ยังไม่มีบันทึก สแกนแล้วสัญญาณ READY จะถูกบันทึกเอง</p>';
   }
