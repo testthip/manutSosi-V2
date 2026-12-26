@@ -128,12 +128,12 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .meter{flex:1;height:8px;background:var(--bg);border-radius:8px;position:relative;overflow:hidden}
 .meter i{position:absolute;inset:0 auto 0 0;background:var(--a);border-radius:8px}
 .meter b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
-.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:12px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:8px;margin-top:12px}
 .plan div{background:var(--bg);border-radius:10px;padding:8px 10px}
-.plan b{display:block;font-size:12px;color:var(--mute);font-weight:400}
-.plan span{font-size:16px;font-weight:700;font-family:"Red Hat Display",sans-serif}
-.plan small{display:block;font-size:12px;font-weight:600;margin-top:2px}
-.up{color:var(--a)}.dn{color:var(--red);font-style:italic}
+.plan b{display:block;font-size:12px;color:var(--mute);font-weight:400;line-height:1.35}
+.plan span{display:block;font-size:15px;font-weight:700;font-family:"Red Hat Display",sans-serif;overflow-wrap:anywhere;line-height:1.3}
+.plan small{display:block;font-size:12px;font-weight:600;margin-top:2px;line-height:1.35;overflow-wrap:anywhere}
+.up{color:var(--a)}.dn{color:var(--red)}
 .fails{margin-top:10px;font-size:13px;color:var(--c)}
 details{margin-top:10px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
@@ -157,8 +157,8 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 <style>
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:16px 0}
 .stats div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
-.stats b{display:block;font-size:12px;color:var(--mute);font-weight:400}
-.stats span{font-size:24px;font-weight:800;font-family:"Red Hat Display",sans-serif}
+.stats b{display:block;font-size:12px;color:var(--mute);font-weight:400;line-height:1.35}
+.stats span{display:block;font-size:22px;font-weight:800;font-family:"Red Hat Display",sans-serif;overflow-wrap:anywhere;line-height:1.25}
 .jbar{display:flex;gap:8px;flex-wrap:wrap}
 .jrow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .jrow .t{font-weight:700}
@@ -242,7 +242,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
     <button data-tf="1D" aria-pressed="false">1 วัน</button>
   </div>
   <div id="chartBox"></div>
-  <div class="legend"><span><i style="background:#111"></i>ขายทำกำไร (TP)</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 5px,transparent 5px 8px)"></i>จุดรอซื้อ</span><span><i style="background:repeating-linear-gradient(90deg,#555 0 2px,transparent 2px 4px);height:4px"></i>ตัดขาดทุน (SL)</span><span><i style="background:rgba(0,0,0,.12);height:10px"></i>โซนแนวรับ</span><span><i style="background:#9a9a9a"></i>ราคาตอนนี้</span><span>แท่งขาว = ขึ้น · แท่งดำ = ลง</span></div>
+  <div class="legend"><span><i style="background:#16a34a"></i>ขายทำกำไร (TP)</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 5px,transparent 5px 8px)"></i>จุดรอซื้อ</span><span><i style="background:#dc2626"></i>ตัดขาดทุน (SL)</span><span><i style="background:rgba(0,0,0,.12);height:10px"></i>โซนแนวรับ</span><span><i style="background:#9a9a9a"></i>ราคาตอนนี้</span></div>
   <div class="sec"><h2>เช็กลิสต์เงื่อนไข</h2><ul class="chk" id="dChk"></ul></div>
   <div class="sec story"><h2>กราฟกำลังบอกอะไร</h2><div id="dStory"></div></div>
   <div class="sec"><h2>ถ้าจะเทรด ทำแบบนี้</h2><div class="planbox" id="dPlan"></div></div>
@@ -837,11 +837,11 @@ const Engine = (() => {
     const planHtml = p.entry ? `<div class="plan">
         <div><b>โซนเข้า</b><span>${fp(r.zone.lo)}–${fp(r.zone.hi)}</span></div>
         <div><b>จุดเข้า (Limit)</b><span>${fp(p.entry)}</span></div>
-        <div><b>SL</b><span class="dn">${fp(p.sl)}</span><small class="dn">${pct(p.sl / p.entry - 1)} · สุทธิ −${(p.loss * 100).toFixed(2)}%</small></div>
-        <div><b>TP1</b><span class="up">${fp(p.tp1)}</span><small class="up">${pct(p.tp1 / p.entry - 1)} · สุทธิ ${pct(p.w1p)}</small></div>
-        <div><b>TP2</b><span class="up">${fp(p.tp2)}</span><small class="up">${pct(p.tp2 / p.entry - 1)} · สุทธิ ${pct(p.w2p)}</small></div>
+        <div><b>SL</b><span class="dn">${fp(p.sl)}</span><small class="dn">${pct(p.sl / p.entry - 1)}</small><small class="dn">สุทธิ −${(p.loss * 100).toFixed(2)}%</small></div>
+        <div><b>TP1</b><span class="up">${fp(p.tp1)}</span><small class="up">${pct(p.tp1 / p.entry - 1)}</small><small class="up">สุทธิ ${pct(p.w1p)}</small></div>
+        <div><b>TP2</b><span class="up">${fp(p.tp2)}</span><small class="up">${pct(p.tp2 / p.entry - 1)}</small><small class="up">สุทธิ ${pct(p.w2p)}</small></div>
         <div><b>R:R สุทธิ TP1 / TP2</b><span>${p.rr1.toFixed(2)} / ${p.rr2.toFixed(2)}</span></div>
-        ${p.size ? `<div><b>ขนาดไม้</b><span>${baht(p.size)} ฿</span></div><div><b>ได้ TP1 / เสีย SL</b><span><span class="up">+${baht(p.size * p.w1p)}</span> / <span class="dn">−${baht(p.size * p.loss)}</span></span></div>` : ''}
+        ${p.size ? `<div><b>ขนาดไม้</b><span>${baht(p.size)} ฿</span></div><div><b>ได้ TP1 / เสีย SL</b><span class="up">+${baht(p.size * p.w1p)}</span><span class="dn">−${baht(p.size * p.loss)}</span></div>` : ''}
       </div>` : '';
     const liqHtml = L ? `<p class="note">สภาพคล่อง: spread ${(L.spread * 100).toFixed(2)}% · slippage ซื้อ 100 USDT ${L.slip100 == null ? 'ไม่พอ' : (L.slip100 * 100).toFixed(2) + '%'}${L.slipSize != null ? ` · ที่ขนาดไม้ ${(L.slipSize * 100).toFixed(2)}%` : ''} · ความลึก ±2% $${baht(L.depth)} ${L.fails.length ? `<span class="bad">(${esc(L.fails.join(', '))})</span>` : '<span class="ok">(ผ่าน)</span>'}</p>` : '';
     const pats = r.pats && r.pats.length ? `<p class="note">Pattern: ${r.pats.map(x => `${esc(x.tf)} ${esc(x.name)} ${(x.score * 100).toFixed(0)}%${x.brk ? ' (เบรกแล้ว)' : ''}`).join(' · ')}</p>` : '';
@@ -1010,27 +1010,30 @@ const Engine = (() => {
     const X = i => i * step + step / 2, Y = v => padT + (hi - v) / (hi - lo) * priceH;
     const vmax = Math.max(...bars.map(b => b.v)) || 1, vTop = padT + priceH + 6;
     let s = '';
-    for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, y = Y(v); s += `<line x1="0" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#e6e6e6" stroke-width="1"/><text x="${W - padR + 4}" y="${y + 4}" font-size="11" fill="#6b6b6b">${cp(v)}</text>`; }
+    const grid = [];
+    for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, y = Y(v); grid.push({ y, v }); s += `<line x1="0" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#e6e6e6" stroke-width="1"/>`; }
     if (r.zone) s += `<rect x="0" width="${W - padR}" y="${Y(r.zone.hi)}" height="${Math.max(2, Y(r.zone.lo) - Y(r.zone.hi))}" fill="rgba(0,0,0,.07)"/>`;
     bars.forEach((b, i) => {
       const up = b.c >= b.o, x = X(i);
-      s += `<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="#111" stroke-width="1"/>`;
-      s += `<rect x="${x - cw / 2}" width="${cw}" y="${Y(Math.max(b.o, b.c))}" height="${Math.max(1, Math.abs(Y(b.o) - Y(b.c)))}" fill="${up ? '#fff' : '#111'}" stroke="#111" stroke-width="${up ? 1 : 0}"/>`;
+      const col = up ? '#16a34a' : '#dc2626';
+      s += `<line x1="${x}" x2="${x}" y1="${Y(b.h)}" y2="${Y(b.l)}" stroke="${col}" stroke-width="1"/>`;
+      s += `<rect x="${x - cw / 2}" width="${cw}" y="${Y(Math.max(b.o, b.c))}" height="${Math.max(1, Math.abs(Y(b.o) - Y(b.c)))}" fill="${col}"/>`;
       const vh = b.v / vmax * volH;
-      s += `<rect x="${x - cw / 2}" width="${cw}" y="${vTop + volH - vh}" height="${vh}" fill="${up ? '#c8c8c8' : '#8c8c8c'}"/>`;
+      s += `<rect x="${x - cw / 2}" width="${cw}" y="${vTop + volH - vh}" height="${vh}" fill="${col}" opacity=".3"/>`;
     });
     const labels = [];
     const line = (v, st, txt) => { if (v == null || !isFinite(v)) return; const y = Y(v); s += `<line x1="0" x2="${W - padR}" y1="${y}" y2="${y}" stroke="${st.line}" stroke-width="${st.w}" ${st.dash ? `stroke-dasharray="${st.dash}"` : ''}/>`; labels.push({ y, bg: st.bg, fg: st.fg, txt: `${txt} ${cp(v)}` }); };
     if (p.entry) {
-      line(p.tp2, { line: '#111', w: 1.5, bg: '#111', fg: '#fff' }, 'TP2');
-      line(p.tp1, { line: '#111', w: 1.5, bg: '#111', fg: '#fff' }, 'TP1');
+      line(p.tp2, { line: '#16a34a', w: 1.5, bg: '#16a34a', fg: '#fff' }, 'TP2');
+      line(p.tp1, { line: '#16a34a', w: 1.5, bg: '#16a34a', fg: '#fff' }, 'TP1');
       line(p.entry, { line: '#111', w: 1.5, dash: '6 4', bg: '#fff', fg: '#111' }, 'ซื้อ');
-      line(p.sl, { line: '#555', w: 2, dash: '2 3', bg: '#555', fg: '#fff' }, 'SL');
+      line(p.sl, { line: '#dc2626', w: 1.5, bg: '#dc2626', fg: '#fff' }, 'SL');
     }
     line(r.price, { line: '#9a9a9a', w: 1.2, dash: '3 3', bg: '#e0e0e0', fg: '#111' }, 'ตอนนี้');
     labels.sort((a, b) => a.y - b.y);
     for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 16) labels[i].y = labels[i - 1].y + 16;
-    labels.forEach(l => { s += `<rect x="${W - padR + 1}" y="${l.y - 8}" width="${padR - 2}" height="16" rx="4" fill="${l.bg}" stroke="#111" stroke-width="1"/><text x="${W - padR + 5}" y="${l.y + 4}" font-size="10.5" font-weight="600" fill="${l.fg}">${esc(l.txt)}</text>`; });
+    grid.forEach(g => { if (g.y > 8 && g.y < padT + priceH && labels.every(l => Math.abs(l.y - g.y) > 14)) s += `<text x="${W - padR + 4}" y="${g.y + 4}" font-size="11" fill="#6b6b6b">${cp(g.v)}</text>`; });
+    labels.forEach(l => { s += `<rect x="${W - padR + 1}" y="${l.y - 8}" width="${padR - 2}" height="16" rx="4" fill="${l.bg}" stroke="${l.bg === '#fff' ? '#111' : l.bg}" stroke-width="1"/><text x="${W - padR + 5}" y="${l.y + 4}" font-size="10.5" font-weight="600" fill="${l.fg}">${esc(l.txt)}</text>`; });
     const fmt = t => { const d = new Date(t); return dTf === '1D' ? `${d.getDate()}/${d.getMonth() + 1}` : `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:00`; };
     for (let k = 0; k < 4; k++) { const i = Math.round((bars.length - 1) * (k + 0.5) / 4); s += `<text x="${X(i)}" y="${H - 6}" font-size="11" fill="#6b6b6b" text-anchor="middle">${fmt(bars[i].t)}</text>`; }
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="กราฟแท่งเทียน ${esc(r.sym)} ${dTf} พร้อมเส้นจุดซื้อ SL และ TP">${s}</svg>`;
