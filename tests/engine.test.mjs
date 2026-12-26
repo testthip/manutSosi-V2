@@ -68,4 +68,117 @@ t('slippage tier ตามวอลุ่ม', () => { assert.deepEqual(slipTier
   assert.equal(b.plan.size, 50000); assert.ok(!b.plan.research);
   n++; console.log('  ผ่าน M4 ไม่ผ่านการพิสูจน์ = READY ไม่มีขนาดไม้, ผ่าน = มีขนาดไม้');
 }
+
+// ---------- รอบแก้ A01 A05 A06 A08 A09 A11 ----------
+{
+  const X = Engine._internal, H = 36e5, DAY = 864e5;
+  const root = new URL('..', import.meta.url).pathname;
+  // แท่งเทียนสังเคราะห์แบบ random walk (seed คงที่)
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  function mk(iv, n, t0) { const out = []; let p = 1; for (let i = 0; i < n; i++) { const o = p; p = Math.max(0.01, p * (1 + (rnd() - 0.5) * 0.02)); out.push({ t: t0 + i * iv, ct: t0 + (i + 1) * iv - 1, o, h: Math.max(o, p) * 1.003, l: Math.min(o, p) * 0.997, c: p, bv: 1e6, v: 1e6 * p, n: 500, tb: 5e5 }); } return out; }
+  const T0 = Date.UTC(2026, 0, 1);
+  const B = { w1: mk(7 * DAY, 160, T0 - 160 * 7 * DAY), d1: mk(DAY, 400, T0 - 300 * DAY), h4: mk(4 * H, 1500, T0 - 1000 * 4 * H), h1: mk(H, 5000, T0 - 3000 * H), btc: mk(DAY, 400, T0 - 300 * DAY) };
+
+  t('A11 snapshot ณ แท่ง 4H ใช้เฉพาะแท่งที่ปิดก่อนเวลานั้น', () => {
+    const T = T0 + 400 * 4 * H, D = X.snapshot(B, T);
+    assert.ok(D.h1.at(-1).ct < T && D.h4.at(-1).ct < T && D.d1.at(-1).ct < T);
+    assert.equal(D.price, D.h1.at(-1).c);
+    assert.equal(D.vol, D.h1.slice(-24).reduce((a, x) => a + x.v, 0));
+  });
+  t('A11 สแกนเวลาไหนก็ได้ในช่วง 4H เดียวกัน ได้ข้อมูลประเมินชุดเดิม', () => {
+    const T = T0 + 400 * 4 * H, cut = arr => arr.filter(b => b.ct < T + 3 * H); // มีแท่ง 1H ใหม่ปิดแล้ว 3 แท่งหลัง T
+    const later = { w1: cut(B.w1), d1: cut(B.d1), h4: cut(B.h4), h1: cut(B.h1), btc: cut(B.btc) };
+    const early = { w1: B.w1.filter(b => b.ct < T), d1: B.d1.filter(b => b.ct < T), h4: B.h4.filter(b => b.ct < T), h1: B.h1.filter(b => b.ct < T), btc: B.btc.filter(b => b.ct < T) };
+    assert.equal(JSON.stringify(X.snapshot(later, T)), JSON.stringify(X.snapshot(early, T)));
+  });
+
+  t('A06 ความเสี่ยงรวมเกิน 4% = ไม่เปิดไม้', () => {
+    const r = X.sizePosition({ eq: 100, cash: 100, open: [{ sym: 'A', N: 20, risk: 3.5 }], sym: 'B', lossFrac: 0.05 });
+    assert.equal(r.why, 'PORTFOLIO_RISK_LIMIT');
+  });
+  t('A06 ต่อเหรียญไม่เกิน 25% และลงรวมไม่เกิน 80%', () => {
+    assert.equal(X.sizePosition({ eq: 100, cash: 100, open: [], sym: 'B', lossFrac: 0.02 }).N, 25);
+    const r = X.sizePosition({ eq: 100, cash: 100, open: [{ sym: 'A', N: 70, risk: 1 }], sym: 'B', lossFrac: 0.05 });
+    assert.ok(Math.abs(r.N - 10) < 1e-9);
+  });
+  t('A06 เหรียญเดิมซ้ำ และช่วงพัก ไม่เปิดไม้', () => {
+    assert.equal(X.sizePosition({ eq: 100, cash: 100, open: [{ sym: 'A', N: 10, risk: 1 }], sym: 'A', lossFrac: 0.05 }).why, 'EXISTING_POSITION');
+    assert.equal(X.sizePosition({ eq: 100, cash: 100, open: [], sym: 'A', lossFrac: 0.05, paused: 'DRAWDOWN_PAUSE' }).why, 'DRAWDOWN_PAUSE');
+  });
+  t('A06 ออร์เดอร์ตั้งเองโดนเพดานเดียวกัน (ไม่มี SL = เสียได้ทั้งก้อน)', () => {
+    assert.equal(X.checkManual({ eq: 100, cash: 100, open: [], sym: 'A', N: 5, lossFrac: 1 }), 'PORTFOLIO_RISK_LIMIT');
+    assert.equal(X.checkManual({ eq: 100, cash: 100, open: [], sym: 'A', N: 30, lossFrac: 0.05 }), 'POSITION_LIMIT');
+    assert.equal(X.checkManual({ eq: 100, cash: 100, open: [{ sym: 'B', N: 70, risk: 1 }], sym: 'A', N: 20, lossFrac: 0.05 }), 'INVESTED_LIMIT');
+    assert.equal(X.checkManual({ eq: 100, cash: 100, open: [], sym: 'A', N: 20, lossFrac: 0.05 }), null);
+  });
+  t('A06 จำลองพอร์ต: สัญญาณพร้อมกัน 6 ไม้ รับได้แค่ 4 ไม้', () => {
+    const tr = Array.from({ length: 6 }, (_, i) => ({ sym: 'S' + i, t: T0, fillT: T0 + i * H, endT: T0 + 5 * DAY, fillPx: 1, ret: { 1: -0.05 }, loss: { 1: 0.05 }, R: { 1: -1 } }));
+    const r = X.simulatePortfolio(tr, 1, T0, T0 + 30 * DAY, {});
+    assert.equal(r.trades, 4); assert.equal(r.rejects.PORTFOLIO_RISK_LIMIT, 2);
+    assert.ok(Math.abs(r.netReturn + 0.04) < 1e-9);
+  });
+  t('A06 พอร์ตลงเกิน 15% พักเปิดไม้ 7 วัน', () => {
+    const st = X.newRiskState(100);
+    X.endOfDay(st, 84, T0 + DAY);
+    assert.equal(X.pauseReason(st, T0 + 3 * DAY), 'DRAWDOWN_PAUSE');
+    assert.equal(X.pauseReason(st, T0 + 9 * DAY), null);
+  });
+
+  t('A09 ได้ของสูงกว่าแผน 1%: ขนาดไม้คิดใหม่ เสียไม่เกิน 1% ของพอร์ต', () => {
+    const plan = { entry: 1, sl: 0.95 }, fee = 0.001, slipStop = 0.005, fillPx = 1.01;
+    const lossPlan = 1 - (plan.sl / plan.entry) * (1 - fee) ** 2, lossFill = 1 - (plan.sl * (1 - slipStop) / fillPx) * (1 - fee) ** 2;
+    const N = X.sizePosition({ eq: 100000, cash: 100000, open: [], sym: 'A', lossFrac: lossFill, riskPerTrade: 0.01 }).N;
+    assert.ok(Math.abs(N * lossFill - 1000) < 1e-6);
+    assert.ok((100000 * 0.01 / lossPlan) * lossFill > 1000); // ถ้าคิดจากแผนจะเสียเกิน 1%
+  });
+
+  const rows = [[1.01, 1.01, 0.99, 0.995], [0.995, 1.012, 0.995, 1.01], [1.01, 1.06, 1.0, 1.05], [1.05, 1.11, 1.04, 1.1]];
+  const bars = rows.map(([o, h, l, c], i) => ({ t: T0 + i * H, ct: T0 + (i + 1) * H - 1, o, h, l, c, v: 1e6 }));
+  const rec = { entry: 1, sl: 0.95, tp1: 1.05, tp2: 1.1, zLo: 0.98, zHi: 1.0, fee: 0.001, vol: 3e6, confirm: true, be: false };
+  t('A08 Paper ตามแผนใช้ simulate ตัวเดียวกับงานวิจัย (แท่งเดียวกัน = ผลเดียวกัน)', () => {
+    const [slipIn, slipStop] = X.slipTier(rec.vol);
+    const ref = X.simulate({ entry: 1, sl: 0.95, tp1: 1.05, tp2: 1.1 }, { lo: 0.98, hi: 1.0 }, bars, 0, { fee: 0.001, confirmEntry: true, beAfterTp1: false, slipIn, slipStop, tpThrough: true });
+    assert.deepEqual(X.planResult(rec, bars), ref);
+  });
+  t('A08 ไม้ที่ยังถืออยู่บอกราคาที่ได้ของ (ใช้คิดขนาดไม้ตอนได้ของ)', () => {
+    const r = X.planResult(rec, bars.slice(0, 2));
+    assert.equal(r.state, 'open'); assert.ok(r.fillPx > 1.01 && r.lossAct > 0);
+  });
+  t('A08 แตะโซนแล้วไม่มีแท่งยืนยันใน 48 ชม. = หมดอายุ', () => {
+    const flat = Array.from({ length: 60 }, (_, i) => ({ t: T0 + i * H, ct: T0 + (i + 1) * H - 1, o: 0.999, h: 1.0, l: 0.99, c: 0.995, v: 1e6 }));
+    assert.equal(X.planResult(rec, flat).state, 'expired');
+  });
+
+  const tested = JSON.parse(fs.readFileSync(root + 'research/validation.json', 'utf8')).testedConfig;
+  const fieldsSrc = html.match(/const fields = (\{[^}]+\});/)[1], flagsSrc = html.match(/const flags = (\{[^}]+\});/)[1];
+  const F = new Function('return ' + fieldsSrc)(), G = new Function('return ' + flagsSrc)();
+  const uni = html.match(/<select id="sUni"><option value="(\w+)"/)[1];
+  const defaults = { mode: 'top', universe: uni, fee: F.sFee / 100, risk: F.sRisk / 100, minRR: F.sRR, minVolTop: F.sVolTop * 1e6, minRvol: F.sRvol, max7d: F.s7d / 100, maxRsi: F.sRsi,
+    slAtr: F.sSlAtr, minTp1R: F.sTp1R, confirmEntry: G.oConfirm, regime: G.oRegime, hardWeekly: G.oWeekly, rsFilter: G.oRs, beAfterTp1: G.oBe };
+  t('A05 ค่าเริ่มต้นของแอปตรงกับชุดที่ทดสอบใน validation.json', () => assert.deepEqual(X.configMismatch(defaults, tested), []));
+  t('A05 เปลี่ยนค่าตั้งให้ต่างจากชุดที่ทดสอบ = ระบุข้อที่ไม่ตรง', () => {
+    assert.deepEqual(X.configMismatch({ ...defaults, slAtr: 1 }, tested), ['slAtr']);
+    assert.deepEqual(X.configMismatch({ ...defaults, universe: 'live', regime: false }, tested), ['universe', 'regime']);
+    assert.deepEqual(X.configMismatch(defaults, null), ['NO_TESTED_CONFIG']);
+  });
+
+  t('A01 วนสัญญาณย้อนหลังเฉพาะเดือนที่อยู่ในรายชื่อ ณ เวลานั้น', () => {
+    const m = Date.UTC(2026, 0, 1), next = Date.UTC(2026, 1, 1);
+    let expect = 0;
+    for (let t = m; t < next; t += 4 * H) if (X.snapshot(B, t)) expect++;
+    const r = X.historySignals('TESTUSDT', B, [[m, 3e6]], { minRR: 1.5, confirmEntry: true, fee: 0.001, slAtr: 1.5, minVolTop: 5e6, minRvol: 1.5, max7d: 1, maxRsi: 75, minTp1R: 0 });
+    assert.equal(r.evals, expect);
+    assert.ok(r.out.every(c => c.t >= m && c.t < next));
+  });
+  t('A01 รายชื่อ stablecoin ในแอปตรงกับ research/data.mjs', () => {
+    const src = fs.readFileSync(root + 'research/data.mjs', 'utf8').match(/const STABLE = new Set\((\[[^\]]+\])\)/)[1];
+    assert.deepEqual([...X.PIT.stable].sort(), JSON.parse(src.replace(/'/g, '"')).sort());
+  });
+  t('A01 จัดอันดับ Top 30 ณ ต้นเดือน: ตัดเหรียญอายุไม่ถึง 60 วัน และวอลุ่มเฉลี่ยต่ำกว่า $2M', () => {
+    const m = Date.UTC(2026, 5, 1), d = (n, v) => Array.from({ length: n }, (_, i) => ({ t: m - (n - i) * DAY, v }));
+    const r = X.rankPit(m, { OLDUSDT: d(90, 5e6), YOUNGUSDT: d(40, 9e6), THINUSDT: d(90, 1.5e6), BIGUSDT: d(90, 8e6) });
+    assert.deepEqual(r.map(x => x.s), ['BIGUSDT', 'OLDUSDT']);
+  });
+}
 console.log(`\nเทสต์ผ่าน ${n} ข้อ`);

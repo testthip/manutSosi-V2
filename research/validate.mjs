@@ -3,6 +3,9 @@
 import fs from 'fs';
 import path from 'path';
 
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const Engine = new Function(html.split('/*ENGINE-START*/')[1].split('/*ENGINE-END*/')[0] + '; return Engine;')();
 const CACHE = process.argv[2] || '/tmp/tde';
 const OUT = process.argv[3] || path.join(path.dirname(new URL(import.meta.url).pathname), 'validation.json');
 const DAY = 864e5, FEE = 0.001;
@@ -25,7 +28,7 @@ for (const sl of [0.75, 1, 1.5]) {
       ret: { 1: c.res.c1.ret, 1.5: c.res['c1.5'].ret, 2: c.res.c2.ret },
       loss: { 1: c.res.c1.lossAct, 1.5: c.res['c1.5'].lossAct, 2: c.res.c2.lossAct }
     }));
-    CFGS.push({ id: `slAtr${sl}_regime-${reg}`, slAtr: sl, regime: reg, candidates: d[reg].length,
+    CFGS.push({ id: `slAtr${sl}_regime-${reg}`, slAtr: sl, regime: reg, cfg: { ...d.cfg, regime: reg === 'on', universe: 'pit' }, candidates: d[reg].length,
       notFilled: d[reg].length - trades.length, trades });
   }
 }
@@ -63,56 +66,10 @@ function bootstrap(tr, k, B = 10000, seed = 20261226) {
 }
 
 // ---------- portfolio (amendment v1.1, section 9.2) ----------
+// the portfolio rules live in the engine (Engine._internal.simulatePortfolio), shared with the app's Backtest tab and Paper
 function portfolio(tr, k, T0, T1) {
-  const ts = tr.filter(x => x.t >= T0 && x.t < T1).sort((a, b) => a.fillT - b.fillT);
-  let cash = 1, open = [], peak = 1, truePeak = 1, maxDD = 0, pauseUntil = 0, resetPeak = false, dayStartEq = 1, realizedToday = 0, ei = 0;
-  const rejects = {}, curve = [], taken = [];
-  const eqNow = () => cash + open.reduce((s, p) => s + p.qty * p.mark, 0);
-  const lastExit = ts.length ? Math.max(...ts.map(x => x.endT)) : T1;
-  for (let D = Math.floor(T0 / DAY) * DAY; D <= Math.max(T1, lastExit) + DAY; D += DAY) {
-    for (;;) {
-      const nE = ei < ts.length && ts[ei].fillT < D + DAY ? ts[ei].fillT : Infinity;
-      let nX = Infinity, xi = -1;
-      open.forEach((p, i) => { if (p.endT < D + DAY && p.endT < nX) { nX = p.endT; xi = i; } });
-      if (nE === Infinity && nX === Infinity) break;
-      if (nX <= nE) {
-        const p = open.splice(xi, 1)[0];
-        cash += p.N * (1 + p.ret); realizedToday += p.N * p.ret;
-        taken.push({ sym: p.sym, t: p.t, N: r4(p.N), pnl: r4(p.N * p.ret), R: r4(p.R) });
-        continue;
-      }
-      const x = ts[ei++], eq = eqNow(), lossK = x.loss[k];
-      let why = null;
-      if (x.fillT < pauseUntil) why = 'DRAWDOWN_PAUSE';
-      else if (realizedToday <= -0.03 * dayStartEq) why = 'DAILY_LOSS_PAUSE';
-      else if (open.some(p => p.sym === x.sym)) why = 'EXISTING_POSITION';
-      else if (open.reduce((s, p) => s + p.N * p.loss, 0) + 0.01 * eq > 0.04 * eq + 1e-12) why = 'PORTFOLIO_RISK_LIMIT';
-      let N = 0;
-      if (!why) {
-        const used = open.reduce((s, p) => s + p.N, 0);
-        N = Math.min(0.01 * eq / lossK, 0.25 * eq, 0.8 * eq - used, cash);
-        if (N < 0.002 * eq) why = 'CAPITAL_FLOOR';
-      }
-      if (why) { rejects[why] = (rejects[why] || 0) + 1; continue; }
-      cash -= N;
-      open.push({ sym: x.sym, t: x.t, N, qty: N / x.fillPx, mark: x.fillPx, ret: x.ret[k], loss: lossK, R: x.R[k], endT: x.endT });
-    }
-    // mark to market on the daily close of day D
-    for (const p of open) { const c = closeOf[p.sym]?.get(D); if (c) p.mark = c; }
-    const eq = eqNow();
-    // peak: for the 15% pause rule (restarts after a pause); truePeak: for the reported max drawdown (never restarts)
-    if (resetPeak && D + DAY >= pauseUntil) { peak = eq; resetPeak = false; }
-    peak = Math.max(peak, eq); truePeak = Math.max(truePeak, eq);
-    const dd = 1 - eq / peak;
-    maxDD = Math.max(maxDD, 1 - eq / truePeak);
-    if (dd >= 0.15 && D + DAY >= pauseUntil) { pauseUntil = D + DAY + 7 * DAY; resetPeak = true; }
-    dayStartEq = eq; realizedToday = 0;
-    if (new Date(D).getUTCDay() === 0) curve.push([D, r4(eq)]);
-  }
-  const final = cash + open.reduce((s, p) => s + p.N, 0);
-  const years = (T1 - T0) / (365.25 * DAY);
-  return { trades: taken.length, rejects, netReturn: r4(final - 1), cagr: r4(final > 0 ? final ** (1 / years) - 1 : -1),
-    maxDrawdown: r4(maxDD), weeklyEquity: curve };
+  const r = Engine._internal.simulatePortfolio(tr, k, T0, T1, closeOf);
+  return { trades: r.trades, rejects: r.rejects, netReturn: r4(r.netReturn), cagr: r4(r.cagr), maxDrawdown: r4(r.maxDrawdown), weeklyEquity: r.weeklyEquity.map(([D, e]) => [D, r4(e)]) };
 }
 
 // ---------- benchmarks ----------
@@ -200,8 +157,14 @@ const configs = CFGS.map(c => {
     portfolio2022_2025_1x: (({ weeklyEquity, ...rest }) => rest)(portfolio(inOos, 1, OOS0, OOS1)) };
 });
 
+// the configuration walk-forward would deploy now (selected on all trades closed before 2026-01-01); the app
+// gives position size only when its settings equal these (Engine.configMismatch)
+const testedConfig = c26 ? { id: c26.id, selectedWith: 'trades closed before 2026-01-01', ...Object.fromEntries(Engine.TESTED_KEYS.map(k => [k, c26.cfg[k]])) } : null;
+fs.copyFileSync(path.join(CACHE, 'universe.json'), path.join(path.dirname(OUT), 'universe.json'));
+
 const report = {
   protocol: 'research/RESEARCH_PROTOCOL.md v1 + amendment v1.1',
+  testedConfig,
   generatedAt: new Date().toISOString(),
   data: { from: '2021-01-01', to: new Date(END).toISOString().slice(0, 10), universe: 'monthly point-in-time top 30 incl. delisted',
     universeSymbols: new Set(Object.values(universe).flatMap(l => l.map(x => x.s))).size },
@@ -222,7 +185,7 @@ const report = {
 fs.writeFileSync(OUT, JSON.stringify(report));
 // CSV for independent cross-check with coinscout_audit.py (entry = fill incl. slippage, exit = VWAP of all exits incl. slippage, before fees)
 const iso = t => new Date(t).toISOString().replace('.000Z', '+00:00');
-fs.writeFileSync(OUT.replace(/validation\.json$/, 'oos_trades.csv'), 'symbol,entry_time,exit_time,entry,exit,stop\n' +
+fs.writeFileSync(path.join(path.dirname(OUT), 'oos_trades.csv'), 'symbol,entry_time,exit_time,entry,exit,stop\n' +
   oos.map(x => [x.sym, iso(x.fillT), iso(x.endT + 1), x.fillPx, x.fillPx * (1 + x.ret[1]) / (1 - FEE) ** 2, x.sl].join(',')).join('\n') + '\n');
 console.log(JSON.stringify({ verdict, criteria: criteria.map(c => [c.id, c.pass, c.value]), oos: { s1, s15, s2, ci15 }, pf1: (({ weeklyEquity, ...r }) => r)(pf1),
   bench: report.benchmarks, wf: report.walkForward.map(f => [f.id, f.chosen, f.stats1.n, f.stats1.meanR]),

@@ -93,20 +93,21 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
       <label>เสียได้ต่อไม้ (%)<input id="sRisk" type="number" inputmode="decimal" step="0.1" value="1"></label>
       <label>ค่าธรรมเนียมต่อฝั่ง (%)<input id="sFee" type="number" inputmode="decimal" step="0.01" value="0.1"></label>
       <label>R:R สุทธิขั้นต่ำ<input id="sRR" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
-      <label>วอลุ่มขั้นต่ำ Top ($M)<input id="sVolTop" type="number" inputmode="decimal" value="20"></label>
+      <label>วอลุ่มขั้นต่ำ Top ($M)<input id="sVolTop" type="number" inputmode="decimal" value="5"></label>
       <label>วอลุ่มขั้นต่ำ มีม ($M)<input id="sVolMeme" type="number" inputmode="decimal" value="5"></label>
       <label>จำนวนเหรียญ Top<input id="sTopN" type="number" inputmode="numeric" value="60"></label>
       <label>RVOL ยืนยันวอลุ่ม<input id="sRvol" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
       <label>7 วันขึ้นไม่เกิน (%)<input id="s7d" type="number" inputmode="decimal" value="100"></label>
       <label>RSI 1D ต่ำกว่า<input id="sRsi" type="number" inputmode="decimal" value="75"></label>
-      <label>SL ใต้โซน (× ATR 4H)<input id="sSlAtr" type="number" inputmode="decimal" step="0.1" value="1"></label>
+      <label>SL ใต้โซน (× ATR 4H)<input id="sSlAtr" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
       <label>TP1 ต้องได้อย่างน้อย (R)<input id="sTp1R" type="number" inputmode="decimal" step="0.1" value="0"></label>
+      <label style="grid-column:1/-1">รายชื่อเหรียญ (โหมด Top)<select id="sUni"><option value="pit">Top 30 ตามกติกางานวิจัย (วอลุ่มเฉลี่ย 30 วันก่อนต้นเดือน)</option><option value="live">Top ตามวอลุ่ม 24 ชม. ตอนนี้ (ใช้ช่อง "จำนวนเหรียญ Top")</option></select></label>
       <label style="grid-column:1/-1">รายชื่อเหรียญมีม (คั่นด้วย , เว้นว่าง = ใช้รายชื่อตั้งต้น)<input id="sMemes" type="text" autocapitalize="characters" autocomplete="off" placeholder="DOGE, PEPE, BONK"></label>
     </div>
     <h2 style="margin-top:16px">กลยุทธ์</h2>
     <div class="opts">
       <label><input type="checkbox" id="oConfirm" checked> รอยืนยันก่อนเข้า: ราคาแตะโซนแล้วมีแท่ง 1 ชม. เขียวปิดกลับเหนือโซน ค่อยซื้อ (ปิด = ตั้ง Limit กลางโซน)</label>
-      <label><input type="checkbox" id="oRegime"> เทรดเฉพาะตอน BTC อยู่เหนือ EMA50 รายวัน</label>
+      <label><input type="checkbox" id="oRegime" checked> เทรดเฉพาะตอน BTC อยู่เหนือ EMA50 รายวัน</label>
       <label><input type="checkbox" id="oWeekly"> ห้ามเทรดเหรียญที่กราฟสัปดาห์เป็นขาลง</label>
       <label><input type="checkbox" id="oRs"> เทรดเฉพาะเหรียญที่แข็งกว่า BTC ใน 30 วัน</label>
       <label><input type="checkbox" id="oBe"> ได้ TP1 แล้วย้าย SL มาที่ทุน</label>
@@ -117,7 +118,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
       <input id="bkFile" type="file" accept="application/json,.json" hidden>
     </div>
     <p class="note" id="bkMsg">สำรองค่าตั้ง บันทึก และบัญชี Paper ทั้งหมด (เก็บในเครื่องนี้อย่างเดียว ล้าง Safari แล้วหาย)</p>
-    <small>ค่าเริ่มต้นมาจาก backtest 365 วัน (ดูแท็บ Backtest) · เฉพาะสถานะ READY ที่ได้ขนาดไม้ (ตามกติกา MANUSS0SI: Portfolio รับเฉพาะ READY) · WATCH แสดงแผนไว้ดูอย่างเดียว · ค่าที่ตั้งจำไว้ในเครื่องนี้</small>
+    <small>ค่าเริ่มต้นคือชุดที่ผ่านการทดสอบ walk-forward (research/validation.json) ซึ่งยังไม่ผ่านเกณฑ์ · ถ้าค่าตั้งไม่ตรงชุดที่ทดสอบ แอปจะไม่ให้ขนาดไม้ และบันทึกจะไม่เอาไปเทียบกับผลวิจัย · ค่าที่ตั้งจำไว้ในเครื่องนี้</small>
   </div>
   <form class="find" id="findForm">
     <input id="findSym" placeholder="วิเคราะห์เหรียญเดียว เช่น PEPE" autocomplete="off" autocapitalize="characters" aria-label="ชื่อเหรียญ">
@@ -218,7 +219,12 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
     <button id="pReset">รีเซ็ตบัญชี</button>
     <button id="pResetYes" hidden>ยืนยันรีเซ็ต (เริ่มใหม่ด้วยทุนในหน้าตั้งค่า)</button>
   </div>
-  <p class="note" id="pMsg">เงินจำลองล้วน ไม่มีการส่งคำสั่งไป Binance · ราคาจริงจาก Binance · ค่าธรรมเนียมและอัตราแลกตามหน้าตั้งค่า</p>
+  <p class="note" id="pMsg">เงินจำลองล้วน ไม่มีการส่งคำสั่งไป Binance · ราคาจริงจาก Binance · เพดานพอร์ตเดียวกับงานวิจัย: ความเสี่ยงรวมไม่เกิน 4% ต่อเหรียญไม่เกิน 25% ลงรวมไม่เกิน 80%</p>
+  <div class="set" id="pPlan" hidden>
+    <h2>Paper ตามแผนของระบบ</h2>
+    <p class="note" id="pPlanInfo"></p>
+    <div class="jbar" style="margin-top:8px"><button type="button" class="primary" id="pPlanGo">เปิด Paper ตามแผน</button><button type="button" id="pPlanManual">ตั้งออร์เดอร์เองแทน</button><button type="button" id="pPlanCancel">ยกเลิก</button></div>
+  </div>
   <form class="set" id="pForm" hidden>
     <h2>เปิดออร์เดอร์ (เงินจำลอง)</h2>
     <div class="grid">
@@ -226,7 +232,7 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
       <label>ประเภท<select id="pfType"><option value="market">Market (ซื้อทันที)</option><option value="limit">Limit (รอราคาลงมา)</option></select></label>
       <label>ราคา Limit<input id="pfPx" type="number" inputmode="decimal" step="any"></label>
       <label>จำนวนเงิน (บาท)<input id="pfAmt" type="number" inputmode="decimal"></label>
-      <label>SL (ไม่บังคับ)<input id="pfSl" type="number" inputmode="decimal" step="any"></label>
+      <label>SL (ไม่ใส่ = นับว่าเสียได้ทั้งก้อน)<input id="pfSl" type="number" inputmode="decimal" step="any"></label>
       <label>TP1 (ไม่บังคับ)<input id="pfTp1" type="number" inputmode="decimal" step="any"></label>
       <label>TP2 (ไม่บังคับ)<input id="pfTp2" type="number" inputmode="decimal" step="any"></label>
     </div>
@@ -268,10 +274,8 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 .bt-t td.r{text-align:right;font-weight:700}
 </style>
 <section class="wrap" id="btView" hidden>
-  <p class="note">ทดสอบเอนจิ้นและกลยุทธ์ตามหน้าตั้งค่ากับข้อมูลย้อนหลัง: ทุก 4 ชม. ใช้เฉพาะแท่งที่ปิดก่อนเวลานั้น ถ้าได้ READY จะเข้าตามวิธีที่ตั้งไว้ รอได้ของ 48 ชม. ขายครึ่งที่ TP1 ครึ่งที่ TP2 ตัดขาดทุนที่ SL ถือนานสุด 14 วัน · ผลแยกครึ่งแรกกับครึ่งหลังให้ดูด้วย ถ้าดีแค่ครึ่งเดียวแปลว่าอาจแค่บังเอิญ</p>
+  <p class="note"><b>เป็นการสำรวจ ไม่ใช่หลักฐาน:</b> ข้อมูลช่วงนี้ถูกใช้ออกแบบกติกาไปแล้ว ผลที่ใช้ตัดสินคือ walk-forward 2022–2025 ที่แถบหน้าสแกน · รายชื่อเหรียญเป็น Top 30 ณ แต่ละเดือนตามงานวิจัย (research/universe.json) รวมเหรียญที่ถูกถอดแล้ว · ทุก 4 ชม. ใช้เฉพาะแท่งที่ปิดก่อนเวลานั้น · ต้นทุนและกติกาพอร์ตชุดเดียวกับงานวิจัย</p>
   <div class="btc">
-    <label>กลุ่มเหรียญ<select id="btMode"><option value="top">Top วอลุ่ม</option><option value="meme">มีม</option></select></label>
-    <label>จำนวนเหรียญ<input id="btCoins" type="number" inputmode="numeric" value="20" min="1" max="80"></label>
     <label>ย้อนหลัง<select id="btDays"><option value="90">90 วัน</option><option value="180" selected>180 วัน</option><option value="365">365 วัน</option></select></label>
   </div>
   <button id="btGo">เริ่ม backtest</button>
@@ -611,6 +615,7 @@ const Engine = (() => {
     let syms;
     const has = b => map.has(b + 'USDT');
     if (cfg.mode === 'meme') syms = (cfg.memes && cfg.memes.length ? cfg.memes : MEMES).map(m => m + 'USDT').filter(s => map.has(s));
+    else if (cfg.universe === 'pit' && Array.isArray(cfg.pitSyms)) syms = cfg.pitSyms.filter(s => map.has(s));
     else syms = [...map.values()].filter(x => { const base = x.symbol.slice(0, -4); return !isStable(base, +x.lastPrice) && !isLeveraged(base, has); })
       .sort((a, b) => +b.quoteVolume - +a.quoteVolume).slice(0, cfg.topN).map(x => x.symbol);
     return { syms, map };
@@ -742,18 +747,17 @@ const Engine = (() => {
     return { ...x, status, statusReasons, plan, liq };
   }
 
+  // สแกนสดประเมิน ณ แท่ง 4H ที่ปิดล่าสุด ด้วยข้อมูลชุดเดียวกับงานวิจัย (snapshot) จึงได้ผลเดิมตลอดช่วง 4 ชม. นั้น
   async function analyze(sym, tick, cfg, prev = {}, btc = null) {
     const [w1, d1, h4, h1] = await Promise.all([klines(sym, '1w', 150), klines(sym, '1d', 200), klines(sym, '4h', 200), klines(sym, '1h', 200)]);
-    const tPrev = Math.floor(now() / IV['4h']) * IV['4h'] - IV['4h'];
-    const H1p = upto(h1, tPrev, 200);
-    let derived = {};
-    if (H1p.length >= 120) {
-      const l24 = H1p.slice(-24);
-      const Dp = { w1: upto(w1, tPrev, 150), d1: upto(d1, tPrev, 200), h4: upto(h4, tPrev, 200), h1: H1p, btc: btc ? upto(btc, tPrev, 120) : btc,
-        price: H1p.at(-1).c, vol: l24.reduce((a, b) => a + b.v, 0), hi24: Math.max(...l24.map(b => b.h)) };
-      derived = { cand: !!evaluate(sym, Dp, cfg, {}, tPrev).candidate };
-    }
-    const x = evaluate(sym, { w1, d1, h4, h1, btc, price: +tick.lastPrice, vol: +tick.quoteVolume, hi24: +tick.highPrice, live: true }, cfg, derived);
+    const B = { w1, d1, h4, h1, btc }, T = Math.floor(now() / IV['4h']) * IV['4h'];
+    const D = snapshot(B, T);
+    if (!D) return { sym, price: +tick.lastPrice, livePrice: +tick.lastPrice, vol: +tick.quoteVolume, dq: 0, dqReasons: ['NOT_ENOUGH_CLOSED_BARS'], at: T, evalAt: T,
+      status: 'UNAVAILABLE', statusReasons: ['NOT_ENOUGH_CLOSED_BARS'], plan: { verdict: 'skip', vText: 'ข้อมูลไม่พร้อม' } };
+    const Dp = snapshot(B, T - IV['4h']);
+    const derived = Dp ? { cand: !!evaluate(sym, Dp, cfg, {}, T - IV['4h']).candidate } : {};
+    const x = evaluate(sym, { ...D, live: true }, cfg, derived, T);
+    x.livePrice = +tick.lastPrice; x.evalAt = T;
     if (x.status) return x;
     let liq = null;
     try { liq = await liquidity(sym, x.plan ? x.plan.riskSize / cfg.fx : null); } catch (e) { liq = null; }
@@ -788,21 +792,18 @@ const Engine = (() => {
   // ---------- Journal outcomes (แนวคิดจาก SignalOutcomeJournal) ----------
   async function outcome(rec) {
     if (now() - rec.ts < 36e5) return { state: 'pending' };
-    const b = await klines(rec.sym, '1h', 1000, rec.ts);
-    const zone = { lo: rec.zLo ?? rec.entry, hi: rec.zHi ?? rec.entry };
-    const costs = rec.vol ? (([slipIn, slipStop]) => ({ slipIn, slipStop, tpThrough: true }))(slipTier(rec.vol)) : {};
-    return simulate({ entry: rec.entry, sl: rec.sl, tp1: rec.tp1, tp2: rec.tp2 ?? rec.tp1 * 1.0001 }, zone, b, 0, { fee: rec.fee, confirmEntry: !!rec.confirm, beAfterTp1: !!rec.be, ...costs });
+    return planResult(rec, await klines(rec.sym, '1h', 1000, rec.ts));
   }
 
   // ---------- Backtest (เอนจิ้นตัวเดียวกับสแกนสด, ไม่มี look-ahead) ----------
-  async function history(sym, iv, startMs) {
+  async function history(sym, iv, startMs, endMs = Infinity) {
     const out = [];
     let st = Math.floor(startMs);
-    for (let k = 0; k < 30; k++) {
+    for (let k = 0; k < 40; k++) {
       const d = await get(`/api/v3/klines?symbol=${sym}&interval=${iv}&limit=1000&startTime=${st}`);
-      const ref = now();
+      const ref = Math.min(now(), endMs);
       out.push(...d.filter(x => x[6] < ref).map(parse));
-      if (d.length < 1000) break;
+      if (d.length < 1000 || d.at(-1)[6] >= ref) break;
       st = d.at(-1)[0] + IV[iv];
     }
     return out;
@@ -811,6 +812,174 @@ const Engine = (() => {
   const upto = (arr, t, n) => { const i = lowerBound(arr, 'ct', t); return arr.slice(Math.max(0, i - n), i); };
   // ไม่มีประวัติ order book ย้อนหลัง จึงสมมติว่าผ่านเกณฑ์สภาพคล่อง
   const ASSUMED_LIQ = { spread: 0, slip100: 0, slipSize: 0, depth: Infinity, fails: [], assumed: true };
+  const DAY = 864e5;
+
+  // ข้อมูล ณ เวลา t: เฉพาะแท่งที่ปิดก่อน t ราคา วอลุ่ม และ high 24 ชม. มาจากแท่ง 1H ที่ปิดแล้ว
+  // ใช้ตัวเดียวกันทั้งสแกนสด แท็บ Backtest และ research/signals.mjs
+  function snapshot(B, t) {
+    const H1 = upto(B.h1, t, 200);
+    if (H1.length < 120) return null;
+    const l24 = H1.slice(-24);
+    return { w1: upto(B.w1, t, 150), d1: upto(B.d1, t, 200), h4: upto(B.h4, t, 200), h1: H1, btc: B.btc ? upto(B.btc, t, 120) : null,
+      price: H1.at(-1).c, vol: l24.reduce((a, x) => a + x.v, 0), hi24: Math.max(...l24.map(x => x.h)) };
+  }
+
+  // รายชื่อเหรียญ ณ เวลานั้น (protocol v1 ข้อ 2): Top 30 ตามวอลุ่มเฉลี่ยรายวัน 30 วันก่อนต้นเดือน, อายุ >= 60 วัน, >= $2M
+  // รายชื่อ stablecoin/fiat ต้องตรงกับ research/data.mjs (มีเทสต์ตรวจ)
+  const PIT = { size: 30, minAvgVol: 2e6, minAgeDays: 60, minDays: 25,
+    stable: new Set(['USDC', 'BUSD', 'TUSD', 'USDP', 'PAX', 'DAI', 'FDUSD', 'USDS', 'USDSB', 'USDSOLD', 'EUR', 'GBP', 'AUD', 'TRY', 'BRL', 'BIDR', 'AEUR', 'EURI', 'USD1', 'BFUSD', 'XUSD', 'RLUSD', 'USDE', 'PYUSD', 'SUSD', 'UST', 'PAXG', 'XAUT', 'EURC', 'U', 'IDRT', 'NGN', 'RUB', 'UAH', 'ZAR', 'JPY', 'ARS', 'MXN', 'COP', 'PLN', 'RON', 'CZK']) };
+  function rankPit(m, dailyBySym) {
+    const ranked = [];
+    for (const [sym, b] of Object.entries(dailyBySym)) {
+      if (!b.length || m - b[0].t < PIT.minAgeDays * DAY) continue;
+      const win = b.filter(x => x.t >= m - 30 * DAY && x.t < m);
+      if (win.length < PIT.minDays) continue;
+      const avg = win.reduce((a, x) => a + x.v, 0) / win.length;
+      if (avg >= PIT.minAvgVol) ranked.push([sym, avg]);
+    }
+    ranked.sort((a, b) => b[1] - a[1]);
+    return ranked.slice(0, PIT.size).map(([s, v]) => ({ s, v }));
+  }
+  async function pitUniverse(m, onProgress) {
+    const t = await get('/api/v3/ticker/24hr?type=MINI');
+    const all = t.filter(x => x.symbol.endsWith('USDT'));
+    const bases = new Set(all.map(x => x.symbol.slice(0, -4)));
+    const twin = { UP: 'DOWN', DOWN: 'UP', BULL: 'BEAR', BEAR: 'BULL' };
+    const lev = b => { const g = b.match(/^(.*?)(UP|DOWN|BULL|BEAR)$/); return !!g && bases.has(g[1] + twin[g[2]]); };
+    const cands = all.filter(x => +x.quoteVolume > 0 && !PIT.stable.has(x.symbol.slice(0, -4)) && !lev(x.symbol.slice(0, -4))).map(x => x.symbol);
+    const daily = {};
+    let i = 0, done = 0;
+    await Promise.all(Array.from({ length: 8 }, async () => {
+      while (i < cands.length) {
+        const s = cands[i++];
+        try { const d = await get(`/api/v3/klines?symbol=${s}&interval=1d&limit=62&endTime=${m - 1}`); daily[s] = d.map(parse); } catch (e) {}
+        onProgress && onProgress(++done, cands.length, s);
+      }
+    }));
+    return rankPit(m, daily);
+  }
+
+  // วนสัญญาณย้อนหลังของเหรียญเดียว เฉพาะเดือนที่อยู่ในรายชื่อ ณ เวลานั้น (ตัวเดียวกับ research/signals.mjs)
+  // members = [[ต้นเดือน, วอลุ่มเฉลี่ยของเดือนนั้น]], opts.onlyBull = นับเฉพาะตอน BTC เหนือ EMA50
+  function historySignals(sym, B, members, cfg, opts = {}) {
+    const { start = -Infinity, end = Infinity, costs = [1], onlyBull = false, dead = false } = opts;
+    const out = [];
+    let prev = {}, busy = 0, lastM = null, evals = 0;
+    for (const [m, vol] of [...members].sort((a, b) => a[0] - b[0])) {
+      const d = new Date(m), mEnd = Math.min(end, Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+      if (lastM !== null && m - lastM > 32 * DAY) prev = {};
+      lastM = m;
+      const [slipIn, slipStop] = slipTier(vol);
+      for (let t = Math.ceil(Math.max(m, start) / IV['4h']) * IV['4h']; t < mEnd; t += IV['4h']) {
+        const D = snapshot(B, t);
+        if (!D) continue;
+        let x = evaluate(sym, D, cfg, prev, t);
+        evals++;
+        prev = { cand: !!x.candidate };
+        if (x.status) continue;
+        x = finalize(x, ASSUMED_LIQ, cfg);
+        if (x.status !== 'READY' || !x.plan.entry || x.plan.verdict === 'skip') continue;
+        if (t < busy || (onlyBull && x.regime !== 'BULL')) continue;
+        const from = lowerBound(B.h1, 't', t);
+        if (from >= B.h1.length) continue;
+        const res = {};
+        for (const k of costs) res['c' + k] = simulate(x.plan, x.zone, B.h1, from, { ...cfg, slipIn, slipStop, tpThrough: true, costMult: k, forceCloseAtEnd: dead });
+        out.push({ sym, t, month: m, vol, regime: x.regime, priority: x.priority.final, entry: x.plan.entry, sl: x.plan.sl, tp1: x.plan.tp1, tp2: x.plan.tp2, zLo: x.zone.lo, zHi: x.zone.hi, res });
+        const e = res['c' + costs[0]].endT;
+        busy = e === Infinity ? end : e;
+      }
+    }
+    return { out, evals };
+  }
+
+  // ---------- กติกาพอร์ต (MANUSS0SI PortfolioRiskEngineV1, protocol amendment v1.1 ข้อ 9.2) ----------
+  // ใช้ชุดเดียวกันใน research/validate.mjs แท็บ Backtest และ Paper
+  const PORTFOLIO = { riskPerTrade: 0.01, maxOpenRisk: 0.04, maxPosition: 0.25, maxInvested: 0.8, minPosition: 0.002, dailyLossPause: 0.03, ddPause: 0.15, ddPauseDays: 7 };
+  const newRiskState = eq => ({ peak: eq, truePeak: eq, maxDD: 0, pauseUntil: 0, resetPeak: false, dayStartEq: eq, realizedToday: 0 });
+  function pauseReason(st, t) {
+    if (t < st.pauseUntil) return 'DRAWDOWN_PAUSE';
+    if (st.realizedToday <= -PORTFOLIO.dailyLossPause * st.dayStartEq) return 'DAILY_LOSS_PAUSE';
+    return null;
+  }
+  // เรียกตอนปิดวัน (tEnd = เวลาสิ้นวัน UTC) ด้วยมูลค่าพอร์ต mark-to-market
+  function endOfDay(st, eq, tEnd) {
+    if (st.resetPeak && tEnd >= st.pauseUntil) { st.peak = eq; st.resetPeak = false; }
+    st.peak = Math.max(st.peak, eq); st.truePeak = Math.max(st.truePeak, eq);
+    st.maxDD = Math.max(st.maxDD, 1 - eq / st.truePeak);
+    if (1 - eq / st.peak >= PORTFOLIO.ddPause && tEnd >= st.pauseUntil) { st.pauseUntil = tEnd + PORTFOLIO.ddPauseDays * DAY; st.resetPeak = true; }
+    st.dayStartEq = eq; st.realizedToday = 0;
+  }
+  // ขนาดไม้ ณ ราคาที่ได้ของจริง: open = [{ sym, N: เงินที่ลงไป, risk: เงินที่เสียถ้าโดน SL }], lossFrac = สัดส่วนที่เสียถ้าโดน SL จากราคาที่ได้ของ รวมต้นทุน
+  function sizePosition({ eq, cash, open, sym, lossFrac, riskPerTrade = PORTFOLIO.riskPerTrade, paused = null }) {
+    if (paused) return { N: 0, why: paused };
+    if (open.some(p => p.sym === sym)) return { N: 0, why: 'EXISTING_POSITION' };
+    if (!(lossFrac > 0)) return { N: 0, why: 'NO_STOP' };
+    if (open.reduce((s, p) => s + p.risk, 0) + riskPerTrade * eq > PORTFOLIO.maxOpenRisk * eq + 1e-12) return { N: 0, why: 'PORTFOLIO_RISK_LIMIT' };
+    const used = open.reduce((s, p) => s + p.N, 0);
+    const N = Math.min(riskPerTrade * eq / lossFrac, PORTFOLIO.maxPosition * eq, PORTFOLIO.maxInvested * eq - used, cash);
+    if (N < PORTFOLIO.minPosition * eq) return { N: 0, why: 'CAPITAL_FLOOR' };
+    return { N, why: null };
+  }
+  // ออร์เดอร์ที่ผู้ใช้กำหนดเงินเอง: ตรวจเพดานเดียวกัน (ไม่มี SL = นับว่าเสียได้ทั้งก้อน)
+  function checkManual({ eq, cash, open, sym, N, lossFrac }) {
+    if (open.some(p => p.sym === sym)) return 'EXISTING_POSITION';
+    if (open.reduce((s, p) => s + p.risk, 0) + N * (lossFrac > 0 ? lossFrac : 1) > PORTFOLIO.maxOpenRisk * eq + 1e-9) return 'PORTFOLIO_RISK_LIMIT';
+    if (N > PORTFOLIO.maxPosition * eq + 1e-9) return 'POSITION_LIMIT';
+    if (open.reduce((s, p) => s + p.N, 0) + N > PORTFOLIO.maxInvested * eq + 1e-9) return 'INVESTED_LIMIT';
+    if (N > cash + 1e-9) return 'NO_CASH';
+    return null;
+  }
+  // จำลองพอร์ตทีละวัน: trades = [{ sym, t, fillT, endT, fillPx, ret: {k}, loss: {k}, R: {k} }], closeOf = { sym: Map(เวลาเปิดแท่งวัน -> ราคาปิด) }
+  function simulatePortfolio(tr, k, T0, T1, closeOf) {
+    const ts = tr.filter(x => x.t >= T0 && x.t < T1).sort((a, b) => a.fillT - b.fillT);
+    let cash = 1, open = [], ei = 0;
+    const st = newRiskState(1), rejects = {}, curve = [], taken = [];
+    const eqNow = () => cash + open.reduce((s, p) => s + p.qty * p.mark, 0);
+    const lastExit = ts.length ? Math.max(...ts.map(x => x.endT)) : T1;
+    for (let D = Math.floor(T0 / DAY) * DAY; D <= Math.max(T1, lastExit) + DAY; D += DAY) {
+      for (;;) {
+        const nE = ei < ts.length && ts[ei].fillT < D + DAY ? ts[ei].fillT : Infinity;
+        let nX = Infinity, xi = -1;
+        open.forEach((p, i) => { if (p.endT < D + DAY && p.endT < nX) { nX = p.endT; xi = i; } });
+        if (nE === Infinity && nX === Infinity) break;
+        if (nX <= nE) {
+          const p = open.splice(xi, 1)[0];
+          cash += p.N * (1 + p.ret); st.realizedToday += p.N * p.ret;
+          taken.push({ sym: p.sym, t: p.t, N: p.N, pnl: p.N * p.ret, R: p.R });
+          continue;
+        }
+        const x = ts[ei++], eq = eqNow(), lossK = x.loss[k];
+        const z = sizePosition({ eq, cash, open: open.map(p => ({ sym: p.sym, N: p.N, risk: p.N * p.loss })), sym: x.sym, lossFrac: lossK, paused: pauseReason(st, x.fillT) });
+        if (z.why) { rejects[z.why] = (rejects[z.why] || 0) + 1; continue; }
+        cash -= z.N;
+        open.push({ sym: x.sym, t: x.t, N: z.N, qty: z.N / x.fillPx, mark: x.fillPx, ret: x.ret[k], loss: lossK, R: x.R[k], endT: x.endT });
+      }
+      for (const p of open) { const c = closeOf[p.sym]?.get(D); if (c) p.mark = c; }
+      const eq = eqNow();
+      endOfDay(st, eq, D + DAY);
+      if (new Date(D).getUTCDay() === 0) curve.push([D, eq]);
+    }
+    const final = cash + open.reduce((s, p) => s + p.N, 0);
+    const years = (T1 - T0) / (365.25 * DAY);
+    return { trades: taken.length, rejects, netReturn: final - 1, cagr: final > 0 ? final ** (1 / years) - 1 : -1, maxDrawdown: st.maxDD, weeklyEquity: curve, taken };
+  }
+
+  // ค่าตั้งของกลยุทธ์ที่ต้องตรงกับชุดที่ทดสอบ (research/validation.json testedConfig) ถึงจะยอมให้ขนาดไม้
+  const TESTED_KEYS = ['mode', 'universe', 'fee', 'risk', 'minRR', 'minVolTop', 'minRvol', 'max7d', 'maxRsi', 'slAtr', 'minTp1R', 'confirmEntry', 'regime', 'hardWeekly', 'rsFilter', 'beAfterTp1'];
+  function configMismatch(cfg, tested) {
+    if (!tested) return ['NO_TESTED_CONFIG'];
+    return TESTED_KEYS.filter(k => {
+      const a = cfg[k], b = tested[k];
+      if (typeof b === 'number') return !(typeof a === 'number' && Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)));
+      return a !== b;
+    });
+  }
+  // ผลของแผนตามกติกางานวิจัย (ใช้ทั้ง Journal และ Paper แบบตามแผน)
+  function planResult(rec, bars) {
+    const zone = { lo: rec.zLo ?? rec.entry, hi: rec.zHi ?? rec.entry };
+    const costs = rec.vol ? (([slipIn, slipStop]) => ({ slipIn, slipStop, tpThrough: true }))(slipTier(rec.vol)) : {};
+    return simulate({ entry: rec.entry, sl: rec.sl, tp1: rec.tp1, tp2: rec.tp2 ?? rec.tp1 * 1.0001 }, zone, bars, 0, { fee: rec.fee, confirmEntry: !!rec.confirm, beAfterTp1: !!rec.be, ...costs });
+  }
 
   // ต้นทุน: cfg.fee ต่อฝั่ง, cfg.slipIn = slippage ตอนเข้า/ออกตามเวลา, cfg.slipStop = slippage ตอนโดน SL,
   // cfg.tpThrough = TP ได้ของเมื่อราคาทะลุเกิน limit เท่านั้น (เผื่อคิวคำสั่ง), cfg.costMult = คูณต้นทุนทั้งหมด
@@ -846,83 +1015,56 @@ const Engine = (() => {
     }
     // ข้อมูลหมด (เช่น เหรียญถูกถอด) ขณะถือ: ขายทิ้งที่ราคาปิดสุดท้าย คิด slippage แบบโดน SL (ใช้ในงานวิจัย)
     if (fill !== null && cfg.forceCloseAtEnd && h1.length) { legs.push({ frac: rem, px: h1.at(-1).c * (1 - sStop) }); return close('data-end', h1.length - 1); }
-    return { state: fill === null ? 'pending' : 'open', endT: Infinity };
+    if (fill === null) return { state: 'pending', endT: Infinity };
+    return { state: 'open', endT: Infinity, fillPx, fillT: h1[fill].t, tp1Done, rem, lossAct: 1 - (plan.sl * (1 - sStop) / fillPx) * (1 - f) ** 2 };
   }
 
-  async function loadData(syms, start, onProgress) {
-    const data = {}, errors = [];
-    const btc = await history('BTCUSDT', '1d', start - 210 * IV['1d']);
-    let done = 0;
+  // slippage ตามวอลุ่ม (ตามกติกาวิจัย research/RESEARCH_PROTOCOL.md): [ตอนเข้า/ออกปกติ, ตอนโดน SL]
+  const slipTier = v => (v >= 2e8 ? [0.0003, 0.0006] : v >= 5e7 ? [0.0006, 0.0012] : v >= 1e7 ? [0.0012, 0.0024] : [0.0025, 0.005]);
+  const FILLED = new Set(['loss', 'tp1-then-sl', 'tp1-then-be', 'win', 'timeout', 'data-end']);
+
+  // แท็บ Backtest: รายชื่อ Top 30 ณ แต่ละเดือน (U = research/universe.json รวมเหรียญที่ถูกถอด), วนสัญญาณแบบเดียวกับงานวิจัย,
+  // พอร์ตใช้กติกาเดียวกับงานวิจัย · ยังสมมติว่าผ่านสภาพคล่อง (ไม่มีประวัติ order book)
+  async function backtest(cfg, opts, onProgress) {
+    await syncTime();
+    const U = opts.universe, nowT = Math.floor(now());
+    const months = Object.keys(U).map(Number).sort((a, b) => a - b);
+    const nextM = m => { const d = new Date(m); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); };
+    const start = nowT - opts.days * DAY, end = Math.min(nowT, nextM(months.at(-1)));
+    const mem = {};
+    for (const m of months) { if (nextM(m) <= start || m >= end) continue; for (const { s, v } of U[m]) (mem[s] ||= []).push([m, v]); }
+    const syms = Object.keys(mem);
+    const btc = await history('BTCUSDT', '1d', start - 210 * DAY);
+    const trades = [], closeOf = {}, errors = [];
+    let done = 0, evals = 0;
     for (const sym of syms) {
+      const ms = mem[sym].map(x => x[0]), from = Math.max(start, Math.min(...ms)), to = Math.min(nowT, nextM(Math.max(...ms)) + 16 * DAY);
       try {
-        const [w1, d1, h4, h1] = await Promise.all([
-          history(sym, '1w', start - 160 * IV['1w']), history(sym, '1d', start - 210 * IV['1d']),
-          history(sym, '4h', start - 210 * IV['4h']), history(sym, '1h', start - 210 * IV['1h'])]);
-        data[sym] = { w1, d1, h4, h1 };
+        const [w1, d1, h4, h1] = await Promise.all([history(sym, '1w', from - 160 * IV['1w'], to), history(sym, '1d', from - 210 * DAY, to),
+          history(sym, '4h', from - 210 * IV['4h'], to), history(sym, '1h', from - 210 * IV['1h'], to)]);
+        closeOf[sym] = new Map(d1.map(x => [x.t, x.c]));
+        const dead = h1.length > 0 && h1.at(-1).t < Math.min(to, nowT) - 2 * DAY;
+        const r = historySignals(sym, { w1, d1, h4, h1, btc }, mem[sym], cfg, { start, end, costs: [1], dead });
+        evals += r.evals;
+        trades.push(...r.out.map(c => ({ ...c, ...c.res.c1 })));
       } catch (e) { errors.push(sym + ': ' + (e.message || e)); }
       onProgress && onProgress(++done, syms.length, sym);
       await new Promise(r => setTimeout(r, 0));
     }
-    return { data, btc, errors };
-  }
-
-  // slippage ตามวอลุ่ม 24 ชม. ณ ตอนนั้น (ตามกติกาวิจัย research/RESEARCH_PROTOCOL.md): [ตอนเข้า/ออกปกติ, ตอนโดน SL]
-  const slipTier = v => (v >= 2e8 ? [0.0003, 0.0006] : v >= 5e7 ? [0.0006, 0.0012] : v >= 1e7 ? [0.0012, 0.0024] : [0.0025, 0.005]);
-  async function runBacktest(L, cfg, start, end, onProgress) {
-    const trades = [];
-    let signals = 0, done = 0;
-    const syms = Object.keys(L.data);
-    for (const sym of syms) {
-      const { w1, d1, h4, h1 } = L.data[sym];
-      {
-        let prev = {}, busyUntil = 0;
-        for (let t = Math.ceil(start / IV['4h']) * IV['4h']; t <= end; t += IV['4h']) {
-          const H1 = upto(h1, t, 200);
-          if (H1.length < 120) continue;
-          const D = { w1: upto(w1, t, 150), d1: upto(d1, t, 200), h4: upto(h4, t, 200), h1: H1, btc: upto(L.btc, t, 120) };
-          const last24 = H1.slice(-24);
-          D.price = H1.at(-1).c; D.vol = last24.reduce((a, x) => a + x.v, 0); D.hi24 = Math.max(...last24.map(x => x.h));
-          let x = evaluate(sym, D, cfg, prev, t);
-          prev = { cand: !!x.candidate };
-          if (x.status || t < busyUntil) continue;
-          x = finalize(x, ASSUMED_LIQ, cfg);
-          if (x.status !== 'READY' || !x.plan.entry || x.plan.verdict === 'skip') continue;
-          signals++;
-          const [slipIn, slipStop] = slipTier(D.vol);
-          const res = simulate(x.plan, x.zone, h1, lowerBound(h1, 't', t), { ...cfg, slipIn, slipStop, tpThrough: true });
-          trades.push({ sym, t, entry: x.plan.entry, sl: x.plan.sl, tp1: x.plan.tp1, tp2: x.plan.tp2, priority: x.priority.final, ...res });
-          busyUntil = res.endT;
-        }
-      }
-      onProgress && onProgress(++done, syms.length, sym);
-      if (done % 3 === 0) await new Promise(r => setTimeout(r, 0));
-    }
-    const closed = trades.filter(x => x.R != null).sort((a, b) => a.endT - b.endT);
-    const Rs = closed.map(x => x.R);
-    let eq = 1, peak = 1, maxDD = 0;
-    const curve = [{ t: start, eq: 1 }];
-    for (const x of closed) { eq *= 1 + x.R * cfg.risk; peak = Math.max(peak, eq); maxDD = Math.max(maxDD, 1 - eq / peak); curve.push({ t: x.endT, eq }); }
-    const sum = a => a.reduce((s, v) => s + v, 0);
+    const closed = trades.filter(x => FILLED.has(x.state)).sort((a, b) => a.endT - b.endT);
+    const pf = simulatePortfolio(closed.map(x => ({ sym: x.sym, t: x.t, fillT: x.fillT, endT: x.endT, fillPx: x.fillPx, ret: { 1: x.ret }, loss: { 1: x.lossAct }, R: { 1: x.R } })), 1, start, end, closeOf);
+    const Rs = closed.map(x => x.R), sum = a => a.reduce((s, v) => s + v, 0);
     const gains = sum(Rs.filter(r => r > 0)), lossesR = -sum(Rs.filter(r => r < 0));
-    const bi = L.btc.filter(x => x.t >= start && x.ct <= end);
-    const btc = bi.length ? bi.at(-1).c / bi[0].o - 1 : null;
+    const bi = btc.filter(x => x.t >= start && x.ct <= end);
     const count = st => trades.filter(x => x.state === st).length;
     return {
-      start, end, coins: syms.length, signals, trades, closed, curve, errors: L.errors, btc,
-      stats: {
-        n: closed.length, winRate: closed.length ? Rs.filter(r => r > 0).length / closed.length : null,
-        avgR: Rs.length ? sum(Rs) / Rs.length : null, pf: lossesR ? gains / lossesR : null,
-        totalRet: eq - 1, maxDD, expired: count('expired'), cancelled: count('cancelled'), open: count('open') + count('pending')
-      }
+      start, end, coins: syms.length, months: months.filter(m => nextM(m) > start && m < end).length, lastMonth: months.at(-1), evals, signals: trades.length, trades, closed, errors,
+      btc: bi.length ? bi.at(-1).c / bi[0].o - 1 : null,
+      curve: [{ t: start, eq: 1 }, ...pf.weeklyEquity.map(([t, eq]) => ({ t, eq }))],
+      portfolio: { taken: pf.trades, rejects: pf.rejects, netReturn: pf.netReturn, maxDD: pf.maxDrawdown },
+      stats: { n: closed.length, winRate: closed.length ? Rs.filter(r => r > 0).length / closed.length : null, avgR: Rs.length ? sum(Rs) / Rs.length : null,
+        pf: lossesR ? gains / lossesR : null, expired: count('expired'), cancelled: count('cancelled'), open: count('open') + count('pending') }
     };
-  }
-
-  async function backtest(cfg, opts, onProgress) {
-    await syncTime();
-    const { syms } = await universe({ ...cfg, topN: opts.coins });
-    const end = Math.floor(now()), start = end - opts.days * 864e5;
-    const L = await loadData(syms, start, (n, t, s) => onProgress && onProgress(n, t * 2, s));
-    return runBacktest(L, cfg, start, end, (n, t, s) => onProgress && onProgress(t + n, t * 2, s));
   }
 
   async function vol24(sym) { const d = await get('/api/v3/ticker/24hr?type=MINI&symbol=' + sym); return +d.quoteVolume; }
@@ -933,15 +1075,20 @@ const Engine = (() => {
     for (const x of d) m[x.symbol] = +x.price;
     return m;
   }
-  return { vol24, slipTier, _internal: { evaluate, finalize, simulate, upto, lowerBound, IV, ASSUMED_LIQ, slipTier, isLeveraged, isStable, MEMES }, scan, one, outcome, backtest, loadData, runBacktest, universe, syncTime, klines, prices, now, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
+  return { vol24, slipTier, sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, pitUniverse, PORTFOLIO, TESTED_KEYS,
+    _internal: { evaluate, finalize, simulate, upto, lowerBound, IV, ASSUMED_LIQ, slipTier, isLeveraged, isStable, MEMES, snapshot, historySignals, simulatePortfolio, rankPit, PIT, FILLED,
+      sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult },
+    scan, one, outcome, backtest, universe, syncTime, klines, prices, now, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
 })();
 /*ENGINE-END*/
 
 {
   const $ = id => document.getElementById(id);
   const KEY = 'coinscout.v1', LAST = 'coinscout.last.v1', JKEY = 'coinscout.journal.v1';
-  const fields = { sCap: 100000, sFx: 33.9, sRisk: 1, sFee: 0.1, sRR: 1.5, sVolTop: 20, sVolMeme: 5, sTopN: 60, sRvol: 1.5, s7d: 100, sRsi: 75, sSlAtr: 1, sTp1R: 0 };
-  const flags = { oConfirm: true, oRegime: false, oWeekly: false, oRs: false, oBe: false };
+  const fields = { sCap: 100000, sFx: 33.9, sRisk: 1, sFee: 0.1, sRR: 1.5, sVolTop: 5, sVolMeme: 5, sTopN: 60, sRvol: 1.5, s7d: 100, sRsi: 75, sSlAtr: 1.5, sTp1R: 0 };
+  const flags = { oConfirm: true, oRegime: true, oWeekly: false, oRs: false, oBe: false };
+  const PITKEY = 'coinscout.pit.v1';
+  let UNI = null, pitNow = null; // research/universe.json และรายชื่อ Top 30 ของเดือนนี้ (Set)
   let mode = 'top', filter = 'all', results = [], DEC = null, decErr = null;
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -951,16 +1098,45 @@ const Engine = (() => {
   for (const k in flags) $(k).checked = saved[k] !== undefined ? !!saved[k] : flags[k];
   if (saved.mode) mode = saved.mode;
   if (saved.sMemes) $('sMemes').value = saved.sMemes;
-  const save = () => { const o = { mode, sMemes: $('sMemes').value }; for (const k in fields) o[k] = $(k).value; for (const k in flags) o[k] = $(k).checked; store(KEY, o); };
+  if (saved.sUni) $('sUni').value = saved.sUni;
+  const save = () => { const o = { mode, sMemes: $('sMemes').value, sUni: $('sUni').value }; for (const k in fields) o[k] = $(k).value; for (const k in flags) o[k] = $(k).checked; store(KEY, o); };
   const num = k => { const v = parseFloat($(k).value); return isFinite(v) ? v : fields[k]; };
-  const cfg = () => ({
-    mode, capital: num('sCap'), fx: num('sFx'), risk: num('sRisk') / 100, fee: num('sFee') / 100, minRR: num('sRR'),
-    minVolTop: num('sVolTop') * 1e6, minVolMeme: num('sVolMeme') * 1e6, topN: Math.round(num('sTopN')),
-    minRvol: num('sRvol'), max7d: num('s7d') / 100, maxRsi: num('sRsi'), slAtr: num('sSlAtr'), minTp1R: num('sTp1R'),
-    confirmEntry: $('oConfirm').checked, regime: $('oRegime').checked, hardWeekly: $('oWeekly').checked, rsFilter: $('oRs').checked, beAfterTp1: $('oBe').checked,
-    tradeAllowed: !!(DEC && DEC.decision === 'TRADE_ALLOWED_UNCONFIRMED'),
-    memes: $('sMemes').value.toUpperCase().split(/[\s,]+/).map(x => x.replace(/USDT$/, '')).filter(Boolean)
-  });
+  const cfg = () => {
+    const c = {
+      mode, universe: $('sUni').value, capital: num('sCap'), fx: num('sFx'), risk: num('sRisk') / 100, fee: num('sFee') / 100, minRR: num('sRR'),
+      minVolTop: num('sVolTop') * 1e6, minVolMeme: num('sVolMeme') * 1e6, topN: Math.round(num('sTopN')),
+      minRvol: num('sRvol'), max7d: num('s7d') / 100, maxRsi: num('sRsi'), slAtr: num('sSlAtr'), minTp1R: num('sTp1R'),
+      confirmEntry: $('oConfirm').checked, regime: $('oRegime').checked, hardWeekly: $('oWeekly').checked, rsFilter: $('oRs').checked, beAfterTp1: $('oBe').checked,
+      memes: $('sMemes').value.toUpperCase().split(/[\s,]+/).map(x => x.replace(/USDT$/, '')).filter(Boolean)
+    };
+    // ให้ขนาดไม้ได้ก็ต่อเมื่อ (1) ผลวิจัยผ่าน และ (2) ค่าตั้งตรงกับชุดที่ทดสอบทุกข้อ (A05)
+    c.mismatch = Engine.configMismatch(c, DEC && DEC.testedConfig);
+    c.tested = !c.mismatch.length;
+    c.tradeAllowed = !!(DEC && DEC.decision === 'TRADE_ALLOWED_UNCONFIRMED') && c.tested;
+    return c;
+  };
+  const MONTH = t => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); };
+  async function loadUni() {
+    if (UNI) return UNI;
+    try { const r = await fetch('research/universe.json', { cache: 'no-cache' }); if (r.ok) UNI = await r.json(); } catch (e) {}
+    return UNI;
+  }
+  // รายชื่อ Top 30 ของเดือนนี้: จากไฟล์งานวิจัย ถ้าไม่มีเดือนนี้ คำนวณในเครื่องด้วยกติกาเดียวกันแล้วจำไว้
+  async function pitFor(m, onProgress) {
+    await loadUni();
+    let list = UNI && UNI[m], src = 'file';
+    if (!list) {
+      const cache = load(PITKEY, {});
+      list = cache[m]; src = 'device';
+      if (!list) {
+        list = await Engine.pitUniverse(m, onProgress);
+        const keep = Object.fromEntries(Object.entries(cache).sort((a, b) => b[0] - a[0]).slice(0, 2));
+        store(PITKEY, { ...keep, [m]: list });
+      }
+    }
+    pitNow = new Set(list.map(x => x.s));
+    return { list, src };
+  }
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fp = x => { if (x == null || !isFinite(x)) return '-'; const d = x >= 1000 ? 2 : x >= 1 ? 4 : Math.min(10, Math.ceil(-Math.log10(x)) + 3); return x.toFixed(d); };
@@ -992,7 +1168,8 @@ const Engine = (() => {
     if (!r.plan || !r.plan.entry) return false;
     if (journal.some(j => j.sym === r.sym && r.at - j.ts < 24 * 36e5 && Math.abs(j.entry / r.plan.entry - 1) < 0.005)) return false;
     const c = cfg();
-    journal.unshift({ id: r.sym + '-' + Math.round(r.at), sym: r.sym, ts: Math.round(r.at), status: r.status, priority: r.priority?.final, entry: r.plan.entry, sl: r.plan.sl, tp1: r.plan.tp1, tp2: r.plan.tp2, zLo: r.zone.lo, zHi: r.zone.hi, loss: r.plan.loss, fee: c.fee, vol: r.vol, confirm: c.confirmEntry, be: c.beAfterTp1, state: 'pending', auto: !!auto });
+    const tested = r.status === 'READY' && c.tested && c.mode === 'top' && c.universe === 'pit' && !!pitNow && pitNow.has(r.sym);
+    journal.unshift({ id: r.sym + '-' + Math.round(r.at), sym: r.sym, ts: Math.round(r.at), status: r.status, priority: r.priority?.final, entry: r.plan.entry, sl: r.plan.sl, tp1: r.plan.tp1, tp2: r.plan.tp2, zLo: r.zone.lo, zHi: r.zone.hi, loss: r.plan.loss, fee: c.fee, vol: r.vol, confirm: c.confirmEntry, be: c.beAfterTp1, state: 'pending', auto: !!auto, tested, cfgId: tested ? DEC.testedConfig.id : null });
     store(JKEY, journal);
     return true;
   }
@@ -1010,15 +1187,15 @@ const Engine = (() => {
         <div><b>TP1</b><span class="up">${fp(p.tp1)}</span><small class="up">${pct(p.tp1 / p.entry - 1)}</small><small class="up">สุทธิ ${pct(p.w1p)}</small></div>
         <div><b>TP2</b><span class="up">${fp(p.tp2)}</span><small class="up">${pct(p.tp2 / p.entry - 1)}</small><small class="up">สุทธิ ${pct(p.w2p)}</small></div>
         <div><b>R:R สุทธิ TP1 / TP2</b><span>${p.rr1.toFixed(2)} / ${p.rr2.toFixed(2)}</span></div>
-        ${p.size ? `<div><b>ขนาดไม้</b><span>${baht(p.size)} ฿</span></div><div><b>ได้ TP1 / เสีย SL</b><span class="up">+${baht(p.size * p.w1p)}</span><span class="dn">−${baht(p.size * p.loss)}</span></div>` : ''}
+        ${p.size ? `<div><b>ขนาดไม้</b><span>${baht(p.size)} ฿</span></div><div><b>ได้ TP1 / เสีย SL (ถ้าได้ของที่จุดเข้า)</b><span class="up">+${baht(p.size * p.w1p)}</span><span class="dn">−${baht(p.size * p.loss)}</span></div>` : ''}
       </div>` : '';
     const liqHtml = L ? `<p class="note">สภาพคล่อง: spread ${(L.spread * 100).toFixed(2)}% · slippage ซื้อ 100 USDT ${L.slip100 == null ? 'ไม่พอ' : (L.slip100 * 100).toFixed(2) + '%'}${L.slipSize != null ? ` · ที่ขนาดไม้ ${(L.slipSize * 100).toFixed(2)}%` : ''} · ความลึก ±2% $${baht(L.depth)} ${L.fails.length ? `<span class="bad">(${esc(L.fails.join(', '))})</span>` : '<span class="ok">(ผ่าน)</span>'}</p>` : '';
     const pats = r.pats && r.pats.length ? `<p class="note">Pattern: ${r.pats.map(x => `${esc(x.tf)} ${esc(x.name)} ${(x.score * 100).toFixed(0)}%${x.brk ? ' (เบรกแล้ว)' : ''}`).join(' · ')}</p>` : '';
     const sg = r.surge ? `<p class="note">Surge 1H ${r.surge.dir === 'UP' ? 'ขึ้น' : 'ลง'} ${pct(r.surge.move)} · RVOL ${r.surge.rv.toFixed(1)}× · Z ${r.surge.z.toFixed(1)}</p>` : '';
     const inJ = journal.some(j => j.sym === r.sym && r.at - j.ts < 24 * 36e5);
     return `<article class="card" data-s="${r.status}">
-      <div class="hd"><span class="st ${r.status}">${ST[r.status]}</span><span class="sym">${esc(r.sym.replace(/USDT$/, ''))}</span>${chg ? `<span class="chg">${esc(chg)}</span>` : ''}<span class="v ${vClass}">${esc(p.vText)}</span><span class="px num">${fp(r.price)}</span></div>
-      <div class="meta"><span>Vol $${(r.vol / 1e6).toFixed(1)}M</span>${r.rv != null ? `<span>RVOL ${r.rv.toFixed(2)}×</span>` : ''}${r.rsi != null ? `<span>RSI ${r.rsi.toFixed(1)}</span>` : ''}${r.g7 != null ? `<span>7 วัน ${pct(r.g7)}</span>` : ''}<span>DQ ${r.dq}</span></div>
+      <div class="hd"><span class="st ${r.status}">${ST[r.status]}</span><span class="sym">${esc(r.sym.replace(/USDT$/, ''))}</span>${chg ? `<span class="chg">${esc(chg)}</span>` : ''}<span class="v ${vClass}">${esc(p.vText)}</span><span class="px num">${fp(r.livePrice ?? r.price)}</span></div>
+      <div class="meta">${r.evalAt ? `<span>ประเมิน ณ แท่ง 4H ปิด ${new Date(r.evalAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>` : ''}<span>Vol 24 ชม. $${(r.vol / 1e6).toFixed(1)}M</span>${r.rv != null ? `<span>RVOL ${r.rv.toFixed(2)}×</span>` : ''}${r.rsi != null ? `<span>RSI ${r.rsi.toFixed(1)}</span>` : ''}${r.g7 != null ? `<span>7 วัน ${pct(r.g7)}</span>` : ''}<span>DQ ${r.dq}</span></div>
       ${meter}${planHtml}
       <details><summary>หลักฐานและเหตุผล</summary>
         ${ev}
@@ -1052,11 +1229,14 @@ const Engine = (() => {
 
   // ---------- Journal view ----------
   const sR = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(Math.abs(x) < 0.005 && x !== 0 ? 3 : 2) + 'R';
-  function driftText(Rs, closed) {
+  function driftText(RsAll, closedAll) {
     const ref = DEC?.oos?.stats?.[1], ci = DEC?.oos?.bootstrap?.[1];
     if (!ref || !ci) return 'ยังไม่มีผลวิจัยให้เทียบ';
+    // เทียบเฉพาะสัญญาณที่มาจากชุดค่าตั้งและรายชื่อเหรียญเดียวกับที่ทดสอบ (A05)
+    const closed = closedAll.filter(j => j.tested && j.cfgId === DEC.testedConfig?.id), Rs = closed.map(j => j.R);
+    const skipped = closedAll.length - closed.length;
     const weeks = closed.length ? (Math.max(...closed.map(j => j.ts)) - Math.min(...closed.map(j => j.ts))) / (7 * 864e5) : 0;
-    const head = `เทียบกับผลวิจัย (walk-forward 2022–2025 หลังต้นทุน): คาด ${sR(ref.meanR)}/ไม้ ช่วง 95% ${sR(ci.lo95)} ถึง ${sR(ci.hi95)}`;
+    const head = `เทียบกับผลวิจัยของชุด ${esc(DEC.testedConfig?.id || '-')} (walk-forward 2022–2025 หลังต้นทุน): คาด ${sR(ref.meanR)}/ไม้ ช่วง 95% ${sR(ci.lo95)} ถึง ${sR(ci.hi95)}${skipped ? ` · ไม่นับ ${skipped} ไม้ที่มาจากค่าตั้งอื่น` : ''}`;
     if (!Rs.length) return head + ' · ยังไม่มีไม้ที่ปิดแล้ว';
     const avg = Rs.reduce((a, b) => a + b, 0) / Rs.length;
     const you = ` · บันทึกนี้ ${sR(avg)} จาก ${Rs.length} ไม้ ใน ${weeks.toFixed(1)} สัปดาห์`;
@@ -1170,7 +1350,7 @@ const Engine = (() => {
       const lossBaht = (p.size || p.riskSize) * p.loss;
       plan = `<ol>
         <li>${c.confirmEntry ? `รอให้ราคาลงมาแตะโซน ${fp(r.zone.lo)}–${fp(r.zone.hi)} แล้วมีแท่ง 1 ชม. สีเขียวปิดกลับขึ้นเหนือ <b>${fp(r.zone.hi)}</b> ค่อยซื้อที่ราคาปิดแท่งนั้น (ยืนยันว่ามีคนรับซื้อจริง ไม่ใช่รับมีดที่กำลังตก) ${sizeTxt}` : `ตั้งคำสั่งซื้อแบบ Limit รอที่ <b>${fp(p.entry)}</b> (กลางโซนแนวรับ) ${sizeTxt}`}</li>
-        <li>ได้ของแล้วตั้งขายตัดขาดทุนที่ <b class="dn">${fp(p.sl)}</b> (ลง ${pct(p.sl / p.entry - 1)}) ถ้าโดน จะเสียประมาณ ${baht(lossBaht)} บาท ซึ่งเท่ากับที่ตั้งใจยอมเสียไว้</li>
+        <li>ได้ของแล้วตั้งขายตัดขาดทุนที่ <b class="dn">${fp(p.sl)}</b> (ลง ${pct(p.sl / p.entry - 1)}) ถ้าได้ของที่จุดเข้าพอดีแล้วโดน จะเสียประมาณ ${baht(lossBaht)} บาท แต่ถ้าได้ของสูงกว่านั้น (เช่นแท่งยืนยันปิดสูง) จะเสียมากกว่า งานวิจัยวัดได้ว่าความเสี่ยงจริงเป็น ${DEC?.oos?.riskAtFillVsPlan?.median ? DEC.oos.riskAtFillVsPlan.median.toFixed(2) : '1.12'} เท่าของแผน (ค่ากลาง) หน้า Paper จึงคำนวณขนาดไม้ใหม่ตอนได้ของ</li>
         <li>ขายทำกำไรครึ่งแรกที่ <b class="up">${fp(p.tp1)}</b> (${pct(p.tp1 / p.entry - 1)}) และอีกครึ่งที่ <b class="up">${fp(p.tp2)}</b> (${pct(p.tp2 / p.entry - 1)}) ใต้แนวต้าน: ${esc(p.res1.join(', '))}${c.beAfterTp1 ? ' · ได้ TP1 แล้วย้าย SL ของครึ่งที่เหลือมาที่ทุน' : ''}</li>
         <li>ถ้ายังไม่ได้ของแล้วแท่ง 4 ชม. ปิดต่ำกว่า ${fp(r.zone.lo)} ให้ยกเลิกคำสั่ง เพราะแนวรับเสียแล้ว</li>
         <li>ถ้าราคาวิ่งขึ้นไปก่อนโดยไม่ย่อลงมา อย่าไล่ซื้อ รอรอบใหม่</li>
@@ -1275,46 +1455,98 @@ const Engine = (() => {
   });
 
   // ---------- Paper trading (เงินจำลอง) ----------
+  // ตามแผน (kind 'plan'): ผลมาจาก Engine.planResult = simulate ตัวเดียวกับงานวิจัย ขนาดไม้คิด ณ ราคาที่ได้ของ ภายใต้เพดานพอร์ต
+  // ตั้งเอง (manual): ต้นทุนแบบงานวิจัยและเพดานพอร์ตเดียวกัน แต่ไม่นับเป็น forward test ตาม protocol
   const PKEY = 'coinscout.paper.v1';
-  const newAccount = () => ({ start: num('sCap'), cash: num('sCap'), pos: [], hist: [], created: Date.now() });
-  let paper = load(PKEY, null) || newAccount(), pBusy = false, pTimer = null;
+  const newAccount = () => ({ start: num('sCap'), cash: num('sCap'), pos: [], hist: [], created: Date.now(), risk: Engine.newRiskState(num('sCap')) });
+  let paper = load(PKEY, null) || newAccount(), pBusy = false, pTimer = null, pendingPlan = null;
+  if (!paper.risk) paper.risk = Engine.newRiskState(paper.start);
   const savePaper = () => store(PKEY, paper);
   const signB = x => (x >= 0 ? '+' : '−') + baht(Math.abs(x));
   const pnlClass = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
+  const WHYTH = { PORTFOLIO_RISK_LIMIT: 'ความเสี่ยงรวมของพอร์ตจะเกิน 4%', POSITION_LIMIT: 'เกิน 25% ของพอร์ตต่อเหรียญ', INVESTED_LIMIT: 'เงินที่ลงรวมจะเกิน 80% ของพอร์ต (ต้องเหลือเงินสด 20%)',
+    CAPITAL_FLOOR: 'วงเงินที่เหลือไม่พอ (เพดานพอร์ต)', EXISTING_POSITION: 'มีไม้ของเหรียญนี้อยู่แล้ว', DRAWDOWN_PAUSE: 'พอร์ตลงเกิน 15% พักเปิดไม้ใหม่ 7 วัน',
+    DAILY_LOSS_PAUSE: 'วันนี้ขาดทุนเกิน 3% พักเปิดไม้ใหม่ถึงพรุ่งนี้', NO_STOP: 'ไม่มีจุด SL', NO_CASH: 'เงินสดไม่พอ' };
+  const manualLoss = o => { const px = o.fillPx || o.limit || o.mark; return o.sl && px > o.sl ? 1 - (o.sl / px) * (1 - (o.fee ?? cfg().fee)) ** 2 : 1; };
+  const planPart = (o, px) => (px / o.fillPx) * (1 - o.fee) ** 2;
+  const planValue = o => o.N * (o.tp1Done ? 0.5 * planPart(o, o.tp1) + 0.5 * planPart(o, o.mark || o.fillPx) : planPart(o, o.mark || o.fillPx));
+  function posValue(o) {
+    if (o.kind === 'plan') return o.status === 'open' ? planValue(o) : 0;
+    return o.status === 'open' ? o.qty * o.rem * (o.mark || o.fillPx) * (1 - o.fee) * o.fx : o.amt;
+  }
+  const paperEquity = () => paper.cash + paper.pos.reduce((a, o) => a + posValue(o), 0);
+  // ไม้ที่เปิดอยู่ในรูปที่ Engine ใช้คิดเพดาน: N = เงินที่ลง, risk = เงินที่เสียถ้าโดน SL
+  const openList = skip => paper.pos.filter(o => o !== skip && !(o.kind === 'plan' && o.status !== 'open'))
+    .map(o => o.kind === 'plan' ? { sym: o.sym, N: o.N, risk: o.N * o.lossFrac } : { sym: o.sym, N: o.amt, risk: o.amt * manualLoss(o) });
 
   function openPaperForm(r) {
     tab('paper');
-    $('pForm').hidden = false;
+    if (r && r.plan && r.plan.entry && r.zone) {
+      const c = cfg(), p = r.plan, base = r.sym.replace(/USDT$/, '');
+      const tested = r.status === 'READY' && c.tested && c.mode === 'top' && c.universe === 'pit' && !!pitNow && pitNow.has(r.sym);
+      pendingPlan = { r, tested };
+      $('pPlanInfo').innerHTML = `<b>${esc(base)}</b> ${c.confirmEntry ? `รอให้ราคาแตะโซน ${fp(r.zone.lo)}–${fp(r.zone.hi)} แล้วมีแท่ง 1 ชม. สีเขียวปิดเหนือ ${fp(r.zone.hi)} จึงซื้อที่ราคาปิดแท่งนั้น` : `ตั้งซื้อที่ ${fp(p.entry)}`}
+        · ถ้า 48 ชม. ยังไม่ได้ของ หรือแท่ง 4 ชม. ปิดต่ำกว่า ${fp(r.zone.lo)} ก่อน ถือว่ายกเลิก · SL ${fp(p.sl)} · ขายครึ่งที่ TP1 ${fp(p.tp1)} อีกครึ่งที่ TP2 ${fp(p.tp2)} · ถือนานสุด 14 วัน
+        · ขนาดไม้คำนวณตอนได้ของจริง ให้เสียไม่เกิน ${(c.risk * 100).toFixed(1)}% ของพอร์ตถ้าโดน SL และไม่เกินเพดานพอร์ต · นับแท่งตั้งแต่ตอนกดเปิด
+        <br>${tested ? 'สัญญาณ READY จากชุดค่าตั้งที่ทดสอบ: นับเป็น forward test ได้' : r.status !== 'READY' ? `สถานะ ${esc(ST[r.status] || r.status)} ไม่ใช่ READY: ไม่นับเป็น forward test` : 'ค่าตั้งหรือรายชื่อเหรียญไม่ตรงกับชุดที่ทดสอบ: ไม่นับเป็น forward test'}`;
+      $('pPlan').hidden = false; $('pForm').hidden = true;
+      $('pPlan').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    openManual(r);
+  }
+  function openManual(r) {
+    tab('paper');
+    $('pPlan').hidden = true; $('pForm').hidden = false;
     const p = r && r.plan, c = cfg();
     $('pfSym').value = r ? r.sym.replace(/USDT$/, '') : '';
     if (p && p.entry) {
       $('pfType').value = 'limit'; $('pfPx').value = +p.entry.toPrecision(6);
-      $('pfAmt').value = Math.round(Math.min(paper.cash, p.size || p.riskSize));
+      const eq = paperEquity(), lossFrac = 1 - (p.sl / p.entry) * (1 - c.fee) ** 2;
+      $('pfAmt').value = Math.round(Math.max(0, Math.min(paper.cash, c.risk * eq / lossFrac, 0.25 * eq)));
       $('pfSl').value = +p.sl.toPrecision(6); $('pfTp1').value = +p.tp1.toPrecision(6); $('pfTp2').value = +p.tp2.toPrecision(6);
     } else {
-      $('pfType').value = 'market'; $('pfPx').value = ''; $('pfAmt').value = Math.round(Math.min(paper.cash, c.capital * 0.2));
+      $('pfType').value = 'market'; $('pfPx').value = ''; $('pfAmt').value = Math.round(Math.min(paper.cash, paperEquity() * 0.04));
       $('pfSl').value = $('pfTp1').value = $('pfTp2').value = '';
     }
-    $('pForm').dataset.ref = r ? r.price : '';
+    $('pForm').dataset.ref = r ? (r.livePrice ?? r.price) : '';
     pfInfo();
     $('pForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function pfInfo() {
     const c = cfg(), f = c.fee, amt = +$('pfAmt').value || 0;
     const px = $('pfType').value === 'limit' ? +$('pfPx').value : +$('pForm').dataset.ref || +$('pfPx').value;
-    const sl = +$('pfSl').value, t1 = +$('pfTp1').value, t2 = +$('pfTp2').value;
-    const bits = [`เงินสดคงเหลือ ${baht(paper.cash)} บาท`];
+    const sl = +$('pfSl').value, t1 = +$('pfTp1').value;
+    const eq = paperEquity(), openRisk = openList().reduce((a, x) => a + x.risk, 0);
+    const bits = [`เงินสด ${baht(paper.cash)} บาท · ความเสี่ยงรวมที่เปิดอยู่ ${(openRisk / eq * 100).toFixed(1)}% ของพอร์ต (เพดาน 4%)`];
     if (px > 0 && sl > 0 && sl < px) {
       const loss = 1 - (sl / px) * (1 - f) ** 2;
-      bits.push(`ถ้าโดน SL เสีย ≈ ${baht(amt * loss)} บาท (${(loss * 100).toFixed(2)}%)`);
+      bits.push(`ถ้าโดน SL เสีย ≈ ${baht(amt * loss)} บาท (${(amt * loss / eq * 100).toFixed(2)}% ของพอร์ต)`);
       if (t1 > px) bits.push(`TP1 ได้ ≈ ${baht(amt * ((t1 / px) * (1 - f) ** 2 - 1))} บาท (R:R ${(((t1 / px) * (1 - f) ** 2 - 1) / loss).toFixed(2)})`);
     } else if (sl >= px && px > 0) bits.push('SL ต้องต่ำกว่าราคาซื้อ');
+    else bits.push('ไม่มี SL: นับว่าเสียได้ทั้งก้อน');
     if (!px && $('pfType').value === 'market') bits.push('ราคาซื้อจะใช้ราคาตลาดตอนกดยืนยัน');
+    bits.push('ออร์เดอร์ตั้งเองไม่นับเป็น forward test');
     $('pfInfo').textContent = bits.join(' · ');
   }
   ['pfType', 'pfPx', 'pfAmt', 'pfSl', 'pfTp1', 'pfTp2'].forEach(id => $(id).addEventListener('input', pfInfo));
-  $('pNew').onclick = () => openPaperForm(null);
+  $('pNew').onclick = () => openManual(null);
   $('pfCancel').onclick = () => { $('pForm').hidden = true; };
+  $('pPlanCancel').onclick = () => { $('pPlan').hidden = true; pendingPlan = null; };
+  $('pPlanManual').onclick = () => { const r = pendingPlan && pendingPlan.r; $('pPlan').hidden = true; openManual(r); };
+  $('pPlanGo').onclick = async () => {
+    if (!pendingPlan) return;
+    const { r, tested } = pendingPlan, c = cfg(), p = r.plan;
+    await Engine.syncTime().catch(() => {});
+    const t = Math.round(Engine.now());
+    if (paper.pos.some(o => o.sym === r.sym)) { $('pMsg').textContent = `มีออร์เดอร์หรือไม้ของ ${r.sym.replace('USDT', '')} อยู่แล้ว`; return; }
+    paper.pos.unshift({ kind: 'plan', id: r.sym + '-' + t, sym: r.sym, created: t, signalAt: r.at, entry: p.entry, sl: p.sl, tp1: p.tp1, tp2: p.tp2, zLo: r.zone.lo, zHi: r.zone.hi,
+      fee: c.fee, vol: r.vol, confirm: c.confirmEntry, be: c.beAfterTp1, risk: c.risk, tested, status: 'pending', mark: r.livePrice ?? r.price });
+    savePaper();
+    $('pPlan').hidden = true; pendingPlan = null;
+    $('pMsg').textContent = `ตั้ง Paper ตามแผน ${r.sym.replace('USDT', '')} แล้ว ระบบจะตรวจแท่ง 1 ชม. ที่ปิดแล้วทุกครั้งที่อัปเดต`;
+    renderPaper();
+  };
 
   function fillPos(o, px, t) {
     const c = cfg();
@@ -1333,15 +1565,15 @@ const Engine = (() => {
   function closePos(o, why) {
     o.status = 'closed'; o.closedT = o.legs.at(-1).t; o.why = why;
     o.pnl = o.legs.reduce((a, l) => a + l.proceeds, 0) - o.amt;
+    paper.risk.realizedToday += o.pnl;
     if (o.sl) { const risk = o.amt - o.qty * o.sl * (1 - o.fee) * o.fx; o.R = risk > 0 ? o.pnl / risk : null; }
     paper.pos = paper.pos.filter(x => x !== o);
     paper.hist.unshift(o);
   }
-  // ไล่แท่งเทียนที่ปิดแล้วตั้งแต่ตรวจครั้งก่อน: Limit ได้ของ / SL / TP (แท่งเดียวแตะทั้งคู่ นับ SL ก่อน)
+  // ออร์เดอร์ตั้งเอง: ไล่แท่งที่ปิดแล้ว Limit/TP ต้องมีราคาทะลุเกิน SL ที่ราคากระโดดขายที่ราคาเปิด + slippage (ไม่ใช่กติกาของกลยุทธ์)
   function stepBars(o, bars) {
     for (const b of bars) {
       if (o.status === 'closed') return;
-      // กติกาเดียวกับงานวิจัย (ออร์เดอร์ใหม่ที่มี o.slip): Limit/TP ต้องมีราคาทะลุเกิน, SL ที่ราคากระโดดขายที่ราคาเปิด + slippage
       const strict = !!o.slip, sStop = o.slip ? o.slip[1] : 0;
       const through = (h, px) => (strict ? h > px : h >= px);
       if (o.status === 'pending') { if (strict ? b.l < o.limit : b.l <= o.limit) fillPos(o, Math.min(b.o, o.limit), b.t); else continue; }
@@ -1351,56 +1583,108 @@ const Engine = (() => {
       if (t2 && (o.tp1Done || !o.half) && through(b.h, t2)) { exitLeg(o, o.rem, t2, b.ct, o.half ? 'TP2' : 'TP'); return; }
     }
   }
+  const VOID = { expired: 'ไม่ได้ของภายใน 48 ชม.', cancelled: 'ยกเลิก: แท่ง 4 ชม. ปิดใต้โซนก่อนได้ของ' };
+  function voidPlan(o, why) { o.status = 'void'; o.why = why; o.closedT = Engine.now(); paper.pos = paper.pos.filter(x => x !== o); paper.hist.unshift(o); }
+  // ไล่เหตุการณ์ได้ของและปิดไม้ตามเวลาจริง (ปิดก่อนเปิดถ้าเวลาเท่ากัน เหมือน simulatePortfolio) จึงเห็นไม้ที่ซ้อนกันแม้ปิดไปแล้วตอนอัปเดต
+  function applyPlans(ups) {
+    const evs = [], today = Math.floor(Engine.now() / 864e5) * 864e5;
+    for (const [o, res] of ups) {
+      if (res.state === 'pending') continue;
+      if (res.state === 'expired' || res.state === 'cancelled') { voidPlan(o, VOID[res.state]); continue; }
+      if (o.N == null) evs.push({ t: res.fillT, out: false, o, res });
+      if (res.state !== 'open') evs.push({ t: res.endT, out: true, o, res });
+    }
+    evs.sort((a, b) => a.t - b.t || (a.out ? -1 : 1));
+    for (const { out, o, res } of evs) {
+      if (!out) {
+        // ได้ของแล้ว: คิดขนาดไม้ ณ ราคาที่ได้ของจริง (A09) ภายใต้เพดานพอร์ต (A06)
+        const z = Engine.sizePosition({ eq: paperEquity(), cash: paper.cash, open: openList(o), sym: o.sym, lossFrac: res.lossAct, riskPerTrade: o.risk, paused: Engine.pauseReason(paper.risk, res.fillT) });
+        if (z.why) { voidPlan(o, 'ไม่เข้า: ' + (WHYTH[z.why] || z.why)); continue; }
+        Object.assign(o, { N: z.N, lossFrac: res.lossAct, fillPx: res.fillPx, fillT: res.fillT, status: 'open', rem: 1, tp1Done: false });
+        paper.cash -= z.N;
+        continue;
+      }
+      if (o.status !== 'open') continue;
+      const pnl = o.N * res.ret;
+      paper.cash += o.N + pnl;
+      if (res.endT >= today) paper.risk.realizedToday += pnl;
+      Object.assign(o, { status: 'closed', closedT: res.endT, pnl, R: res.R, why: res.state });
+      paper.pos = paper.pos.filter(x => x !== o); paper.hist.unshift(o);
+    }
+    for (const [o, res] of ups) if (res.state === 'open' && o.status === 'open') { o.tp1Done = res.tp1Done; o.rem = res.rem; }
+  }
   async function refreshPaper() {
     if (pBusy) return;
     pBusy = true; $('pRefresh').disabled = true;
     try {
       await Engine.syncTime();
-      for (const o of [...paper.pos]) {
+      const day = Math.floor(Engine.now() / 864e5) * 864e5;
+      if (paper.risk.lastDay == null) paper.risk.lastDay = day;
+      else if (paper.risk.lastDay < day) { Engine.endOfDay(paper.risk, paperEquity(), day); paper.risk.lastDay = day; }
+      const m0 = await Engine.prices([...new Set(paper.pos.map(o => o.sym))]);
+      for (const o of paper.pos) if (m0[o.sym]) o.mark = m0[o.sym];
+      const ups = [];
+      for (const o of paper.pos.filter(x => x.kind === 'plan')) ups.push([o, Engine.planResult(o, await Engine.klines(o.sym, '1h', 1000, o.created))]);
+      applyPlans(ups);
+      for (const o of paper.pos.filter(x => x.kind !== 'plan')) {
         const since = Math.max(o.lastCheck || o.created, o.created);
         const iv = Engine.now() - since < 3.4 * 864e5 ? '5m' : '1h';
         const bars = await Engine.klines(o.sym, iv, 1000, since);
         stepBars(o, bars.filter(b => b.t >= since));
         if (bars.length) o.lastCheck = bars.at(-1).ct + 1;
       }
-      const m = await Engine.prices([...new Set(paper.pos.map(o => o.sym))]);
-      for (const o of paper.pos) if (m[o.sym]) o.mark = m[o.sym];
       paper.lastRefresh = Date.now();
       savePaper();
-      $('pMsg').textContent = `อัปเดตล่าสุด ${new Date().toLocaleTimeString('th-TH')} · เงินจำลองล้วน ไม่มีการส่งคำสั่งไป Binance`;
+      const pz = Engine.pauseReason(paper.risk, Engine.now());
+      $('pMsg').textContent = `อัปเดตล่าสุด ${new Date().toLocaleTimeString('th-TH')} · เงินจำลองล้วน ไม่มีการส่งคำสั่งไป Binance${pz ? ' · ' + WHYTH[pz] : ''}`;
     } catch (e) { $('pMsg').textContent = 'อัปเดตราคาไม่สำเร็จ: ' + e.message; }
     pBusy = false; $('pRefresh').disabled = false;
     renderPaper();
   }
   function renderPaper() {
-    const openVal = paper.pos.reduce((a, o) => a + (o.status === 'open' ? o.qty * o.rem * (o.mark || o.fillPx) * (1 - o.fee) * o.fx : o.amt), 0);
-    const eq = paper.cash + openVal, pnl = eq - paper.start;
-    const closed = paper.hist, wins = closed.filter(o => o.pnl > 0);
-    const Rs = closed.map(o => o.R).filter(x => x != null);
+    const eq = paperEquity(), pnl = eq - paper.start;
+    const closed = paper.hist.filter(o => o.status === 'closed'), wins = closed.filter(o => o.pnl > 0);
+    const fwd = closed.filter(o => o.kind === 'plan' && o.tested && o.why !== 'manual'), fR = fwd.map(o => o.R).filter(x => x != null);
+    const openRisk = openList().reduce((a, x) => a + x.risk, 0);
     $('pStats').innerHTML = [
       ['มูลค่าพอร์ต', baht(eq) + ' ฿'],
       ['กำไร/ขาดทุนรวม', `<span class="${pnlClass(pnl)}">${signB(pnl)} (${(pnl / paper.start * 100).toFixed(2)}%)</span>`],
       ['เงินสด', baht(paper.cash) + ' ฿'],
+      ['ความเสี่ยงที่เปิดอยู่', `${(openRisk / eq * 100).toFixed(1)}% / 4%`],
       ['ปิดแล้ว · ชนะ', `${closed.length} · ${closed.length ? Math.round(wins.length / closed.length * 100) + '%' : '-'}`],
-      ['R เฉลี่ย', Rs.length ? (Rs.reduce((a, x) => a + x, 0) / Rs.length).toFixed(2) : '-']
+      ['ตามแผน (forward test)', fR.length ? `${fR.length} ไม้ · ${sR(fR.reduce((a, x) => a + x, 0) / fR.length)}` : '-']
     ].map(([b, v]) => `<div><b>${b}</b><span>${v}</span></div>`).join('');
     $('pOpen').innerHTML = paper.pos.length ? paper.pos.map(o => {
       const base = o.sym.replace(/USDT$/, '');
-      if (o.status === 'pending') return `<div class="prow"><div><span class="t">${esc(base)}</span> <span class="s">รอซื้อ Limit ${fp(o.limit)} · ${baht(o.amt)} ฿</span></div><div class="r">${fp(o.mark)}</div>
+      if (o.kind === 'plan') {
+        if (o.status !== 'open') return `<div class="prow"><div><span class="t">${esc(base)}</span> <span class="s">ตามแผน · รอ${o.confirm ? `แตะโซน ${fp(o.zLo)}–${fp(o.zHi)} แล้วแท่งเขียวปิดเหนือ ${fp(o.zHi)}` : `ซื้อที่ ${fp(o.entry)}`}</span></div><div class="r">${fp(o.mark)}</div>
+          <div class="s">SL ${fp(o.sl)} · TP1 ${fp(o.tp1)} · TP2 ${fp(o.tp2)} · รอได้ถึง ${new Date(o.created + 48 * 36e5).toLocaleString('th-TH')}${o.tested ? '' : ' · ไม่นับเป็น forward test'}</div><div></div>
+          <div class="act"><button data-pcancel="${esc(o.id)}">ยกเลิก</button></div></div>`;
+        const up = planValue(o) - o.N;
+        return `<div class="prow"><div><span class="t">${esc(base)}</span> <span class="s">ตามแผน · ${o.tp1Done ? 'ขายครึ่งที่ TP1 แล้ว · ' : ''}ซื้อที่ ${fp(o.fillPx)} · ลง ${baht(o.N)} ฿</span></div>
+          <div class="r ${pnlClass(up)}">${signB(up)} ฿<br><small>${(up / o.N * 100).toFixed(2)}%</small></div>
+          <div class="s">ตอนนี้ ${fp(o.mark)} · SL ${fp(o.sl)} (เสีย ≈ ${baht(o.N * o.lossFrac)} ฿) · TP1 ${fp(o.tp1)} · TP2 ${fp(o.tp2)}</div><div></div>
+          <div class="act"><button data-pclose="${esc(o.id)}">ปิดเองที่ราคาตลาด (ไม่นับ)</button></div></div>`;
+      }
+      if (o.status === 'pending') return `<div class="prow"><div><span class="t">${esc(base)}</span> <span class="s">ตั้งเอง · รอซื้อ Limit ${fp(o.limit)} · ${baht(o.amt)} ฿</span></div><div class="r">${fp(o.mark)}</div>
         <div class="s">SL ${fp(o.sl)} · TP1 ${fp(o.tp1)} · TP2 ${fp(o.tp2)} · สั่งเมื่อ ${new Date(o.created).toLocaleString('th-TH')}</div><div></div>
         <div class="act"><button data-pcancel="${esc(o.id)}">ยกเลิกออร์เดอร์</button></div></div>`;
-      const val = o.qty * o.rem * (o.mark || o.fillPx) * (1 - o.fee) * o.fx, got = (o.legs || []).reduce((a, l) => a + l.proceeds, 0);
+      const val = posValue(o), got = (o.legs || []).reduce((a, l) => a + l.proceeds, 0);
       const up = val + got - o.amt;
-      return `<div class="prow"><div><span class="t">${esc(base)}</span> <span class="s">ถืออยู่ ${o.rem < 1 ? Math.round(o.rem * 100) + '% (ขายแล้วบางส่วน)' : ''} · ซื้อที่ ${fp(o.fillPx)}</span></div>
+      return `<div class="prow"><div><span class="t">${esc(base)}</span> <span class="s">ตั้งเอง · ถืออยู่ ${o.rem < 1 ? Math.round(o.rem * 100) + '% (ขายแล้วบางส่วน)' : ''} · ซื้อที่ ${fp(o.fillPx)}</span></div>
         <div class="r ${pnlClass(up)}">${signB(up)} ฿<br><small>${(up / o.amt * 100).toFixed(2)}%</small></div>
         <div class="s">ตอนนี้ ${fp(o.mark)} · SL ${fp(o.sl)} · TP1 ${fp(o.tp1)} · TP2 ${fp(o.tp2)} · ลงไป ${baht(o.amt)} ฿</div><div></div>
         <div class="act"><button data-pclose="${esc(o.id)}">ขายทั้งหมดที่ราคาตลาด</button></div></div>`;
-    }).join('') : '<p class="empty">ยังไม่มีออร์เดอร์ กด "เปิดออร์เดอร์ใหม่" หรือกด Paper trade จากการ์ดในหน้าสแกน</p>';
-    const WHY = { SL: 'โดน SL', TP1: 'ถึง TP1', TP2: 'ถึง TP2', TP: 'ถึง TP', manual: 'ขายเอง' };
-    $('pHist').innerHTML = paper.hist.length ? paper.hist.slice(0, 50).map(o => `<div class="prow">
-        <div><span class="t">${esc(o.sym.replace(/USDT$/, ''))}</span> <span class="s">${esc((o.legs || []).map(l => WHY[l.why] || l.why).join(' → '))}</span></div>
-        <div class="r ${pnlClass(o.pnl)}">${signB(o.pnl)} ฿${o.R != null ? `<br><small>${o.R >= 0 ? '+' : ''}${o.R.toFixed(2)}R</small>` : ''}</div>
-        <div class="s">ซื้อ ${fp(o.fillPx)} · ${new Date(o.fillT).toLocaleString('th-TH')} → ${new Date(o.closedT).toLocaleString('th-TH')}</div><div></div></div>`).join('') : '<p class="empty">ยังไม่มีไม้ที่ปิด</p>';
+    }).join('') : '<p class="empty">ยังไม่มีออร์เดอร์ กด Paper trade จากการ์ดในหน้าสแกน หรือ "เปิดออร์เดอร์ใหม่" เพื่อตั้งเอง</p>';
+    const WHY = { SL: 'โดน SL', TP1: 'ถึง TP1', TP2: 'ถึง TP2', TP: 'ถึง TP', manual: 'ปิดเอง', loss: 'โดน SL', 'tp1-then-sl': 'TP1 แล้วโดน SL', 'tp1-then-be': 'TP1 แล้วออกที่ทุน', win: 'ถึง TP2', timeout: 'ครบ 14 วัน', 'data-end': 'ข้อมูลหมด' };
+    $('pHist').innerHTML = paper.hist.length ? paper.hist.slice(0, 50).map(o => {
+      const base = esc(o.sym.replace(/USDT$/, ''));
+      if (o.status === 'void') return `<div class="prow"><div><span class="t">${base}</span> <span class="s">ตามแผน · ${esc(o.why)}</span></div><div class="r">0 ฿</div><div class="s">สั่งเมื่อ ${new Date(o.created).toLocaleString('th-TH')}</div><div></div></div>`;
+      const how = o.kind === 'plan' ? `ตามแผน · ${esc(WHY[o.why] || o.why)}${o.why === 'manual' || !o.tested ? ' (ไม่นับ)' : ''}` : `ตั้งเอง · ${esc((o.legs || []).map(l => WHY[l.why] || l.why).join(' → '))}`;
+      return `<div class="prow"><div><span class="t">${base}</span> <span class="s">${how}</span></div>
+        <div class="r ${pnlClass(o.pnl)}">${signB(o.pnl)} ฿${o.R != null ? `<br><small>${sR(o.R)}</small>` : ''}</div>
+        <div class="s">ซื้อ ${fp(o.fillPx)} · ${new Date(o.fillT).toLocaleString('th-TH')} → ${new Date(o.closedT).toLocaleString('th-TH')}</div><div></div></div>`;
+    }).join('') : '<p class="empty">ยังไม่มีไม้ที่ปิด</p>';
   }
   $('pForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1415,8 +1699,12 @@ const Engine = (() => {
     if (!mark) { $('pfInfo').textContent = 'ไม่พบเหรียญนี้ใน USDT Spot'; return; }
     const buyPx = type === 'market' ? mark : limit;
     if (sl && sl >= buyPx) { $('pfInfo').textContent = 'SL ต้องต่ำกว่าราคาซื้อ'; return; }
+    // เพดานพอร์ตชุดเดียวกับงานวิจัย (A06)
+    const lossFrac = sl ? 1 - (sl / buyPx) * (1 - c.fee) ** 2 : 1;
+    const why = Engine.pauseReason(paper.risk, Engine.now()) || Engine.checkManual({ eq: paperEquity(), cash: paper.cash, open: openList(), sym, N: amt, lossFrac });
+    if (why) { $('pfInfo').textContent = 'เปิดไม่ได้: ' + (WHYTH[why] || why); return; }
     const t = Engine.now();
-    const o = { id: sym + '-' + Math.round(t), sym, type, limit, amt, sl, tp1, tp2, half: $('pfHalf').checked, created: Math.round(t), lastCheck: Math.round(t), status: 'pending', mark, slip };
+    const o = { kind: 'manual', id: sym + '-' + Math.round(t), sym, type, limit, amt, sl, tp1, tp2, half: $('pfHalf').checked, created: Math.round(t), lastCheck: Math.round(t), status: 'pending', mark, slip, fee: c.fee };
     paper.cash -= amt;
     const takerPx = mark * (1 + slip[0]); // ซื้อทันที = กินออร์เดอร์ฝั่งขาย เสีย slippage ตามวอลุ่ม
     if (type === 'market' || limit >= mark) fillPos(o, type === 'market' ? takerPx : Math.min(limit, takerPx), Math.round(t));
@@ -1428,13 +1716,29 @@ const Engine = (() => {
   });
   $('pOpen').addEventListener('click', async e => {
     const cid = e.target.closest('[data-pcancel]')?.dataset.pcancel;
-    if (cid) { const o = paper.pos.find(x => x.id === cid); if (o) { paper.cash += o.amt; paper.pos = paper.pos.filter(x => x !== o); savePaper(); renderPaper(); } return; }
+    if (cid) {
+      const o = paper.pos.find(x => x.id === cid);
+      if (o) { if (o.kind !== 'plan') paper.cash += o.amt; paper.pos = paper.pos.filter(x => x !== o); savePaper(); renderPaper(); }
+      return;
+    }
     const xid = e.target.closest('[data-pclose]')?.dataset.pclose;
     if (!xid) return;
     const o = paper.pos.find(x => x.id === xid);
     if (!o) return;
     e.target.disabled = true;
-    try { const px = (await Engine.prices([o.sym]))[o.sym]; if (px) { exitLeg(o, o.rem, px, Engine.now(), 'manual'); savePaper(); } } catch (err) { $('pMsg').textContent = 'ดึงราคาไม่สำเร็จ ลองใหม่'; }
+    try {
+      const px = (await Engine.prices([o.sym]))[o.sym];
+      if (px) {
+        if (o.kind === 'plan') {
+          o.mark = px * (1 - Engine.slipTier(o.vol || 0)[0]);
+          const val = planValue(o), pnl = val - o.N;
+          paper.cash += val; paper.risk.realizedToday += pnl;
+          Object.assign(o, { status: 'closed', closedT: Engine.now(), pnl, R: pnl / (o.N * o.lossFrac), why: 'manual' });
+          paper.pos = paper.pos.filter(x => x !== o); paper.hist.unshift(o);
+        } else exitLeg(o, o.rem, px, Engine.now(), 'manual');
+        savePaper();
+      }
+    } catch (err) { $('pMsg').textContent = 'ดึงราคาไม่สำเร็จ ลองใหม่'; }
     renderPaper();
   });
   $('pRefresh').onclick = refreshPaper;
@@ -1481,13 +1785,12 @@ const Engine = (() => {
     </svg>`;
   }
   function renderBt() {
-    const S = bt.stats, risk = cfg().risk;
+    const S = bt.stats, P = bt.portfolio;
     const pctv = v => (v == null ? '-' : (v >= 0 ? '+' : '') + (v * 100).toFixed(1) + '%');
-    let find;
-    if (!S.n) find = `ในช่วงนี้เอนจิ้นแทบไม่ให้สัญญาณ READY ที่ได้ของเลย (สัญญาณ ${bt.signals} ครั้ง) จึงยังสรุปอะไรไม่ได้`;
-    else if (S.avgR > 0.1) find = `ระบบได้กำไรเฉลี่ย ${S.avgR.toFixed(2)}R ต่อไม้จาก ${S.n} ไม้ ถ้าเสียได้ ${(risk * 100).toFixed(0)}% ต่อไม้ พอร์ตจะ ${pctv(S.totalRet)} (BTC ถือเฉย ๆ ${pctv(bt.btc)})`;
-    else if (S.avgR > -0.05) find = `ระบบเสมอตัวโดยประมาณ (${S.avgR.toFixed(2)}R ต่อไม้ จาก ${S.n} ไม้) ยังไม่มีความได้เปรียบที่ชัด`;
-    else find = `ในช่วงนี้ระบบขาดทุน เฉลี่ย ${S.avgR.toFixed(2)}R ต่อไม้ จาก ${S.n} ไม้ ถ้าเสียได้ ${(risk * 100).toFixed(0)}% ต่อไม้ พอร์ตจะ ${pctv(S.totalRet)} (BTC ถือเฉย ๆ ${pctv(bt.btc)})`;
+    // ไม่สรุปเป็นคำว่ากำไรหรือขาดทุน: ช่วงนี้ใช้ออกแบบกติกาแล้ว ผลที่ใช้ตัดสินอยู่ที่แถบหน้าสแกน (A01)
+    const find = S.n ? `ผลสำรวจ ${Math.round((bt.end - bt.start) / 864e5)} วัน: ${S.n} ไม้ เฉลี่ย ${sR(S.avgR)} ต่อไม้ · ใช้เป็นหลักฐานไม่ได้ เพราะช่วงนี้ถูกใช้ออกแบบกติกาแล้ว`
+      : `ช่วงนี้ไม่มีไม้ที่ได้ของ (สัญญาณ ${bt.signals} ครั้ง) · ใช้เป็นหลักฐานไม่ได้`;
+    const rej = Object.entries(P.rejects).map(([k, n]) => `${WHYTH[k] || k} ${n}`).join(' · ');
     const states = Object.keys(LBL).map(k => [k, bt.trades.filter(x => x.state === k).length]).filter(x => x[1]);
     const mx = Math.max(1, ...states.map(x => x[1]));
     const rows = bt.closed.slice(-40).reverse().map(x => `<tr><td>${esc(x.sym.replace(/USDT$/, ''))}</td><td>${new Date(x.t).toLocaleDateString('th-TH')}</td><td>${esc(LBL[x.state] || x.state)}</td><td class="r">${x.R >= 0 ? '+' : ''}${x.R.toFixed(2)}R</td></tr>`).join('');
@@ -1498,8 +1801,9 @@ const Engine = (() => {
         <div><b>ชนะ (R บวก)</b><span>${S.winRate == null ? '-' : Math.round(S.winRate * 100) + '%'}</span></div>
         <div><b>R เฉลี่ยต่อไม้</b><span>${S.avgR == null ? '-' : (S.avgR >= 0 ? '+' : '') + S.avgR.toFixed(2)}</span></div>
         <div><b>Profit factor</b><span>${S.pf == null ? '-' : S.pf.toFixed(2)}</span></div>
-        <div><b>พอร์ต (เสีย ${(risk * 100).toFixed(0)}%/ไม้)</b><span>${pctv(S.totalRet)}</span></div>
-        <div><b>ลงหนักสุด</b><span>−${(S.maxDD * 100).toFixed(1)}%</span></div>
+        <div><b>พอร์ตจำลอง (กติกาเดียวกับงานวิจัย)</b><span>${pctv(P.netReturn)}</span></div>
+        <div><b>ลงหนักสุด</b><span>−${(P.maxDD * 100).toFixed(1)}%</span></div>
+        <div><b>ไม้ที่พอร์ตรับ</b><span>${P.taken} จาก ${S.n}</span></div>
         <div><b>BTC ถือเฉย ๆ</b><span>${pctv(bt.btc)}</span></div>
       </div>
       <div id="btCurve"></div>
@@ -1510,32 +1814,31 @@ const Engine = (() => {
       })()}
       <div class="sec"><h2>ผลของแต่ละสัญญาณ</h2>${states.map(([k, n]) => `<div class="obar"><span>${esc(LBL[k])}</span><div><i style="width:${n / mx * 100}%"></i></div><b>${n}</b></div>`).join('')}</div>
       <div class="sec"><h2>ไม้ล่าสุด</h2><div style="overflow-x:auto"><table class="bt-t"><tr><th>เหรียญ</th><th>สัญญาณ</th><th>ผล</th><th style="text-align:right">R</th></tr>${rows}</table></div></div>
-      <p class="note">ข้อจำกัด: ไม่มีประวัติ order book จึงสมมติว่าผ่านเกณฑ์สภาพคล่อง · รายชื่อเหรียญใช้ Top วอลุ่มของวันนี้ (มี survivorship bias เหรียญที่ตายไปแล้วไม่ถูกนับ) · ถ้าแท่งเดียวแตะทั้ง SL และ TP นับว่าโดน SL ก่อน · พอร์ตคิดแบบทบต้นจาก R × ความเสี่ยงต่อไม้ในหน้าตั้งค่า${bt.errors.length ? ' · ดึงข้อมูลไม่ได้: ' + esc(bt.errors.join(', ')) : ''}</p>`;
+      <p class="note">ข้อจำกัด: ช่วงนี้ถูกใช้ออกแบบกติกาแล้ว (in-sample) · ไม่มีประวัติ order book จึงสมมติว่าผ่านเกณฑ์สภาพคล่อง · รายชื่อ ${bt.coins} เหรียญจาก Top 30 ของ ${bt.months} เดือน (ถึงเดือน ${new Date(bt.lastMonth).toLocaleDateString('th-TH', { month: 'short', year: 'numeric' })} ตามไฟล์งานวิจัย) · ถ้าแท่งเดียวแตะทั้ง SL และ TP นับว่าโดน SL ก่อน · พอร์ตใช้กติกาเดียวกับงานวิจัย: เสีย 1% ต่อไม้ ความเสี่ยงรวมไม่เกิน 4% ต่อเหรียญไม่เกิน 25% ลงรวมไม่เกิน 80%${rej ? ' · ไม้ที่พอร์ตไม่รับ: ' + esc(rej) : ''}${bt.errors.length ? ' · ดึงข้อมูลไม่ได้: ' + esc(bt.errors.join(', ')) : ''}</p>`;
     drawCurve();
     if (!bro) { bro = new ResizeObserver(() => { if (!$('btView').hidden) drawCurve(); }); bro.observe($('btOut')); }
   }
-  $('btMode').value = mode;
   $('btGo').onclick = async () => {
     $('btGo').disabled = true; $('btBar').style.width = '0'; $('btOut').innerHTML = '';
-    $('btMsg').textContent = 'กำลังดึงข้อมูลย้อนหลัง...';
+    $('btMsg').textContent = 'กำลังโหลดรายชื่อเหรียญ ณ แต่ละเดือนจากงานวิจัย...';
     try {
-      const c = { ...cfg(), mode: $('btMode').value };
-      const coins = Math.max(1, Math.min(80, Math.round(+$('btCoins').value || 20)));
-      bt = await Engine.backtest(c, { coins, days: +$('btDays').value }, (n, t, sym) => {
+      if (!(await loadUni())) throw new Error('โหลด research/universe.json ไม่ได้ จึงไม่ทดสอบ (ไม่ใช้รายชื่อของวันนี้แทน)');
+      const c = { ...cfg(), mode: 'top' };
+      bt = await Engine.backtest(c, { days: +$('btDays').value, universe: UNI }, (n, t, sym) => {
         $('btBar').style.width = (n / t * 100) + '%';
         $('btMsg').textContent = `ทดสอบแล้ว ${n}/${t}: ${sym.replace('USDT', '')}`;
       });
-      $('btMsg').textContent = `เสร็จ · ${bt.coins} เหรียญ · ${$('btDays').value} วัน · สัญญาณ READY ${bt.signals} ครั้ง`;
+      $('btMsg').textContent = `เสร็จ · ${bt.coins} เหรียญ · ${$('btDays').value} วัน · สัญญาณ READY ${bt.signals} ครั้ง · เป็นการสำรวจ ไม่ใช่หลักฐาน`;
       renderBt();
     } catch (e) { $('btMsg').textContent = 'ทดสอบไม่สำเร็จ: ' + e.message; }
     $('btGo').disabled = false;
   };
-  function setMode(m) { mode = m; $('uTop').setAttribute('aria-pressed', m === 'top'); $('uMeme').setAttribute('aria-pressed', m === 'meme'); save(); }
+  function setMode(m) { mode = m; $('uTop').setAttribute('aria-pressed', m === 'top'); $('uMeme').setAttribute('aria-pressed', m === 'meme'); save(); if (typeof renderDecision === 'function' && $('decision')) renderDecision(); }
   setMode(mode);
   $('uTop').onclick = () => setMode('top');
   $('uMeme').onclick = () => setMode('meme');
   $('openSet').onclick = () => { $('setBox').hidden = !$('setBox').hidden; };
-  for (const k of [...Object.keys(fields), ...Object.keys(flags), 'sMemes']) $(k).addEventListener('change', () => { save(); if (results.length) $('msg').textContent = 'ค่าตั้งเปลี่ยนแล้ว กดสแกนอีกครั้งเพื่อคำนวณใหม่'; });
+  for (const k of [...Object.keys(fields), ...Object.keys(flags), 'sMemes', 'sUni']) $(k).addEventListener('change', () => { save(); renderDecision(); if (results.length) $('msg').textContent = 'ค่าตั้งเปลี่ยนแล้ว กดสแกนอีกครั้งเพื่อคำนวณใหม่'; });
   document.querySelectorAll('.chips button').forEach(b => b.onclick = () => {
     filter = b.dataset.f;
     document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -1546,7 +1849,15 @@ const Engine = (() => {
     $('go').disabled = true; $('pbar').style.width = '0';
     $('msg').textContent = 'กำลังซิงก์เวลาเซิร์ฟเวอร์และดึงรายชื่อเหรียญ...';
     try {
-      results = await Engine.scan(cfg(), prevMap, (n, t, s) => {
+      const c = cfg();
+      if (c.mode === 'top' && c.universe === 'pit') {
+        await Engine.syncTime();
+        const m = MONTH(Engine.now());
+        const { list, src } = await pitFor(m, (n, t) => { $('pbar').style.width = (n / t * 100) + '%'; $('msg').textContent = `จัดอันดับ Top 30 ของเดือนนี้ในเครื่อง (ครั้งแรกของเดือน) ${n}/${t}`; });
+        c.pitSyms = list.map(x => x.s);
+        if (src !== 'file') $('msg').textContent = 'ใช้รายชื่อ Top 30 ที่คำนวณในเครื่องด้วยกติกาเดียวกับงานวิจัย';
+      }
+      results = await Engine.scan(c, prevMap, (n, t, s) => {
         $('pbar').style.width = (n / t * 100) + '%';
         $('msg').textContent = `กำลังวิเคราะห์ ${n}/${t}: ${s.replace('USDT', '')}`;
       });
@@ -1571,7 +1882,9 @@ const Engine = (() => {
     if (!s) return;
     $('msg').textContent = 'กำลังวิเคราะห์ ' + s.toUpperCase() + '...';
     try {
-      const r = await Engine.one(s, cfg(), prevMap);
+      const c = cfg(), sym = s.toUpperCase().replace(/USDT$/, '') + 'USDT';
+      if (c.tradeAllowed && c.universe === 'pit') { await pitFor(MONTH(Engine.now())).catch(() => {}); c.tradeAllowed = !!pitNow && pitNow.has(sym); }
+      const r = await Engine.one(s, c, prevMap);
       results = [r, ...results.filter(x => x.sym !== r.sym)];
       filter = 'all';
       document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'all'));
@@ -1603,21 +1916,49 @@ const Engine = (() => {
     if (c.id === 6) return v.map(x => `${x.regime === 'BULL' ? 'BTC ขาขึ้น' : 'BTC ขาลง'} ${sR(x.meanR1)} (${x.n} ไม้)`).join(' · ') || 'ไม่มีช่วงที่ไม้พอ';
     return esc(JSON.stringify(v));
   }
+  const KEYTH = { mode: 'กลุ่มเหรียญ', universe: 'รายชื่อเหรียญ', fee: 'ค่าธรรมเนียม', risk: 'เสียได้ต่อไม้', minRR: 'R:R ขั้นต่ำ', minVolTop: 'วอลุ่มขั้นต่ำ Top', minRvol: 'RVOL',
+    max7d: '7 วันขึ้นไม่เกิน', maxRsi: 'RSI 1D', slAtr: 'SL × ATR', minTp1R: 'TP1 ขั้นต่ำ', confirmEntry: 'รอยืนยันก่อนเข้า', regime: 'ตัวกรอง BTC', hardWeekly: 'กรองกราฟสัปดาห์',
+    rsFilter: 'แข็งกว่า BTC', beAfterTp1: 'ย้าย SL มาทุน', NO_TESTED_CONFIG: 'ไม่มีชุดที่ทดสอบ' };
+  // ใส่ค่าตั้งชุดที่ทดสอบลงหน้าตั้งค่า (ทุน อัตราแลก และรายชื่อมีมไม่เปลี่ยน)
+  function applyTested() {
+    const T = DEC && DEC.testedConfig;
+    if (!T) return;
+    const set = { sFee: T.fee * 100, sRisk: T.risk * 100, sRR: T.minRR, sVolTop: T.minVolTop / 1e6, sRvol: T.minRvol, s7d: T.max7d * 100, sRsi: T.maxRsi, sSlAtr: T.slAtr, sTp1R: T.minTp1R };
+    for (const [k, v] of Object.entries(set)) $(k).value = +v.toPrecision(10);
+    $('oConfirm').checked = T.confirmEntry; $('oRegime').checked = T.regime; $('oWeekly').checked = T.hardWeekly; $('oRs').checked = T.rsFilter; $('oBe').checked = T.beAfterTp1;
+    $('sUni').value = T.universe;
+    setMode(T.mode);
+    save(); renderDecision();
+    if (results.length) $('msg').textContent = 'ใช้ค่าตั้งชุดที่ทดสอบแล้ว กดสแกนอีกครั้งเพื่อคำนวณใหม่';
+  }
+  function cfgLine() {
+    const c = cfg();
+    if (!DEC || !DEC.testedConfig) return '';
+    if (c.tested) return `<p>ค่าตั้งของคุณตรงกับชุดที่ทดสอบ (${esc(DEC.testedConfig.id)}) · บันทึกและ Paper ตามแผนนับเป็น forward test ได้</p>`;
+    return `<p>ค่าตั้งของคุณไม่ตรงกับชุดที่ทดสอบ (${esc(DEC.testedConfig.id)}): ${c.mismatch.map(k => esc(KEYTH[k] || k)).join(', ')} · ต่อให้ระบบผ่านการพิสูจน์ก็จะไม่ให้ขนาดไม้ และบันทึกจะไม่เอาไปเทียบกับผลวิจัย</p>
+      <div class="jbar" style="margin-top:8px"><button type="button" id="useTested">ใช้ค่าตั้งชุดที่ทดสอบ</button></div>`;
+  }
+  let lastDecHtml = '';
   function renderDecision() {
-    const box = $('decision');
+    const box = $('decision'), wasOpen = !!box.querySelector('details')?.open;
     if (!DEC) {
       box.innerHTML = `<b class="big">วันนี้: ไม่เทรด · ถือ USDT</b><p>โหลดผลพิสูจน์ของระบบไม่ได้${decErr ? ` (${esc(decErr)})` : ''} ระบบจึงถือว่ายังไม่ผ่าน สัญญาณด้านล่างเป็นข้อมูลวิจัย ไม่มีขนาดไม้</p>`;
       return;
     }
     const ok = DEC.decision === 'TRADE_ALLOWED_UNCONFIRMED', s = DEC.oos.stats[1], pass = DEC.criteria.filter(c => c.pass).length;
     const pf = DEC.oos.portfolio[1], b = DEC.benchmarks;
-    box.innerHTML = `<b class="big">${ok ? 'ระบบผ่านการพิสูจน์ย้อนหลัง · เทรดได้ (ยังไม่ยืนยันด้วย Paper)' : 'วันนี้: ไม่เทรด · ถือ USDT'}</b>
+    const html = `<b class="big">${ok ? 'ระบบผ่านการพิสูจน์ย้อนหลัง · เทรดได้ (ยังไม่ยืนยันด้วย Paper)' : 'วันนี้: ไม่เทรด · ถือ USDT'}</b>
       <p>${ok ? 'กลยุทธ์ผ่านเกณฑ์ทั้งหมด ต้องเก็บผลจริงใน Paper อย่างน้อย 30 ไม้ 8 สัปดาห์ก่อนใช้เงินจริง' : `กลยุทธ์ "ย่อแล้วยืนยัน" ยังไม่มีหลักฐานว่าได้เปรียบหลังหักต้นทุน: ทดสอบย้อนหลัง 2022–2025 แบบไม่แอบดูอนาคต ได้ ${s.n} ไม้ เฉลี่ย <b>${sR(s.meanR)}</b> ต่อไม้ ผ่าน ${pass} จาก ${DEC.criteria.length} เกณฑ์ สัญญาณด้านล่างจึงเป็นข้อมูลวิจัย ไม่มีขนาดไม้`}</p>
       <details><summary>ดูเกณฑ์และหลักฐาน</summary>
         <ul>${DEC.criteria.map(c => `<li><i class="mk ${c.pass ? 'y' : 'n'}" aria-label="${c.pass ? 'ผ่าน' : 'ไม่ผ่าน'}">${c.pass ? '✓' : '✗'}</i><b>${esc(CRIT[c.id] || c.rule)}</b><span>${critVal(c)}</span></li>`).join('')}</ul>
         <p>ช่วงเดียวกัน: ระบบ (พอร์ตจำลอง) ${p1(pf.netReturn)} ลงหนักสุด ${(pf.maxDrawdown * 100).toFixed(1)}% · BTC ถือเฉย ๆ ${p1(b.btcHold.netReturn)} ลงหนักสุด ${(b.btcHold.maxDrawdown * 100).toFixed(0)}% · ถือ Top 30 เท่า ๆ กัน ${p1(b.equalWeightUniverse.netReturn)} · ถือ USDT 0%</p>
+        ${cfg().tested ? cfgLine() : ''}
         <p>ข้อมูล ${esc(DEC.data.from)} ถึง ${esc(DEC.data.to)} · Top 30 ตามวอลุ่ม ณ แต่ละเดือน รวมเหรียญที่ถูกถอดแล้ว ${DEC.data.universeSymbols} เหรียญ · ค่าธรรมเนียม 0.1%/ฝั่ง + slippage ตามวอลุ่ม · ปี 2026 ใช้เลือกกติกาไปแล้ว จึงไม่นับ (ได้ ${sR(DEC.contaminated2026.stats[1].meanR)} จาก ${DEC.contaminated2026.stats[1].n} ไม้) · กติกาล็อกไว้ก่อนดูผลใน research/RESEARCH_PROTOCOL.md</p>
-      </details>`;
+      </details>${cfg().tested ? '' : cfgLine()}`;
+    if (html === lastDecHtml) return;
+    lastDecHtml = html; box.innerHTML = html;
+    if (wasOpen) box.querySelector('details').open = true;
+    const ut = $('useTested'); if (ut) ut.onclick = applyTested;
   }
   async function loadDecision() {
     try {
