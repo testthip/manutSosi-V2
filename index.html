@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>CoinScout</title>
-<meta name="claude:search" content="แอปสแกนเหรียญคริปโตบน Binance Spot ตามแพทเทิร์น 4 ด่าน: คัดกรองตลาด ให้เกรดโครงสร้างหลาย timeframe หาโซนเข้า และวางแผน SL/TP พร้อมขนาดไม้จากความเสี่ยง. ใช้บน iPhone แบบเพิ่มไปหน้าจอโฮม หน้าตาเป็นรายการการ์ดสีเข้มพร้อมเกรด A B C. คล้ายตัวสแกนหุ้นหรือ crypto screener.">
+<meta name="claude:search" content="แอปสแกนเหรียญคริปโตบน Binance Spot ที่รวมเอนจินจาก MANUSS0SI: เช็กคุณภาพข้อมูล สภาพคล่องจาก order book รูปแบบกราฟ surge และให้สถานะ READY WATCH NO SETUP พร้อมแผน SL/TP ขนาดไม้ และบันทึกผลสัญญาณเพื่อวัด win rate. ใช้บน iPhone แบบเพิ่มไปหน้าจอโฮม หน้าตาเป็นการ์ดสีเข้ม. คล้าย crypto screener หรือ trading journal.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,24 +15,39 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#24306a;--ink:#eef1ff;--mute:#9aa6d6;--a:#4fc1c6;--b:#f7e463;--c:#e8452c;--blue:#3b4fd8}
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#24306a;--ink:#eef1ff;--mute:#9aa6d6;--a:#4fc1c6;--b:#f7e463;--c:#e8452c;--blue:#3b4fd8;--red:#ff8a73}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text","IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left)}
 h1,h2,.num{font-family:"Red Hat Display","IBM Plex Sans Thai",system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
 button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 16px;cursor:pointer}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{padding:20px 0 12px}
+.top{padding:20px 0 8px}
 .top h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800}
 .top p{margin:0;color:var(--mute);font-size:14px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tabs{display:flex;gap:6px;margin-top:14px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-radius:0;background:transparent;color:var(--mute);border-bottom:2px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--a)}
+</style>
+<header class="wrap top">
+  <h1>CoinScout</h1>
+  <p>สแกน Binance Spot ด้วยเอนจิน MANUSS0SI + แพทเทิร์น 4 ด่าน: คุณภาพข้อมูล → หลักฐาน Discovery → สถานะ Market → แผนและขนาดไม้</p>
+  <nav class="tabs" role="tablist">
+    <button id="tabScan" role="tab" aria-selected="true">สแกน</button>
+    <button id="tabJournal" role="tab" aria-selected="false">บันทึกผล</button>
+  </nav>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .seg button{border:0;border-radius:0;background:transparent;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
@@ -46,94 +61,120 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 8px}
 .chips button{min-height:36px;padding:0 12px;font-size:14px;color:var(--mute)}
 .chips button[aria-pressed=true]{border-color:var(--a);color:var(--ink)}
-</style>
-<header class="wrap top">
-  <h1>CoinScout</h1>
-  <p>ล่าเหรียญ Binance Spot ตามแพทเทิร์น 4 ด่าน: คัดกรอง → เกรดโครงสร้าง → โซนเข้า → แผนและขนาดไม้</p>
-  <div class="bar">
-    <div class="seg" role="group" aria-label="กลุ่มเหรียญ">
-      <button id="uTop" aria-pressed="true">Top วอลุ่ม</button>
-      <button id="uMeme" aria-pressed="false">มีม</button>
-    </div>
-    <button id="go">สแกน</button>
-    <button id="openSet" aria-label="ตั้งค่า">ตั้งค่า</button>
-  </div>
-  <div class="prog"><i id="pbar"></i></div>
-  <div id="msg">กดสแกนเพื่อเริ่ม</div>
-  <form class="find" id="findForm">
-    <input id="findSym" placeholder="วิเคราะห์เหรียญเดียว เช่น PEPE" autocomplete="off" autocapitalize="characters" aria-label="ชื่อเหรียญ">
-    <button type="submit">วิเคราะห์</button>
-  </form>
-  <div class="chips" role="group" aria-label="ตัวกรอง">
-    <button data-f="all" aria-pressed="true">ทั้งหมด</button>
-    <button data-f="go" aria-pressed="false">เทรดได้</button>
-    <button data-f="A" aria-pressed="false">เกรด A</button>
-    <button data-f="B" aria-pressed="false">เกรด B</button>
-    <button data-f="near" aria-pressed="false">ตกข้อเดียว</button>
-  </div>
-</header>
-
-<style>
-.set{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
-.set[hidden]{display:none}
+.set{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
 .set h2{font-size:18px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .grid label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .grid input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
 .set small{display:block;color:var(--mute);margin-top:10px;font-size:13px}
 </style>
-<section class="wrap" aria-label="ตั้งค่า">
+<section class="wrap" id="scanView">
+  <div class="bar">
+    <div class="seg" role="group" aria-label="กลุ่มเหรียญ">
+      <button id="uTop" aria-pressed="true">Top วอลุ่ม</button>
+      <button id="uMeme" aria-pressed="false">มีม</button>
+    </div>
+    <button id="go">สแกน</button>
+    <button id="openSet">ตั้งค่า</button>
+  </div>
+  <div class="prog"><i id="pbar"></i></div>
+  <div id="msg">กดสแกนเพื่อเริ่ม</div>
   <div class="set" id="setBox" hidden>
     <h2>ตั้งค่าแผน</h2>
     <div class="grid">
       <label>ทุน (บาท)<input id="sCap" type="number" inputmode="decimal" value="100000"></label>
+      <label>บาทต่อ 1 USDT<input id="sFx" type="number" inputmode="decimal" step="0.01" value="33.9"></label>
       <label>เสียได้ต่อไม้ (%)<input id="sRisk" type="number" inputmode="decimal" step="0.1" value="2"></label>
       <label>ค่าธรรมเนียมต่อฝั่ง (%)<input id="sFee" type="number" inputmode="decimal" step="0.01" value="0.1"></label>
       <label>R:R สุทธิขั้นต่ำ<input id="sRR" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
       <label>วอลุ่มขั้นต่ำ Top ($M)<input id="sVolTop" type="number" inputmode="decimal" value="20"></label>
       <label>วอลุ่มขั้นต่ำ มีม ($M)<input id="sVolMeme" type="number" inputmode="decimal" value="5"></label>
       <label>จำนวนเหรียญ Top<input id="sTopN" type="number" inputmode="numeric" value="60"></label>
-      <label>RVOL ขั้นต่ำ<input id="sRvol" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
+      <label>RVOL ยืนยันวอลุ่ม<input id="sRvol" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
       <label>7 วันขึ้นไม่เกิน (%)<input id="s7d" type="number" inputmode="decimal" value="100"></label>
       <label>RSI 1D ต่ำกว่า<input id="sRsi" type="number" inputmode="decimal" value="75"></label>
       <label>SL ใต้โซน (× ATR 4H)<input id="sSlAtr" type="number" inputmode="decimal" step="0.1" value="1"></label>
     </div>
-    <small>เกรด A ใช้ความเสี่ยงเต็ม · เกรด B ใช้ครึ่งเดียวและ TP1 เท่านั้น · ค่าที่ตั้งจะถูกจำไว้ในเครื่องนี้</small>
+    <small>เฉพาะสถานะ READY ที่ได้ขนาดไม้ (ตามกติกา MANUSS0SI: Portfolio รับเฉพาะ READY) · WATCH แสดงแผนไว้ดูอย่างเดียว · ค่าที่ตั้งจำไว้ในเครื่องนี้</small>
+  </div>
+  <form class="find" id="findForm">
+    <input id="findSym" placeholder="วิเคราะห์เหรียญเดียว เช่น PEPE" autocomplete="off" autocapitalize="characters" aria-label="ชื่อเหรียญ">
+    <button type="submit">วิเคราะห์</button>
+  </form>
+  <div class="chips" role="group" aria-label="ตัวกรอง">
+    <button data-f="all" aria-pressed="true">ทั้งหมด</button>
+    <button data-f="READY" aria-pressed="false">READY</button>
+    <button data-f="WATCH" aria-pressed="false">WATCH</button>
+    <button data-f="go" aria-pressed="false">ตั้ง Limit ได้</button>
+    <button data-f="new" aria-pressed="false">เปลี่ยนจากรอบก่อน</button>
   </div>
 </section>
 
 <style>
 .list{display:grid;gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.card[data-v=go]{border-color:var(--a)}
-.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card[data-s=READY]{border-color:var(--a)}
+.hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sym{font-size:22px;font-weight:800}
-.g{font-family:"Red Hat Display",sans-serif;font-weight:800;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#0b1433}
-.g.A{background:var(--a)}.g.B{background:var(--b)}.g.C{background:#3a4478;color:var(--mute)}
+.st{font-family:"Red Hat Display",sans-serif;font-weight:800;font-size:13px;padding:4px 10px;border-radius:8px;color:#0b1433}
+.st.READY{background:var(--a)}.st.WATCH{background:var(--b)}.st.NO_SETUP,.st.UNAVAILABLE{background:#3a4478;color:var(--mute)}
 .v{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
 .v.go{border-color:var(--a);color:var(--a)}.v.wait{border-color:var(--b);color:var(--b)}
+.chg{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--blue);color:#fff}
 .px{margin-left:auto;font-size:18px;font-weight:700}
 .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:4px}
+.score{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute)}
+.meter{flex:1;height:8px;background:var(--bg);border-radius:8px;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--a);border-radius:8px}
+.meter b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
 .plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:12px}
 .plan div{background:var(--bg);border-radius:10px;padding:8px 10px}
 .plan b{display:block;font-size:12px;color:var(--mute);font-weight:400}
 .plan span{font-size:16px;font-weight:700;font-family:"Red Hat Display",sans-serif}
-.plan .up{color:var(--a)}.plan .dn{color:#ff8a73}
+.up{color:var(--a)}.dn{color:var(--red)}
 .fails{margin-top:10px;font-size:13px;color:#ffb3a5}
 details{margin-top:10px}
 summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 .tf{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 .tf td,.tf th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
 .tf th{color:var(--mute);font-weight:400}
-.ok{color:var(--a)}.bad{color:#ff8a73}
+.ok{color:var(--a)}.bad{color:var(--red)}
 .note{font-size:13px;color:var(--mute);margin-top:8px}
+.ev{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ev span{font-size:12px;padding:3px 8px;border-radius:8px;background:var(--bg);color:var(--mute)}
+.ev span.pos{color:var(--a)}.ev span.neg{color:var(--red)}
+.track{margin-top:10px}
 .empty{color:var(--mute);text-align:center;padding:32px 0}
-.foot{color:var(--mute);font-size:12px;margin-top:24px}
 </style>
-<main class="wrap">
+<main class="wrap" id="scanList">
   <div class="list" id="list"><p class="empty">ยังไม่มีผล กดสแกนด้านบน</p></div>
-  <p class="foot">ข้อมูลจาก Binance (data-api.binance.vision) แท่งที่ปิดแล้วเท่านั้น · โครงสร้าง HH/HL, BOS, CHoCH คำนวณแบบประมาณ อาจไม่ตรงกับอินดิเคเตอร์บนกราฟทุกจุด · ผลนี้เป็นการคัดกรองและคำนวณ ไม่ใช่คำแนะนำการลงทุน</p>
 </main>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:16px 0}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stats b{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.stats span{font-size:24px;font-weight:800;font-family:"Red Hat Display",sans-serif}
+.jbar{display:flex;gap:8px;flex-wrap:wrap}
+.jrow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.jrow .t{font-weight:700}
+.jrow .s{font-size:13px;color:var(--mute)}
+.jrow .r{text-align:right;font-weight:700;font-family:"Red Hat Display",sans-serif}
+.jrow button{min-height:32px;padding:0 10px;font-size:13px;color:var(--mute)}
+.jlist{display:grid;gap:8px;margin-top:12px}
+</style>
+<section class="wrap" id="journalView" hidden>
+  <div class="stats" id="jstats"></div>
+  <div class="jbar">
+    <button id="jUpdate">อัปเดตผลจากราคาจริง</button>
+    <button id="jClear">ล้างบันทึก</button>
+    <button id="jClearYes" hidden>ยืนยันล้างทั้งหมด</button>
+  </div>
+  <p class="note">บันทึก READY ทุกตัวอัตโนมัติ (ตัวอื่นกด "ติดตามแผนนี้" เอง) · ผลคิดจากแท่ง 1H หลังสัญญาณ: ได้ของเมื่อราคาลงแตะจุดเข้าภายใน 48 ชม. แล้วดูว่าแตะ SL หรือ TP1 ก่อน · ถ้าแท่งเดียวแตะทั้งคู่ นับว่าโดน SL</p>
+  <div class="jlist" id="jlist"></div>
+</section>
+
+<footer class="wrap"><p class="note" style="margin-top:24px">ข้อมูลจาก Binance (data-api.binance.vision) แท่งที่ปิดแล้วตามเวลาเซิร์ฟเวอร์ · นโยบาย MARKET_V1_0_0 และ DISCOVERY_V1_0_0 พอร์ตจาก MANUSS0SI · โครงสร้าง HH/HL, BOS, CHoCH คำนวณแบบประมาณ · ผลนี้เป็นการคัดกรองและคำนวณ ไม่ใช่คำแนะนำการลงทุน</p></footer>
 
 <script>
 /*ENGINE-START*/
@@ -141,62 +182,89 @@ const Engine = (() => {
   const HOST = 'https://data-api.binance.vision';
   const STABLE = new Set(['USDC','FDUSD','TUSD','USDP','DAI','EUR','AEUR','USD1','BFUSD','XUSD','RLUSD','PAXG','EURI','USDE','BUSD','U','USDS','PYUSD','XAUT','EURC','TRY','BRL','GBP','JPY']);
   const MEMES = ['DOGE','SHIB','PEPE','FLOKI','BONK','WIF','BOME','MEME','PEOPLE','NEIRO','TURBO','1MBABYDOGE','PNUT','ACT','PENGU','TRUMP','DOGS','1000SATS','1000CAT','MUBARAK','BROCCOLI714','TST','BANANAS31','HMSTR','NOT','MOODENG','GIGGLE','MARSCOIN'];
-  const BULL = ['BOS↑','CHoCH↑'], BEAR = ['BOS↓','CHoCH↓'];
+  const BULL = ['BOS↑', 'CHoCH↑'], BEAR = ['BOS↓', 'CHoCH↓'];
+  const IV = { '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 };
 
+  // ค่านโยบายพอร์ตจาก MANUSS0SI (DiscoveryPolicyConfig.conservativeV1, MarketPolicyConfig.v1)
+  const DISCOVERY = {
+    version: 'DISCOVERY_V1_0_0',
+    pattern: { pivotRadius: 2, levelTolerancePct: 0.008, minPivotSeparationBars: 3, breakoutBufferPct: 0.002, historyBars: 120, minimumGeometryScore: 0.70 },
+    surge: { priceLookbackBars: 4, volatilityLookbackBars: 20, volumeLookbackBars: 20, minimumAbsoluteMovePct: 0.02, volatilityMultiplier: 2.5, minimumRelativeVolume: 2.0, minimumVolumeZ: 2.0, minimumQuoteVolume: 250000, minimumTrades: 100, minimumTakerBuyRatio: 0.03, maximumTakerBuyRatio: 0.97 }
+  };
+  const MARKET = { version: 'MARKET_V1_0_0', probeNotional: 100, maximumSpreadPct: 0.005, maximumSlippagePct: 0.01, minimumNearMarketQuoteDepth: 5000, readyPriority: 60, watchPriority: 30, maximumReadyConflict: 20 };
+
+  // ---------- Data / Quality ----------
+  let offset = 0, skewMs = 0;
   async function get(path) {
     const r = await fetch(HOST + path);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }
-  async function klines(sym, iv, limit = 200) {
-    const d = await get(`/api/v3/klines?symbol=${sym}&interval=${iv}&limit=${limit}`);
-    const now = Date.now();
-    return d.filter(k => k[6] < now).map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[7] }));
+  async function syncTime() {
+    const t0 = Date.now();
+    const r = await get('/api/v3/time');
+    const t1 = Date.now();
+    offset = r.serverTime - (t0 + t1) / 2;
+    skewMs = Math.abs(offset);
+    return { offset, skewMs };
+  }
+  const now = () => Date.now() + offset;
+  const parse = k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], bv: +k[5], ct: k[6], v: +k[7], n: +k[8], tb: +k[9] });
+  async function klines(sym, iv, limit = 200, startTime) {
+    const q = `/api/v3/klines?symbol=${sym}&interval=${iv}&limit=${limit}` + (startTime ? `&startTime=${startTime}` : '');
+    const d = await get(q);
+    const ref = now();
+    return d.filter(k => k[6] < ref).map(parse); // KlineClosureValidator: ใช้เฉพาะแท่งที่ปิดตามเวลาเซิร์ฟเวอร์
+  }
+  function quality(b, iv, need) {
+    const reasons = [];
+    if (b.length < need) return { score: 0, reasons: ['INSUFFICIENT_HISTORY'] };
+    let gaps = 0;
+    for (let i = 1; i < b.length; i++) if (b[i].t - b[i - 1].t !== IV[iv]) gaps++;
+    const age = now() - b.at(-1).ct;
+    if (age > IV[iv] * 1.5) return { score: 0, reasons: ['STALE_DATA'] };
+    if (gaps) reasons.push('GAP_DETECTED');
+    return { score: Math.max(0, 100 - gaps * 10), reasons };
   }
 
-  function pivots(b, n = 3) {
+  // ---------- Indicators ----------
+  function pivotsR(b, n) { // radius n, >= / <= แบบ PatternDetectorV2
     const highs = [], lows = [];
     for (let i = n; i < b.length - n; i++) {
       let hi = true, lo = true;
       for (let j = i - n; j <= i + n; j++) {
-        if (b[j].h > b[i].h) hi = false;
-        if (b[j].l < b[i].l) lo = false;
+        if (j === i) continue;
+        if (b[i].h < b[j].h) hi = false;
+        if (b[i].l > b[j].l) lo = false;
       }
       if (hi) highs.push([i, b[i].h]);
       if (lo) lows.push([i, b[i].l]);
     }
     return { highs, lows };
   }
-
   function structure(b, n = 3) {
-    const { highs, lows } = pivots(b, n);
+    const { highs, lows } = pivotsR(b, n);
     let label = '-';
-    if (highs.length >= 2 && lows.length >= 2) {
-      label = (highs.at(-1)[1] > highs.at(-2)[1] ? 'HH' : 'LH') + '/' + (lows.at(-1)[1] > lows.at(-2)[1] ? 'HL' : 'LL');
-    }
-    let trend = 0, ev = null, bullI = null, hp = 0, lp = 0, lastHi = null, lastLo = null;
+    if (highs.length >= 2 && lows.length >= 2) label = (highs.at(-1)[1] > highs.at(-2)[1] ? 'HH' : 'LH') + '/' + (lows.at(-1)[1] > lows.at(-2)[1] ? 'HL' : 'LL');
+    let trend = 0, ev = null, evI = null, bullI = null, hp = 0, lp = 0, lastHi = null, lastLo = null;
     for (let i = 0; i < b.length; i++) {
       while (hp < highs.length && highs[hp][0] + n <= i) lastHi = highs[hp++][1];
       while (lp < lows.length && lows[lp][0] + n <= i) lastLo = lows[lp++][1];
-      if (lastHi !== null && b[i].c > lastHi) { ev = trend >= 0 ? 'BOS↑' : 'CHoCH↑'; trend = 1; bullI = i; lastHi = null; }
-      else if (lastLo !== null && b[i].c < lastLo) { ev = trend <= 0 ? 'BOS↓' : 'CHoCH↓'; trend = -1; lastLo = null; }
+      if (lastHi !== null && b[i].c > lastHi) { ev = trend >= 0 ? 'BOS↑' : 'CHoCH↑'; trend = 1; bullI = evI = i; lastHi = null; }
+      else if (lastLo !== null && b[i].c < lastLo) { ev = trend <= 0 ? 'BOS↓' : 'CHoCH↓'; trend = -1; evI = i; lastLo = null; }
     }
-    return { label, ev, bullI };
+    return { label, ev, evI, bullI, barsSince: evI === null ? null : b.length - 1 - evI };
   }
   const isBull = s => s.label === 'HH/HL' || BULL.includes(s.ev);
   const isBear = s => BEAR.includes(s.ev);
-
+  const biasOf = s => (isBear(s) ? 'BEARISH' : isBull(s) ? 'BULLISH' : 'NEUTRAL');
   function rsi(b, n = 14) {
     const c = b.map(x => x.c);
     if (c.length <= n) return null;
     let g = 0, l = 0;
     for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; g += Math.max(d, 0); l += Math.max(-d, 0); }
     let ag = g / n, al = l / n;
-    for (let i = n + 1; i < c.length; i++) {
-      const d = c[i] - c[i - 1];
-      ag = (ag * (n - 1) + Math.max(d, 0)) / n;
-      al = (al * (n - 1) + Math.max(-d, 0)) / n;
-    }
+    for (let i = n + 1; i < c.length; i++) { const d = c[i] - c[i - 1]; ag = (ag * (n - 1) + Math.max(d, 0)) / n; al = (al * (n - 1) + Math.max(-d, 0)) / n; }
     return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
   }
   function atr(b, n = 14) {
@@ -214,17 +282,20 @@ const Engine = (() => {
     return e;
   }
   function boll(b, n = 20, k = 2) {
-    const c = b.slice(-n).map(x => x.c);
-    const m = c.reduce((s, x) => s + x, 0) / c.length;
+    const c = b.slice(-n).map(x => x.c), m = c.reduce((s, x) => s + x, 0) / c.length;
     const sd = Math.sqrt(c.reduce((s, x) => s + (x - m) ** 2, 0) / c.length);
     return { mid: m, up: m + k * sd, lo: m - k * sd };
+  }
+  function sdev(v) {
+    if (v.length < 2 || v.some(x => !isFinite(x))) return null;
+    const m = v.reduce((s, x) => s + x, 0) / v.length;
+    return Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length);
   }
   function rvolAt(b, i, n = 20) {
     if (i === null || i < n) return null;
     const avg = b.slice(i - n, i).reduce((s, x) => s + x.v, 0) / n;
     return avg ? b[i].v / avg : null;
   }
-  // รวมระดับราคาที่ใกล้กันเป็นโซน นับหลักฐานแยกตามชนิด
   function cluster(levels, tol) {
     const s = [...levels].sort((a, b) => a.p - b.p), out = [];
     for (const x of s) {
@@ -235,100 +306,260 @@ const Engine = (() => {
     return out.map(z => ({ lo: z.lo, hi: z.hi, mid: (z.lo + z.hi) / 2, kinds: [...z.kinds] }));
   }
 
+  // ---------- Discovery (พอร์ตจาก SurgeDetectorV2) ----------
+  function surge(b, p = DISCOVERY.surge) {
+    const need = Math.max(p.priceLookbackBars + 1, p.volatilityLookbackBars + 2, p.volumeLookbackBars + 1);
+    if (b.length < need) return null;
+    const cur = b.at(-1), ref = b[b.length - 1 - p.priceLookbackBars].c;
+    if (ref <= 0 || cur.c <= 0) return null;
+    const move = cur.c / ref - 1;
+    const pc = b.slice(0, -1).map(x => x.c), rets = [];
+    for (let i = 1; i < pc.length; i++) if (pc[i - 1] > 0 && pc[i] > 0) rets.push(pc[i] / pc[i - 1] - 1);
+    const r = rets.slice(-p.volatilityLookbackBars);
+    if (r.length < p.volatilityLookbackBars) return null;
+    const vol = sdev(r);
+    if (vol === null) return null;
+    const req = Math.max(p.minimumAbsoluteMovePct, vol * p.volatilityMultiplier);
+    if (Math.abs(move) < req) return null;
+    const pv = b.slice(0, -1).slice(-p.volumeLookbackBars).map(x => x.bv);
+    if (pv.length < p.volumeLookbackBars) return null;
+    const avg = pv.reduce((s, x) => s + x, 0) / pv.length;
+    const rv = avg > 0 ? cur.bv / avg : null;
+    const vsd = sdev(pv);
+    const z = vsd && vsd > 0 ? (cur.bv - avg) / vsd : null;
+    const taker = cur.bv > 0 ? cur.tb / cur.bv : NaN;
+    const confirmed = cur.v >= p.minimumQuoteVolume && cur.n >= p.minimumTrades && isFinite(taker) && taker >= p.minimumTakerBuyRatio && taker <= p.maximumTakerBuyRatio;
+    if (rv === null || rv < p.minimumRelativeVolume || z === null || z < p.minimumVolumeZ || !confirmed) return null;
+    return { dir: move > 0 ? 'UP' : 'DOWN', move, req, rv, z };
+  }
+
+  // ---------- Discovery (พอร์ตจาก PatternDetectorV2) ----------
+  const relDiff = (a, b) => { const d = Math.max(Math.abs(a), Math.abs(b)); return d <= 0 ? Infinity : Math.abs(a - b) / d; };
+  function patterns(tf, bars, p = DISCOVERY.pattern) {
+    if (bars.length < 20) return [];
+    const b = bars.slice(-p.historyBars);
+    const pv = pivotsR(b, p.pivotRadius);
+    const H = pv.highs.map(([i, x]) => ({ i, x })), L = pv.lows.map(([i, x]) => ({ i, x }));
+    const out = [];
+    const last = b.at(-1).c;
+    const pair = list => {
+      for (let j = list.length - 1; j >= 1; j--) for (let i = j - 1; i >= 0; i--) {
+        if (list[j].i - list[i].i < p.minPivotSeparationBars) continue;
+        if (relDiff(list[i].x, list[j].x) <= p.levelTolerancePct) return [list[i], list[j]];
+      }
+      return null;
+    };
+    const top = pair(H), bot = pair(L);
+    let ch = null;
+    if (!top && bot) ch = [bot, 'Double bottom', 'BULLISH'];
+    else if (top && !bot) ch = [top, 'Double top', 'BEARISH'];
+    else if (top && bot) ch = top[1].i >= bot[1].i ? [top, 'Double top', 'BEARISH'] : [bot, 'Double bottom', 'BULLISH'];
+    if (ch) {
+      const [a, c] = ch[0];
+      const match = 1 - Math.min(1, Math.max(0, relDiff(a.x, c.x) / p.levelTolerancePct));
+      const sep = Math.min(1, Math.max(0, (c.i - a.i) / (p.minPivotSeparationBars * 3)));
+      const rng = b.slice(a.i, c.i + 1), sup = Math.min(...rng.map(x => x.l)), res = Math.max(...rng.map(x => x.h));
+      const brk = ch[2] === 'BULLISH' ? last > res * (1 + p.breakoutBufferPct) : last < sup * (1 - p.breakoutBufferPct);
+      out.push({ tf, name: ch[1], bias: ch[2], score: 0.75 * match + 0.25 * sep, sup, res, brk });
+    }
+    if (H.length >= 2 && L.length >= 2) {
+      const h1 = H.at(-2), h2 = H.at(-1), l1 = L.at(-2), l2 = L.at(-1);
+      if (Math.min(h1.i, l1.i) < Math.max(h2.i, l2.i)) {
+        const hf = relDiff(h1.x, h2.x) <= p.levelTolerancePct, lf = relDiff(l1.x, l2.x) <= p.levelTolerancePct;
+        const hl = l2.x > l1.x * (1 + p.levelTolerancePct / 2), lh = h2.x < h1.x * (1 - p.levelTolerancePct / 2);
+        let t = null;
+        if (hf && hl) t = ['Ascending triangle', 'BULLISH', Math.max(0, l2.x / l1.x - 1), relDiff(h1.x, h2.x)];
+        else if (lf && lh) t = ['Descending triangle', 'BEARISH', Math.max(0, 1 - h2.x / h1.x), relDiff(l1.x, l2.x)];
+        if (t) {
+          const flat = 1 - Math.min(1, t[3] / p.levelTolerancePct);
+          const dir = Math.min(1, t[2] / (p.levelTolerancePct * 2));
+          const sup = Math.min(l1.x, l2.x), res = Math.max(h1.x, h2.x);
+          const brk = t[1] === 'BULLISH' ? last > res * (1 + p.breakoutBufferPct) : last < sup * (1 - p.breakoutBufferPct);
+          out.push({ tf, name: t[0], bias: t[1], score: 0.65 * flat + 0.35 * dir, sup, res, brk });
+        }
+      }
+      const hs = H.slice(-2), ls = L.slice(-2);
+      if (relDiff(hs[0].x, hs[1].x) <= p.levelTolerancePct && relDiff(ls[0].x, ls[1].x) <= p.levelTolerancePct) {
+        const sup = (ls[0].x + ls[1].x) / 2, res = (hs[0].x + hs[1].x) / 2;
+        if (sup > 0 && res > sup) {
+          const sc = ((1 - Math.min(1, relDiff(hs[0].x, hs[1].x) / p.levelTolerancePct)) + (1 - Math.min(1, relDiff(ls[0].x, ls[1].x) / p.levelTolerancePct))) / 2;
+          out.push({ tf, name: 'Rectangle', bias: 'NEUTRAL', score: sc, sup, res, brk: false });
+        }
+      }
+    }
+    const seen = new Set();
+    return out.filter(x => x.score >= p.minimumGeometryScore && !seen.has(x.name) && seen.add(x.name));
+  }
+
+  // ---------- Discovery priority (พอร์ตจาก DiscoveryPriorityEngine + MtfAlignmentEngine) ----------
+  function mtf(list) {
+    if (!list.length) return 0;
+    const s = list.reduce((a, x) => a + (x.bias === 'BULLISH' ? x.strength : x.bias === 'BEARISH' ? -x.strength : 0), 0);
+    return Math.max(-1, Math.min(1, s / list.length));
+  }
+  function priority(inp) {
+    let pos = { ENTERED: 15, STILL_ACTIVE: 5, LEFT: 0 }[inp.lifecycle], con = 0;
+    const parts = [];
+    if (pos) parts.push({ v: pos, label: inp.lifecycle === 'ENTERED' ? 'เพิ่งเข้าเงื่อนไข' : 'ยังอยู่ในเงื่อนไข' });
+    const add = (v, label, neg) => { if (!v) return; if (neg) con += v; else pos += v; parts.push({ v, label, neg }); };
+    if (inp.bullGeo != null) add(Math.round(inp.bullGeo * 30), 'Pattern ขาขึ้น');
+    if (inp.bearGeo != null) add(Math.round(inp.bearGeo * 30), 'Pattern ขาลง', true);
+    if (inp.mtf > 0) add(Math.round(inp.mtf * 20), 'MTF ขาขึ้น');
+    else if (inp.mtf < 0) add(Math.round(-inp.mtf * 20), 'MTF ขาลง', true);
+    if (inp.breakout === 'BULLISH') add(15, 'Breakout ขึ้น');
+    if (inp.breakout === 'BEARISH') add(15, 'Breakout ลง', true);
+    if (inp.surge === 'UP') add(15, 'Surge ขึ้น');
+    if (inp.surge === 'DOWN') add(15, 'Surge ลง', true);
+    const bullEv = inp.bullGeo != null || inp.mtf > 0 || inp.breakout === 'BULLISH' || inp.surge === 'UP';
+    if (inp.volumeConfirmed && bullEv) add(10, 'วอลุ่มยืนยัน');
+    // ส่วนขยายของ CoinScout (ไม่มีใน MANUSS0SI): สวนเทรนด์ใหญ่, ขึ้นแรงเกินไป, วอลุ่มต่ำ
+    for (const x of inp.extraConflicts) add(x.v, x.label, true);
+    pos = Math.min(100, Math.max(0, pos));
+    con = Math.min(100, Math.max(0, con));
+    const fin = Math.min(100, Math.max(0, Math.round(Math.max(0, pos - con) * inp.dq / 100)));
+    return { positive: pos, conflict: con, dq: inp.dq, final: fin, parts };
+  }
+
+  // ---------- Liquidity (พอร์ตจาก LiquidityUiState + Market liquidity policy) ----------
+  async function liquidity(sym, sizeUsdt) {
+    const d = await get(`/api/v3/depth?symbol=${sym}&limit=100`);
+    const bids = d.bids.map(([p, q]) => [+p, +q]).filter(x => x[1] > 0).sort((a, b) => b[0] - a[0]);
+    const asks = d.asks.map(([p, q]) => [+p, +q]).filter(x => x[1] > 0).sort((a, b) => a[0] - b[0]);
+    if (!bids.length || !asks.length) return null;
+    const bb = bids[0][0], ba = asks[0][0], mid = (bb + ba) / 2;
+    const slip = q => {
+      let rem = q, qty = 0, spent = 0;
+      for (const [p, s] of asks) { const take = Math.min(rem, p * s); qty += take / p; spent += take; rem -= take; if (rem <= 1e-7) break; }
+      return rem > 1e-7 || qty <= 0 ? null : spent / qty / ba - 1;
+    };
+    const bandBid = bids.filter(x => x[0] >= mid * 0.98).reduce((s, x) => s + x[0] * x[1], 0);
+    const bandAsk = asks.filter(x => x[0] <= mid * 1.02).reduce((s, x) => s + x[0] * x[1], 0);
+    const L = { spread: (ba - bb) / mid, slip100: slip(MARKET.probeNotional), slipSize: sizeUsdt ? slip(sizeUsdt) : null, depth: Math.min(bandBid, bandAsk), fails: [] };
+    if (L.spread > MARKET.maximumSpreadPct) L.fails.push('LIQUIDITY_SPREAD');
+    if (L.slip100 === null || L.slip100 > MARKET.maximumSlippagePct) L.fails.push('LIQUIDITY_SLIPPAGE');
+    if (L.depth < MARKET.minimumNearMarketQuoteDepth) L.fails.push('LIQUIDITY_DEPTH');
+    return L;
+  }
+
+  // ---------- Universe ----------
   async function universe(cfg) {
     const t = await get('/api/v3/ticker/24hr?type=MINI');
     const map = new Map();
     for (const x of t) if (x.symbol.endsWith('USDT') && +x.quoteVolume > 0) map.set(x.symbol, x);
     let syms;
-    if (cfg.mode === 'meme') {
-      syms = MEMES.map(m => m + 'USDT').filter(s => map.has(s));
-    } else {
-      syms = [...map.values()]
-        .filter(x => { const base = x.symbol.slice(0, -4); return !STABLE.has(base) && !/(UP|DOWN|BULL|BEAR)$/.test(base) && Math.abs(+x.lastPrice - 1) > 0.02; })
-        .sort((a, b) => +b.quoteVolume - +a.quoteVolume).slice(0, cfg.topN).map(x => x.symbol);
-    }
+    if (cfg.mode === 'meme') syms = MEMES.map(m => m + 'USDT').filter(s => map.has(s));
+    else syms = [...map.values()].filter(x => { const base = x.symbol.slice(0, -4); return !STABLE.has(base) && !/(UP|DOWN|BULL|BEAR)$/.test(base) && Math.abs(+x.lastPrice - 1) > 0.02; })
+      .sort((a, b) => +b.quoteVolume - +a.quoteVolume).slice(0, cfg.topN).map(x => x.symbol);
     return { syms, map };
   }
 
-  async function analyze(sym, tick, cfg) {
+  // ---------- Analyze: Data → Discovery → Market → Plan ----------
+  async function analyze(sym, tick, cfg, prev = {}) {
     const [w1, d1, h4, h1] = await Promise.all([klines(sym, '1w', 150), klines(sym, '1d', 200), klines(sym, '4h', 200), klines(sym, '1h', 200)]);
     const price = +tick.lastPrice, vol = +tick.quoteVolume, hi24 = +tick.highPrice;
+    const qs = [quality(w1, '1w', 12), quality(d1, '1d', 60), quality(h4, '4h', 120), quality(h1, '1h', 120)];
+    const dq = Math.min(...qs.map(q => q.score));
+    const dqReasons = [...new Set(qs.flatMap(q => q.reasons))];
+    if (skewMs > 5000) dqReasons.push('CLOCK_SKEW');
+    const base = { sym, price, vol, dq, dqReasons, at: now() };
+    if (dq === 0) return { ...base, status: 'UNAVAILABLE', statusReasons: dqReasons, plan: { verdict: 'skip', vText: 'ข้อมูลไม่พร้อม' } };
+
     const sW = structure(w1), sD = structure(d1), s4 = structure(h4), s1 = structure(h1);
-    const fails = [];
-    const minVol = cfg.mode === 'meme' ? cfg.minVolMeme : cfg.minVolTop;
-    if (vol < minVol) fails.push('วอลุ่มต่ำ');
-    if (!(isBull(sD) && isBull(s4))) fails.push('โครงสร้าง 1D/4H');
-    const wBear = isBear(sW);
-    if (wBear) fails.push('1W ' + sW.ev);
-    const rvs = [BULL.includes(s4.ev) ? rvolAt(h4, s4.bullI) : null, BULL.includes(sD.ev) ? rvolAt(d1, sD.bullI) : null].filter(x => x);
-    const rv = rvs.length ? Math.max(...rvs) : null;
-    if (rv !== null && rv > 20) fails.push('RVOL ผิดปกติ');
-    else if (!rv || rv < cfg.minRvol) fails.push('RVOL ต่ำ');
     const g7 = d1.length >= 8 ? d1.at(-1).c / d1.at(-8).c - 1 : null;
-    if (g7 !== null && g7 > cfg.max7d) fails.push('ขึ้นแรง 7 วัน');
     const r = rsi(d1);
-    if (r !== null && r >= cfg.maxRsi) fails.push('RSI สูง');
+    const rvs = [BULL.includes(s4.ev) ? rvolAt(h4, s4.bullI) : null, BULL.includes(sD.ev) ? rvolAt(d1, sD.bullI) : null].filter(x => x && x <= 20);
+    const rv = rvs.length ? Math.max(...rvs) : null;
 
-    // ด่าน 2: เกรด
-    const coreFails = fails.filter(f => !f.startsWith('1W'));
-    let grade = coreFails.length ? 'C' : wBear ? 'B' : 'A';
-    if (grade === 'A' && !isBull(s1)) grade = 'B';
+    const pats = [...patterns('1H', h1), ...patterns('4H', h4)];
+    const bullP = pats.filter(p => p.bias === 'BULLISH'), bearP = pats.filter(p => p.bias === 'BEARISH');
+    const sg = surge(h1);
+    const candidate = isBull(sD) && isBull(s4);
+    const lifecycle = candidate ? (prev.cand === false ? 'ENTERED' : 'STILL_ACTIVE') : 'LEFT';
+    let breakout = 'NEUTRAL';
+    if (bullP.some(p => p.brk) || (BULL.includes(s4.ev) && s4.barsSince <= 6)) breakout = 'BULLISH';
+    else if (bearP.some(p => p.brk) || (BEAR.includes(s4.ev) && s4.barsSince <= 6)) breakout = 'BEARISH';
+    const minVol = cfg.mode === 'meme' ? cfg.minVolMeme : cfg.minVolTop;
+    const extra = [];
+    if (isBear(sW)) extra.push({ v: 15, label: '1W ' + sW.ev + ' สวนเทรนด์ใหญ่' });
+    if (g7 !== null && g7 > cfg.max7d) extra.push({ v: 15, label: 'ขึ้นแรงใน 7 วัน' });
+    if (r !== null && r >= cfg.maxRsi) extra.push({ v: 15, label: 'RSI 1D สูง' });
+    if (vol < minVol) extra.push({ v: 10, label: 'วอลุ่ม 24 ชม. ต่ำ' });
+    const pr = priority({
+      lifecycle,
+      bullGeo: bullP.length ? Math.max(...bullP.map(p => p.score)) : null,
+      bearGeo: bearP.length ? Math.max(...bearP.map(p => p.score)) : null,
+      mtf: mtf([sW, sD, s4, s1].map(s => ({ bias: biasOf(s), strength: 1 }))),
+      breakout,
+      volumeConfirmed: rv !== null && rv >= cfg.minRvol,
+      surge: sg ? sg.dir : null,
+      dq,
+      extraConflicts: extra
+    });
 
-    // ด่าน 3: โซนเข้า
-    const a4 = atr(h4);
-    const p1 = pivots(h1), p4 = pivots(h4), bb = boll(h4), e99 = ema(h1.map(x => x.c), 99);
-    const floor = price - 4 * a4;
+    const a4 = atr(h4), f = cfg.fee;
+    const p1 = pivotsR(h1, 3), p4 = pivotsR(h4, 3), bb = boll(h4), e99 = ema(h1.map(x => x.c), 99);
     const sup = [];
     p1.lows.slice(-8).forEach(([, p]) => sup.push({ p, k: 'Low 1H' }));
     p4.lows.slice(-6).forEach(([, p]) => sup.push({ p, k: 'Low 4H' }));
     p4.highs.slice(-8).forEach(([, p]) => sup.push({ p, k: 'ยอดเก่า 4H' }));
+    pats.forEach(p => { if (p.sup) sup.push({ p: p.sup, k: 'แนวรับ ' + p.name }); if (p.brk && p.res) sup.push({ p: p.res, k: 'กรอบที่เบรก ' + p.name }); });
     sup.push({ p: bb.lo, k: 'BB ล่าง 4H' });
     if (e99) sup.push({ p: e99, k: 'EMA99 1H' });
-    const zones = cluster(sup.filter(x => x.p < price && x.p > floor), a4 * 0.5);
-    const strong = zones.filter(z => z.kinds.length >= 2).sort((a, b) => b.mid - a.mid);
-    const zone = strong[0] || null;
+    const zones = cluster(sup.filter(x => x.p < price && x.p > price - 4 * a4), a4 * 0.5);
+    const zone = zones.filter(z => z.kinds.length >= 2).sort((a, b) => b.mid - a.mid)[0] || null;
 
-    let plan = null;
+    let plan = null, liq = null;
     if (zone) {
-      const f = cfg.fee;
-      const entry = zone.mid;
-      const sl = zone.lo - a4 * cfg.slAtr;
+      const entry = zone.mid, sl = zone.lo - a4 * cfg.slAtr;
       const res = [];
       p1.highs.slice(-10).forEach(([, p]) => res.push({ p, k: 'High 1H' }));
       p4.highs.slice(-8).forEach(([, p]) => res.push({ p, k: 'High 4H' }));
-      res.push({ p: hi24, k: 'High 24 ชม.' });
-      res.push({ p: bb.up, k: 'BB บน 4H' });
-      // แนวต้านต้องอยู่เหนือราคาปัจจุบัน ระดับที่ราคาทะลุขึ้นไปแล้วไม่ใช่แนวต้าน
+      pats.forEach(p => { if (p.res && !p.brk) res.push({ p: p.res, k: 'แนวต้าน ' + p.name }); });
+      res.push({ p: hi24, k: 'High 24 ชม.' }, { p: bb.up, k: 'BB บน 4H' });
       const rz = cluster(res.filter(x => x.p > Math.max(price * 1.003, entry * 1.01)), a4 * 0.5);
       const tp1 = rz[0] ? rz[0].lo * 0.998 : entry + 1.5 * (entry - sl);
       const tp2 = rz[1] ? rz[1].lo * 0.998 : Math.max(tp1 * 1.0001, entry + 2.5 * (entry - sl));
       const loss = 1 - (sl / entry) * (1 - f) ** 2;
       const w1p = (tp1 / entry) * (1 - f) ** 2 - 1, w2p = (tp2 / entry) * (1 - f) ** 2 - 1;
-      const rr1 = w1p / loss, rr2 = w2p / loss;
-      const riskPct = grade === 'A' ? cfg.risk : grade === 'B' ? cfg.risk / 2 : 0;
-      const size = riskPct ? Math.min(cfg.capital, (cfg.capital * riskPct) / loss) : 0;
-      const dist = (price - zone.hi) / a4;
-      const rrUsed = grade === 'A' ? rr2 : rr1;
-      let verdict, vText;
-      if (grade === 'C') { verdict = 'skip'; vText = 'ไม่เทรด'; }
-      else if (rrUsed < cfg.minRR) { verdict = 'skip'; vText = 'R:R ต่ำ'; }
-      else if (dist > 1) { verdict = 'wait'; vText = 'รอย่อลงโซน'; }
-      else { verdict = 'go'; vText = 'ตั้ง Limit ได้'; }
-      plan = { entry, sl, tp1, tp2, loss, w1p, w2p, rr1, rr2, riskPct, size, dist, verdict, vText,
-        res1: rz[0]?.kinds || ['2R'], res2: rz[1]?.kinds || ['2.5R'] };
+      const riskSize = Math.min(cfg.capital, (cfg.capital * cfg.risk) / loss);
+      plan = { entry, sl, tp1, tp2, loss, w1p, w2p, rr1: w1p / loss, rr2: w2p / loss, riskSize, dist: (price - zone.hi) / a4, res1: rz[0]?.kinds || ['1.5R'], res2: rz[1]?.kinds || ['2.5R'] };
     }
-    if (!plan) plan = { verdict: 'skip', vText: grade === 'C' ? 'ไม่เทรด' : 'ไม่มีโซนเข้า' };
-    return { sym, price, vol, g7, rsi: r, rv, sW, sD, s4, s1, fails, grade, a4, zone, plan };
+    try { liq = await liquidity(sym, plan ? plan.riskSize / cfg.fx : null); } catch (e) { liq = null; }
+
+    // Market status ตาม MARKET_V1_0_0
+    const statusReasons = [];
+    let status;
+    if (!liq) { status = 'UNAVAILABLE'; statusReasons.push('MISSING_DATA (order book)'); }
+    else if (dq === 100 && pr.final >= MARKET.readyPriority && pr.conflict <= MARKET.maximumReadyConflict && !liq.fails.length) { status = 'READY'; statusReasons.push('READY_POLICY_SATISFIED'); }
+    else if (pr.final >= MARKET.watchPriority) {
+      status = 'WATCH';
+      if (pr.final < MARKET.readyPriority) statusReasons.push('PRIORITY_BELOW_READY');
+      if (pr.conflict > MARKET.maximumReadyConflict) statusReasons.push('CONFLICT_TOO_HIGH');
+      if (dq < 100) statusReasons.push('DATA_QUALITY_BELOW_100');
+      statusReasons.push(...liq.fails);
+    } else { status = 'NO_SETUP'; statusReasons.push('PRIORITY_BELOW_WATCH'); }
+
+    if (plan) {
+      plan.size = status === 'READY' ? plan.riskSize : 0;
+      if (status !== 'READY') { plan.verdict = status === 'WATCH' ? 'watch' : 'skip'; plan.vText = status === 'WATCH' ? 'เฝ้าดู ยังไม่เทรด' : 'ไม่เทรด'; }
+      else if (plan.rr2 < cfg.minRR) { plan.verdict = 'skip'; plan.vText = 'R:R ต่ำ'; }
+      else if (plan.dist > 1) { plan.verdict = 'wait'; plan.vText = 'รอย่อลงโซน'; }
+      else { plan.verdict = 'go'; plan.vText = 'ตั้ง Limit ได้'; }
+      if (liq && liq.slipSize !== null && liq.slipSize > MARKET.maximumSlippagePct && plan.verdict === 'go') { plan.verdict = 'wait'; plan.vText = 'ไม้ใหญ่เกินสภาพคล่อง'; }
+    } else plan = { verdict: status === 'WATCH' ? 'watch' : 'skip', vText: status === 'READY' ? 'ไม่มีโซนเข้า' : status === 'WATCH' ? 'เฝ้าดู · ไม่มีโซน' : 'ไม่เทรด' };
+
+    return { ...base, status, statusReasons, priority: pr, candidate, lifecycle, g7, rsi: r, rv, sW, sD, s4, s1, pats, surge: sg, a4, zone, plan, liq };
   }
 
-  async function scan(cfg, onProgress) {
+  async function scan(cfg, prevMap, onProgress) {
+    await syncTime();
     const { syms, map } = await universe(cfg);
     const out = [];
     let done = 0, idx = 0;
     async function worker() {
       while (idx < syms.length) {
         const s = syms[idx++];
-        try { out.push(await analyze(s, map.get(s), cfg)); }
+        try { out.push(await analyze(s, map.get(s), cfg, prevMap[s] || {})); }
         catch (e) { out.push({ sym: s, error: String(e.message || e) }); }
         onProgress && onProgress(++done, syms.length, s);
       }
@@ -336,123 +567,214 @@ const Engine = (() => {
     await Promise.all(Array.from({ length: 5 }, worker));
     return out;
   }
-
-  async function one(base, cfg) {
-    const sym = base.toUpperCase().replace(/USDT$/, '') + 'USDT';
+  async function one(baseSym, cfg, prevMap = {}) {
+    await syncTime();
+    const sym = baseSym.toUpperCase().replace(/USDT$/, '') + 'USDT';
     const t = await get('/api/v3/ticker/24hr?type=MINI&symbol=' + sym);
-    return analyze(sym, t, cfg);
+    return analyze(sym, t, cfg, prevMap[sym] || {});
   }
 
-  return { scan, one, analyze, structure, rsi, atr, ema, boll, cluster };
+  // ---------- Journal outcomes (แนวคิดจาก SignalOutcomeJournal) ----------
+  async function outcome(rec) {
+    if (now() - rec.ts < 36e5) return { state: 'pending' };
+    const b = await klines(rec.sym, '1h', 1000, rec.ts);
+    let filled = null;
+    for (let i = 0; i < b.length; i++) {
+      if (filled === null) {
+        if (i >= 48) return { state: 'expired' };
+        if (b[i].l <= rec.entry) filled = i; else continue;
+      }
+      if (b[i].l <= rec.sl) return { state: 'loss', exit: rec.sl };
+      if (b[i].h >= rec.tp1) return { state: 'win', exit: rec.tp1 };
+    }
+    return { state: filled === null ? 'pending' : 'open' };
+  }
+
+  return { scan, one, outcome, syncTime, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
 })();
 /*ENGINE-END*/
 
 {
   const $ = id => document.getElementById(id);
-  const KEY = 'coinscout.v1';
-  const fields = { sCap: 100000, sRisk: 2, sFee: 0.1, sRR: 1.5, sVolTop: 20, sVolMeme: 5, sTopN: 60, sRvol: 1.5, s7d: 100, sRsi: 75, sSlAtr: 1 };
+  const KEY = 'coinscout.v1', LAST = 'coinscout.last.v1', JKEY = 'coinscout.journal.v1';
+  const fields = { sCap: 100000, sFx: 33.9, sRisk: 2, sFee: 0.1, sRR: 1.5, sVolTop: 20, sVolMeme: 5, sTopN: 60, sRvol: 1.5, s7d: 100, sRsi: 75, sSlAtr: 1 };
   let mode = 'top', filter = 'all', results = [];
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-    for (const k in fields) if (saved[k] !== undefined) $(k).value = saved[k];
-    if (saved.mode) mode = saved.mode;
-  } catch (e) {}
-  const save = () => {
-    try {
-      const o = { mode };
-      for (const k in fields) o[k] = $(k).value;
-      localStorage.setItem(KEY, JSON.stringify(o));
-    } catch (e) {}
-  };
-  const num = (k) => { const v = parseFloat($(k).value); return isFinite(v) ? v : fields[k]; };
+  const saved = load(KEY, {});
+  for (const k in fields) if (saved[k] !== undefined) $(k).value = saved[k];
+  if (saved.mode) mode = saved.mode;
+  const save = () => { const o = { mode }; for (const k in fields) o[k] = $(k).value; store(KEY, o); };
+  const num = k => { const v = parseFloat($(k).value); return isFinite(v) ? v : fields[k]; };
   const cfg = () => ({
-    mode, capital: num('sCap'), risk: num('sRisk') / 100, fee: num('sFee') / 100, minRR: num('sRR'),
+    mode, capital: num('sCap'), fx: num('sFx'), risk: num('sRisk') / 100, fee: num('sFee') / 100, minRR: num('sRR'),
     minVolTop: num('sVolTop') * 1e6, minVolMeme: num('sVolMeme') * 1e6, topN: Math.round(num('sTopN')),
     minRvol: num('sRvol'), max7d: num('s7d') / 100, maxRsi: num('sRsi'), slAtr: num('sSlAtr')
   });
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fp = x => {
-    if (x == null || !isFinite(x)) return '-';
-    const d = x >= 1000 ? 2 : x >= 1 ? 4 : Math.min(10, Math.ceil(-Math.log10(x)) + 3);
-    return x.toFixed(d);
-  };
-  const pct = x => (x == null ? '-' : (x >= 0 ? '+' : '') + (x * 100).toFixed(2) + '%');
+  const fp = x => { if (x == null || !isFinite(x)) return '-'; const d = x >= 1000 ? 2 : x >= 1 ? 4 : Math.min(10, Math.ceil(-Math.log10(x)) + 3); return x.toFixed(d); };
+  const pct = x => (x == null || !isFinite(x) ? '-' : (x >= 0 ? '+' : '') + (x * 100).toFixed(2) + '%');
   const baht = x => Math.round(x).toLocaleString('th-TH');
-  const tfRow = (name, s, good) => `<tr><td>${name}</td><td>${esc(s.label)}</td><td class="${good ? 'ok' : 'bad'}">${esc(s.ev || '-')}</td></tr>`;
+  const good = s => s.label === 'HH/HL' || ['BOS↑', 'CHoCH↑'].includes(s.ev);
+  const tfRow = (n, s, ok) => `<tr><td>${n}</td><td>${esc(s.label)}</td><td class="${ok ? 'ok' : 'bad'}">${esc(s.ev || '-')}</td></tr>`;
+  const ST = { READY: 'READY', WATCH: 'WATCH', NO_SETUP: 'NO SETUP', UNAVAILABLE: 'ข้อมูลไม่พร้อม' };
+
+  // ---------- What changed between scans (แนวคิดจาก WhatChangedEngine / Alert transitions) ----------
+  let prevMap = load(LAST, {});
+  function changeOf(r) {
+    const p = prevMap[r.sym];
+    if (!p || !p.status || p.status === r.status) return null;
+    if (r.status === 'READY') return 'ใหม่: READY';
+    if (p.status === 'READY') return 'หลุดจาก READY';
+    if (r.status === 'WATCH') return 'ขึ้นเป็น WATCH';
+    return null;
+  }
+  function remember(list) {
+    const m = { ...prevMap };
+    for (const r of list) if (!r.error && r.status !== 'UNAVAILABLE') m[r.sym] = { status: r.status, cand: !!r.candidate };
+    store(LAST, m);
+  }
+
+  // ---------- Journal ----------
+  let journal = load(JKEY, []);
+  function track(r, auto) {
+    if (!r.plan || !r.plan.entry) return false;
+    if (journal.some(j => j.sym === r.sym && r.at - j.ts < 24 * 36e5 && Math.abs(j.entry / r.plan.entry - 1) < 0.005)) return false;
+    journal.unshift({ id: r.sym + '-' + Math.round(r.at), sym: r.sym, ts: Math.round(r.at), status: r.status, priority: r.priority?.final, entry: r.plan.entry, sl: r.plan.sl, tp1: r.plan.tp1, tp2: r.plan.tp2, loss: r.plan.loss, fee: cfg().fee, state: 'pending', auto: !!auto });
+    store(JKEY, journal);
+    return true;
+  }
 
   function card(r) {
     if (r.error) return `<article class="card"><div class="hd"><span class="sym">${esc(r.sym.replace('USDT', ''))}</span></div><p class="fails">ดึงข้อมูลไม่ได้: ${esc(r.error)}</p></article>`;
-    const p = r.plan, base = r.sym.replace(/USDT$/, '');
+    const p = r.plan, pr = r.priority, chg = changeOf(r), L = r.liq;
     const vClass = p.verdict === 'go' ? 'go' : p.verdict === 'wait' ? 'wait' : '';
-    const planHtml = p.entry ? `
-      <div class="plan">
+    const meter = pr ? `<div class="score"><span>คะแนน ${pr.final}</span><div class="meter" role="img" aria-label="คะแนน ${pr.final} จาก 100 เส้นแบ่ง WATCH 30 READY 60"><i style="width:${pr.final}%"></i><b style="left:30%"></b><b style="left:60%"></b></div><span>conflict ${pr.conflict}</span></div>` : '';
+    const ev = pr ? `<div class="ev">${pr.parts.map(x => `<span class="${x.neg ? 'neg' : 'pos'}">${x.neg ? '−' : '+'}${x.v} ${esc(x.label)}</span>`).join('')}</div>` : '';
+    const planHtml = p.entry ? `<div class="plan">
         <div><b>โซนเข้า</b><span>${fp(r.zone.lo)}–${fp(r.zone.hi)}</span></div>
         <div><b>จุดเข้า (Limit)</b><span>${fp(p.entry)}</span></div>
         <div><b>SL</b><span class="dn">${fp(p.sl)}</span></div>
-        <div><b>TP1</b><span class="up">${fp(p.tp1)}</span></div>
-        <div><b>TP2</b><span class="up">${fp(p.tp2)}</span></div>
+        <div><b>TP1 / TP2</b><span class="up">${fp(p.tp1)} / ${fp(p.tp2)}</span></div>
         <div><b>R:R สุทธิ</b><span>${p.rr1.toFixed(2)} / ${p.rr2.toFixed(2)}</span></div>
-        ${p.size ? `<div><b>ขนาดไม้</b><span>${baht(p.size)}</span></div>
-        <div><b>ได้ TP1 / เสีย SL</b><span><span class="up">+${baht(p.size * p.w1p)}</span> / <span class="dn">−${baht(p.size * p.loss)}</span></span></div>` : ''}
+        ${p.size ? `<div><b>ขนาดไม้</b><span>${baht(p.size)} ฿</span></div><div><b>ได้ TP1 / เสีย SL</b><span><span class="up">+${baht(p.size * p.w1p)}</span> / <span class="dn">−${baht(p.size * p.loss)}</span></span></div>` : ''}
       </div>` : '';
-    return `<article class="card" data-v="${p.verdict}">
-      <div class="hd"><span class="g ${r.grade}">${r.grade}</span><span class="sym">${esc(base)}</span><span class="v ${vClass}">${esc(p.vText)}</span><span class="px num">${fp(r.price)}</span></div>
-      <div class="meta"><span>Vol $${(r.vol / 1e6).toFixed(1)}M</span><span>RVOL ${r.rv ? r.rv.toFixed(2) + '×' : '-'}</span><span>RSI ${r.rsi ? r.rsi.toFixed(1) : '-'}</span><span>7 วัน ${pct(r.g7)}</span></div>
-      ${r.fails.length ? `<p class="fails">ตก: ${esc(r.fails.join(' · '))}</p>` : ''}
-      ${planHtml}
-      <details><summary>รายละเอียดโครงสร้างและเหตุผล</summary>
-        <table class="tf"><tr><th>TF</th><th>Pivot</th><th>เหตุการณ์ล่าสุด</th></tr>
-        ${tfRow('1W', r.sW, !['BOS↓', 'CHoCH↓'].includes(r.sW.ev))}${tfRow('1D', r.sD, r.sD.label === 'HH/HL' || ['BOS↑', 'CHoCH↑'].includes(r.sD.ev))}${tfRow('4H', r.s4, r.s4.label === 'HH/HL' || ['BOS↑', 'CHoCH↑'].includes(r.s4.ev))}${tfRow('1H', r.s1, r.s1.label === 'HH/HL' || ['BOS↑', 'CHoCH↑'].includes(r.s1.ev))}</table>
-        ${r.zone ? `<p class="note">หลักฐานโซน: ${esc(r.zone.kinds.join(' + '))} · ATR 4H ${fp(r.a4)} (${(r.a4 / r.price * 100).toFixed(2)}%)</p>
-        <p class="note">TP1 อิง ${esc(p.res1.join(' + '))} · TP2 อิง ${esc(p.res2.join(' + '))}</p>
-        <p class="note">ราคาห่างโซน ${p.dist.toFixed(1)} ATR · เสียได้ ${(p.riskPct * 100).toFixed(1)}% ของทุน · ยกเลิกแผนถ้าแท่ง 4H ปิดต่ำกว่า ${fp(r.zone.lo)}</p>` : '<p class="note">ไม่พบโซนที่มีหลักฐานซ้อนกัน 2 อย่างใน 4 ATR ใต้ราคา</p>'}
+    const liqHtml = L ? `<p class="note">สภาพคล่อง: spread ${(L.spread * 100).toFixed(2)}% · slippage ซื้อ 100 USDT ${L.slip100 == null ? 'ไม่พอ' : (L.slip100 * 100).toFixed(2) + '%'}${L.slipSize != null ? ` · ที่ขนาดไม้ ${(L.slipSize * 100).toFixed(2)}%` : ''} · ความลึก ±2% $${baht(L.depth)} ${L.fails.length ? `<span class="bad">(${esc(L.fails.join(', '))})</span>` : '<span class="ok">(ผ่าน)</span>'}</p>` : '';
+    const pats = r.pats && r.pats.length ? `<p class="note">Pattern: ${r.pats.map(x => `${esc(x.tf)} ${esc(x.name)} ${(x.score * 100).toFixed(0)}%${x.brk ? ' (เบรกแล้ว)' : ''}`).join(' · ')}</p>` : '';
+    const sg = r.surge ? `<p class="note">Surge 1H ${r.surge.dir === 'UP' ? 'ขึ้น' : 'ลง'} ${pct(r.surge.move)} · RVOL ${r.surge.rv.toFixed(1)}× · Z ${r.surge.z.toFixed(1)}</p>` : '';
+    const inJ = journal.some(j => j.sym === r.sym && r.at - j.ts < 24 * 36e5);
+    return `<article class="card" data-s="${r.status}">
+      <div class="hd"><span class="st ${r.status}">${ST[r.status]}</span><span class="sym">${esc(r.sym.replace(/USDT$/, ''))}</span>${chg ? `<span class="chg">${esc(chg)}</span>` : ''}<span class="v ${vClass}">${esc(p.vText)}</span><span class="px num">${fp(r.price)}</span></div>
+      <div class="meta"><span>Vol $${(r.vol / 1e6).toFixed(1)}M</span>${r.rv != null ? `<span>RVOL ${r.rv.toFixed(2)}×</span>` : ''}${r.rsi != null ? `<span>RSI ${r.rsi.toFixed(1)}</span>` : ''}${r.g7 != null ? `<span>7 วัน ${pct(r.g7)}</span>` : ''}<span>DQ ${r.dq}</span></div>
+      ${meter}${planHtml}
+      <details><summary>หลักฐานและเหตุผล</summary>
+        ${ev}
+        <p class="note">สถานะ: ${esc(r.statusReasons.join(', '))}${r.dqReasons.length ? ' · ข้อมูล: ' + esc(r.dqReasons.join(', ')) : ''}</p>
+        ${r.sW ? `<table class="tf"><tr><th>TF</th><th>Pivot</th><th>เหตุการณ์ล่าสุด</th></tr>${tfRow('1W', r.sW, !['BOS↓', 'CHoCH↓'].includes(r.sW.ev))}${tfRow('1D', r.sD, good(r.sD))}${tfRow('4H', r.s4, good(r.s4))}${tfRow('1H', r.s1, good(r.s1))}</table>` : ''}
+        ${pats}${sg}${liqHtml}
+        ${r.zone ? `<p class="note">หลักฐานโซน: ${esc(r.zone.kinds.join(' + '))} · ATR 4H ${(r.a4 / r.price * 100).toFixed(2)}% · TP1 อิง ${esc(p.res1.join(' + '))} · ยกเลิกแผนถ้าแท่ง 4H ปิดต่ำกว่า ${fp(r.zone.lo)}</p>` : '<p class="note">ไม่พบโซนที่มีหลักฐานซ้อนกัน 2 อย่างใน 4 ATR ใต้ราคา</p>'}
       </details>
+      ${p.entry && r.status !== 'READY' ? `<div class="track"><button data-track="${esc(r.sym)}" ${inJ ? 'disabled' : ''}>${inJ ? 'อยู่ในบันทึกแล้ว' : 'ติดตามแผนนี้ (paper)'}</button></div>` : ''}
     </article>`;
   }
 
-  const rank = r => r.error ? 9 : ({ A: 0, B: 3, C: 6 }[r.grade] + ({ go: 0, wait: 1, skip: 2 }[r.plan.verdict]));
+  const rank = r => r.error ? 9 : ({ READY: 0, WATCH: 3, NO_SETUP: 6, UNAVAILABLE: 7 }[r.status] + ({ go: 0, wait: 1, watch: 1, skip: 2 }[r.plan.verdict] ?? 2));
   function render() {
-    let list = results.slice().sort((a, b) => rank(a) - rank(b) || (b.vol || 0) - (a.vol || 0));
-    if (filter === 'go') list = list.filter(r => r.plan && r.plan.verdict === 'go');
-    else if (filter === 'A' || filter === 'B') list = list.filter(r => r.grade === filter);
-    else if (filter === 'near') list = list.filter(r => r.fails && r.fails.length === 1);
+    let list = results.slice().sort((a, b) => rank(a) - rank(b) || (b.priority?.final || 0) - (a.priority?.final || 0));
+    if (filter === 'READY' || filter === 'WATCH') list = list.filter(r => r.status === filter);
+    else if (filter === 'go') list = list.filter(r => r.plan && r.plan.verdict === 'go');
+    else if (filter === 'new') list = list.filter(r => !r.error && changeOf(r));
     $('list').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">ไม่มีเหรียญที่เข้าเงื่อนไขในตัวกรองนี้ ซึ่งแปลว่ายังไม่มีจังหวะ</p>';
   }
+  $('list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-track]');
+    if (!btn) return;
+    const r = results.find(x => x.sym === btn.dataset.track);
+    if (r && track(r, false)) { btn.textContent = 'เพิ่มในบันทึกแล้ว'; btn.disabled = true; }
+  });
 
-  function setMode(m) {
-    mode = m;
-    $('uTop').setAttribute('aria-pressed', m === 'top');
-    $('uMeme').setAttribute('aria-pressed', m === 'meme');
-    save();
+  // ---------- Journal view ----------
+  function renderJournal() {
+    const closed = journal.filter(j => j.state === 'win' || j.state === 'loss');
+    const wins = closed.filter(j => j.state === 'win');
+    const Rs = closed.map(j => j.R).filter(x => x != null);
+    const avgR = Rs.length ? Rs.reduce((s, x) => s + x, 0) / Rs.length : null;
+    $('jstats').innerHTML = [
+      ['สัญญาณ', journal.length],
+      ['ปิดแล้ว', closed.length],
+      ['ชนะ', closed.length ? Math.round(wins.length / closed.length * 100) + '%' : '-'],
+      ['R เฉลี่ยต่อไม้', avgR == null ? '-' : (avgR >= 0 ? '+' : '') + avgR.toFixed(2)]
+    ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+    const label = { pending: 'รอได้ของ', open: 'ถืออยู่', win: 'ชนะ TP1', loss: 'โดน SL', expired: 'ไม่ได้ของใน 48 ชม.' };
+    $('jlist').innerHTML = journal.length ? journal.map(j => `<div class="jrow">
+        <div><span class="t">${esc(j.sym.replace(/USDT$/, ''))}</span> <span class="s">${esc(j.status)}${j.auto ? '' : ' · ติดตามเอง'} · ${new Date(j.ts).toLocaleString('th-TH')}</span></div>
+        <div class="r ${j.state === 'win' ? 'up' : j.state === 'loss' ? 'dn' : ''}">${label[j.state] || esc(j.state)}${j.R != null ? ` ${j.R >= 0 ? '+' : ''}${j.R.toFixed(2)}R` : ''}</div>
+        <div class="s">เข้า ${fp(j.entry)} · SL ${fp(j.sl)} · TP1 ${fp(j.tp1)}</div>
+        <div><button data-del="${esc(j.id)}">ลบ</button></div>
+      </div>`).join('') : '<p class="empty">ยังไม่มีบันทึก สแกนแล้วสัญญาณ READY จะถูกบันทึกเอง</p>';
   }
+  $('jlist').addEventListener('click', e => {
+    const id = e.target.closest('[data-del]')?.dataset.del;
+    if (!id) return;
+    journal = journal.filter(j => j.id !== id); store(JKEY, journal); renderJournal();
+  });
+  $('jUpdate').onclick = async () => {
+    $('jUpdate').disabled = true; $('jUpdate').textContent = 'กำลังอัปเดต...';
+    try {
+      await Engine.syncTime();
+      for (const j of journal) {
+        if (['win', 'loss', 'expired'].includes(j.state)) continue;
+        const o = await Engine.outcome(j);
+        j.state = o.state;
+        if (o.exit) j.R = ((o.exit / j.entry) * (1 - j.fee) ** 2 - 1) / j.loss;
+      }
+      store(JKEY, journal);
+    } catch (e) {}
+    $('jUpdate').disabled = false; $('jUpdate').textContent = 'อัปเดตผลจากราคาจริง';
+    renderJournal();
+  };
+  $('jClear').onclick = () => { $('jClearYes').hidden = false; };
+  $('jClearYes').onclick = () => { journal = []; store(JKEY, journal); $('jClearYes').hidden = true; renderJournal(); };
+
+  // ---------- Tabs & controls ----------
+  function tab(t) {
+    const j = t === 'journal';
+    $('tabScan').setAttribute('aria-selected', !j); $('tabJournal').setAttribute('aria-selected', j);
+    $('scanView').hidden = j; $('scanList').hidden = j; $('journalView').hidden = !j;
+    if (j) renderJournal();
+  }
+  $('tabScan').onclick = () => tab('scan');
+  $('tabJournal').onclick = () => tab('journal');
+  function setMode(m) { mode = m; $('uTop').setAttribute('aria-pressed', m === 'top'); $('uMeme').setAttribute('aria-pressed', m === 'meme'); save(); }
   setMode(mode);
   $('uTop').onclick = () => setMode('top');
   $('uMeme').onclick = () => setMode('meme');
   $('openSet').onclick = () => { $('setBox').hidden = !$('setBox').hidden; };
-  for (const k in fields) $(k).addEventListener('change', () => { save(); if (results.length) rerun(); });
+  for (const k in fields) $(k).addEventListener('change', () => { save(); if (results.length) $('msg').textContent = 'ค่าตั้งเปลี่ยนแล้ว กดสแกนอีกครั้งเพื่อคำนวณใหม่'; });
   document.querySelectorAll('.chips button').forEach(b => b.onclick = () => {
     filter = b.dataset.f;
     document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x === b));
     render();
   });
 
-  // คำนวณแผนใหม่จากตั้งค่าโดยไม่ดึงข้อมูลซ้ำทำไม่ได้ทั้งหมด จึงสแกนใหม่เฉพาะเมื่อกด
-  function rerun() { $('msg').textContent = 'ค่าตั้งเปลี่ยนแล้ว กดสแกนอีกครั้งเพื่อคำนวณใหม่'; }
-
   $('go').onclick = async () => {
     $('go').disabled = true; $('pbar').style.width = '0';
-    $('msg').textContent = 'กำลังดึงรายชื่อเหรียญ...';
+    $('msg').textContent = 'กำลังซิงก์เวลาเซิร์ฟเวอร์และดึงรายชื่อเหรียญ...';
     try {
-      results = await Engine.scan(cfg(), (n, t, s) => {
+      results = await Engine.scan(cfg(), prevMap, (n, t, s) => {
         $('pbar').style.width = (n / t * 100) + '%';
         $('msg').textContent = `กำลังวิเคราะห์ ${n}/${t}: ${s.replace('USDT', '')}`;
       });
+      let added = 0;
+      for (const r of results) if (!r.error && r.status === 'READY' && track(r, true)) added++;
+      const cnt = s => results.filter(r => r.status === s).length;
       const nGo = results.filter(r => r.plan && r.plan.verdict === 'go').length;
-      const nA = results.filter(r => r.grade === 'A').length;
-      $('msg').textContent = `สแกนเสร็จ ${new Date().toLocaleString('th-TH')} · ${results.length} เหรียญ · เกรด A ${nA} · ตั้ง Limit ได้ ${nGo}`;
+      $('msg').textContent = `สแกนเสร็จ ${new Date().toLocaleString('th-TH')} · ${results.length} เหรียญ · READY ${cnt('READY')} · WATCH ${cnt('WATCH')} · ตั้ง Limit ได้ ${nGo}${added ? ` · บันทึกสัญญาณใหม่ ${added}` : ''}`;
       render();
+      remember(results);
+      prevMap = load(LAST, {});
     } catch (e) {
       $('msg').textContent = 'เชื่อมต่อ Binance ไม่ได้: ' + e.message;
     }
@@ -465,7 +787,7 @@ const Engine = (() => {
     if (!s) return;
     $('msg').textContent = 'กำลังวิเคราะห์ ' + s.toUpperCase() + '...';
     try {
-      const r = await Engine.one(s, cfg());
+      const r = await Engine.one(s, cfg(), prevMap);
       results = [r, ...results.filter(x => x.sym !== r.sym)];
       filter = 'all';
       document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'all'));
