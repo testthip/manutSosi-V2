@@ -752,7 +752,7 @@ const Engine = (() => {
     const [w1, d1, h4, h1] = await Promise.all([klines(sym, '1w', 150), klines(sym, '1d', 200), klines(sym, '4h', 200), klines(sym, '1h', 200)]);
     const B = { w1, d1, h4, h1, btc }, T = Math.floor(now() / IV['4h']) * IV['4h'];
     const D = snapshot(B, T);
-    if (!D) return { sym, price: +tick.lastPrice, livePrice: +tick.lastPrice, vol: +tick.quoteVolume, dq: 0, dqReasons: ['NOT_ENOUGH_CLOSED_BARS'], at: T, evalAt: T,
+    if (!D) return { sym, price: null, livePrice: +tick.lastPrice, vol: +tick.quoteVolume, dq: 0, dqReasons: ['NOT_ENOUGH_CLOSED_BARS'], at: T, evalAt: T,
       status: 'UNAVAILABLE', statusReasons: ['NOT_ENOUGH_CLOSED_BARS'], plan: { verdict: 'skip', vText: 'ข้อมูลไม่พร้อม' } };
     const Dp = snapshot(B, T - IV['4h']);
     const derived = Dp ? { cand: !!evaluate(sym, Dp, cfg, {}, T - IV['4h']).candidate } : {};
