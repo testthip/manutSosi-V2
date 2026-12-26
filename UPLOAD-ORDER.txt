@@ -1,8 +1,0 @@
-Upload these files preserving paths:
-1. engine/market/src/main/kotlin/com/manutsosi/v2/market/TechnicalEvidenceCore.kt
-2. engine/market/src/test/kotlin/com/manutsosi/v2/market/TechnicalEvidenceCoreTest.kt
-3. docs/TECHNICAL-DESIGN-v0.9-MARKET-PORT-P2A.md
-4. V0.9-P2A-CHANGELOG.md
-5. README.md (replace existing)
-
-Commit suggestion: Add v0.9 P2A RC1 technical parity core

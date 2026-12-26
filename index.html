@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CoinScout</title>
+<meta name="claude:search" content="แอปสแกนเหรียญคริปโตบน Binance Spot ตามแพทเทิร์น 4 ด่าน: คัดกรองตลาด ให้เกรดโครงสร้างหลาย timeframe หาโซนเข้า และวางแผน SL/TP พร้อมขนาดไม้จากความเสี่ยง. ใช้บน iPhone แบบเพิ่มไปหน้าจอโฮม หน้าตาเป็นรายการการ์ดสีเข้มพร้อมเกรด A B C. คล้ายตัวสแกนหุ้นหรือ crypto screener.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CoinScout">
+<meta name="theme-color" content="#0b1433">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAgp0lEQVR4Xu19e3Qc1Z1m3bpV1V39lGTJsixLsh62ZRk/AvErkBNsg8nmEJNAEiYwsyeBLOSQbDYzECCZ3dk5k7MbZoMzM8skf7CbDGHymiFZEnByYjYJsDgD2Pgtv23ZsmVZllpSt/pZr3v3/G61bFmPrmqpVV0S9Z0+2Meo1V1V3/3u731RsPoWzoOHycB7t8XDVPDI4cEjh4fi4SmHB085PBQPTzk8eMrhoXh4yuHBUw4PxcNTDg+ecngoHp5yePCUw0Px8JTDg6ccHoqHpxwePOXwUDw85fDgKYeH4uEphwdPOTwUD085PHjK4aF4eMrhwVMOD8XDUw4PnnJ4KB6ecnjwlMND8fCUw4OnHB6Kh6ccHjzl8FA8POXwMCWE9+m9QYjjOMT+y7G/chw1/zYKCv/AcRyl8Cf7z/sN7xtyIEYFhOChU0oNgxqEaDrwgRBKJjx7hBDmOcrxAkYYI8wjnjcpBGx5f3BlnpMDCMEDIYhuGKpKNA3xPC8KYiQkhgKB+lqiaoG6GnlRNdUNU044ShHmtWQ62XWJF8XcYFwZimupjJ7JUoMgAWNJ5EUhzzNC5rGczE9ymJyghBqKaigqwliqCEeXN0WXN0daG+W6msCiakH2i9EQR6gpDOOfMaVE0xHPa+mMnsnl+oey/bFk16XEme7kuUu5oThRNV4UsN9nCsy8ZAmaZ6MmQfw5zsgphqJivxReumTBBzoqO1ojbU1y7QIs+ymhlBiwoRBCTLXIbxOm2THG/gDJYdThedhcBPgLUbXcYDx5vid+4tzgoROJU+e1ZBpYIvsR0JHkf8e8wPwhB8I8NYiezXGURlobazauXbhxTXR5sxgOMvNCI6qWty1M+wP+sPcMwUiB/YbZrAioIIlY4ImiJC9cju072v/u4eHOM4amCbKfFwWwYebFbjMfyJGnRTqDZf+CdSsb796yYN1KqSJMNN3IKdQg163RkoApTcYQDSRgn8T7RCOnxE909ex+6+qe/XQogf0oGMAGmfM+ztwmB+J5SoiWyoihwOKtm5ru2RZpbUQC1jM5quugD2yXKTkUIqwPda/09+kEcZQgxOOAH/F8+nLflbf2v/zLKwcOJYMhjCSJGkbJP90xzFlysAevJdNY9tVv3bT03u3R5UuJputZhePoLHGC2SM0R8QvLnzrnqqDNwRFCNt0JJEL+NWE8vh3tedf7MWxXhwOc4jZInMQc5IcCGOiqnpWqVm/esVD91WtbQevJKswxti0I6YDnqNpIm0MXfibJb/KGH5KJ34WGLsBiSiBqof+7fZ9P3it77U3CeGEoDwXJWSuubIIoCaSgbqam776yfrttyGeV+MjHM9P4o6WGghRnfIr5T7KgQssoEn0AAsoZwjBZP+KRXryqcea7thw4vu/GDpySgwHzU2w1F9qFjGXyAGepG7oudyS7be1P3p/oK5GTaRgE8F4Fu/QBOgU1KmAQIF3zGNNI1oyWX3Lqk2rlp/76a5zP/s1UTXwpeeOFTJnyIEwNv2RNU9+oenjW/WsosZHGC1mcR+ZFHY+D9jDAvBaKkN53P4fPlN9y6oj3/5+8sJlKRqeK/yYFWO+5EAYq4lkpK1p89//ZdOObWoiRXXdYcGYHkzTWBlKVK1e8aHn/nP9HZuB02aWx/VwvXLAAoSb27Rj66r/+GdYltThESSUYh8xk61mCs2McY1FPmGbz97O8DkiAWspkL2b/+uXK1a2nvjeT3mfyAuCy00Qd5ODxbb1rNL24MdXPvZZomh6OjcjZgAZzEAnx2OMBAFSaBQe3rjHD6EzjhLdoLoBKVwzbYunn7hHGAwmomXaHtwhhkPHnvtnQ9WwJLqZHy4mh8mMTG71459vvu8uZThh7uLTWcSUwtNFHC8Kgg9SZUTXtZG02j+Y6YtxhCTOdIMdMCr1lJBIS4Mg+6XKiL+mSgwHsSTC56o5LsN+1bRg7ibKYLzx7i2hprp9X/+Ons5iv8SI6Ea4lRyjzFjzxENLP3mnMhSfnoVhrktIhfh9RDeUoXj/u4cTJ88nL1xOX7qiJpJaMs1xHOThbgQvwJ3BAb8UCQUW14Sbl0RaGmvWLecXNAiybyb1HEjAynC8ctXyDd96fO/TO/WMe/nhSnKMY8ZwYhrMAFogJARlhPhM79XBgyeuvn0wfrJLGYxDLh5jXhSQgIWAH1hh5uHGwky1GUQZjGf7YgP7jiLEy1VhWtu044k67qM+LgUpm+mBFwQtkaxY1bbhmVF++CQX7i9uJAdCnJ5VVj/+edCM4pnB7jISQwGiG8NHT/fs3tP31n4IlCGEfRKwAfF54wOqNvLFgFO5rUgUBEk08/lE10cOHI4dHObuaaUjKuT0pwswUROpPD++vtPIKS60T11HDoSxMhRve3AH2BmD8eLMT2ZbsMePBt490vXz3bEDnVQzsOwTI8F8gSCwoZhkmGnDMiABISkg+Ge0rVwDEsA/r1qzYvWff27/X/1PFML54hLXwF3kgPsVH2nasa3jsc8q4LIWYX5SQngBi5HA0OGTp194OXbgGCVEDMicDHmvUhl98KtKV0DKC4IylFi8dZMaTx79zj+JkSA1pmntzgZcRA6EeT2VqWhvXfWVPzUUzYww2LxmahhCMKClMieff+HirjcMRRVDATAaCOEK3+6pglGlY0BhwHoYSS29b3vi9IXuV34vVUagmtUdcA05ECKazqLjD2OfX89k7BqhTPWlisjgweNHnv1BsuuSGA6K4YClVEAajFIo+7heIHi9RpAXhZlWmdumF0JIT2U6vvRA4syFkbPdQkB2iXFahG7PKhBCRk7p+NIDFe2tetouMyghCGMx6D/3s1+/+8TfZi5flSoippdhsV55pGdzRNWkiogYCYqR8OiL/T0chJwIKxea9lUjjO1GRBAiugEL42sPCwGZjIm4lBeuUA4zdbJk+21NH9+qxpM2jVBKCJZEoumH//aH3a/+QYqEeFG0k9NCPK9nc9FlTe2P3B9euoQYxg0coBzH8wP7jpz63y9pyTQSBPsacB1Qn5aGAJeqcLx1sN9M0VV2tK14+FNHv/NPUkXYDcaHC5QDIaKqgbqF7Y9+Rs8qNqt1qEGwT9KzuXe/9j8uvvoHX1XUbsEV7F+ar6rig9/8as2GtULAL0WvyQb7SzQkBOXme+9a88RD0KgyjcVLKeeTjj33z4OHTsJjtmdD8AJW4smme7bV3nqzlsrMXjGbfZSfHOY6Xv65TwTqFhJVtaPkoBl+Sc9k9z69c7jztK+qAh6AvT0ePi6Tq79js7x4oTI4bJodN74MjpDM1cGaDWsrVi3Ts7minxPlOEFQ48mD39g5fOyMGA3Z5IeZ/Gt/5DOC3+8Gs6PM5GB1oKma9WuWbL9NTaTsGKHgskp5ZsTh1ocJGJXFAWIh0M7ELt9MoN/4AgFDSJB903RcCRFkn57O7nt6Z/zYWeajWvsgjLjZ6LLm5k/dpY3YuhuzijKTg2mAf8XD93FQ92DDxacUIomatu/r3zGZYXtR3gDY0W1sGHYtyslADML5JD2d3fv0s+CDBAP2+dH86Y+G25qMXM6Ojs4eykkOhKHKYfG2zVVr2sFDsdFGQCmHfeKx5340dPikFJ1BSMAGM0oAQrDs05KpQ8/8Ly2Z4kXReu/Lm0TR1vs/BsGeGUToZ45ykoMauhgKNN97B7Sz2nAaqWFI0VDXz3d3v/IHqSo6jd3EeVCdCKFQ4uS5zr/7ITgvNsQR1kwyXXf7hujyZiObY5paHpTtg+EWpLN1WzaxW6BY3gJKiBAMDB48fvL5f5WiIctIhntAdV2qjF7+3b91vfRbyZ7xQQ0Dls19dxLtRjfbWZSNHBDwlv1LP7ENEuiWIg8NzYKeyhx59gccMWADsrMGXQNqEDEcPPn8vw51ngbjw6pBgW242brbN4RbGsx+nLJcSnnIYbqvC9Z1RFoboUfNSjkpoWJIPvXC/0l2XcKuiS4XAQpNeFTXj//jj80ZIZbvZXtusG7LRkO19fOzAetvOVugtPHuj7BgqMU+DBtKQB46fPLSrjegZd5eTMltMLfFoSOnLu56QwTPxTLAzxs5dcn2W31VUaJpZRGPcpADIUNRwi2NCz7QAQXD1ssIZiWcfuFlQ1HsBEJcC8Zy/7kf78r2x3jJynOBuwSB44Wb1hnTCMSVAmUgB2JrYuGmtay9xyJ+BTUZITn23tHY/mNiyFaowL2glJekbH/s4q/fFAI2YqDM0qj78C2w7ZbDxioDOThiYJ+0cOMaNq/N0tSCjGXXS7spheI/9z54ezDF4+KuNzK9/bwkFX7kZqa6YlVboG6hYS+xUFo4Tg6EdEUNNTeAB5tTC+8prJTLHz9+Nra/Uwy6pcphRjDF40p/7+vvQut9YbeF1bj4FlRW39wBoSDr/bfEcJoc5lit6ptXsmlMNnIiPH/pt3uuj/qbAMiCIDzpy51KQwnFfl/v799mvb5WJRMwCZPWbFgNQULHdxarL1dyMKeusqOVTWMquE1QiiUp03v16p79WPZNkeZAhp4hZDJjnlIe+zD2s/3ITaAQU0+cOj948PiiD6/XUukCkoCgnkGLtDRI0QhRFA5jJyniLDlgwIUuRSOR1iaiaoVD5mZefvDQCTWeECOTh0SJkYsuWB+KrqRkrPnC2h0pFx98J508h7Fs6S07DkQ5evXtw3Uf2WDhyCNkaLpcWxNsrIsfPyMIrHjRKThKDiiW1LTIsma5ttqAwGhB5UDQXNr3x4PmONjxQIgYucZljy5q+ORU96qu6TMXTj8Xu/KaIIRcpR/Ae580ePB4bmAon60tcCuIgf3BypWtQ4dPcgFHTXJnbQ4QST3a3oxlH0cK1jdQyouCMhRPnDoP3WA3LheEeEPPRqs+WNvwCV0b0bTEZK84Qqih9SGffxHsO67ydGDHFLN9AyNdlyZe3cRlQAmp6Ghla8k52eA4h8nBRrlFWhpgvFpBUEqxT4ofP6sMDrNG+HE/jyjVQ9GVCPSZTGGQCsTICWJUDjYSotjJ+joKpoux/cfMAcgFAGaHrocaFgmOh3mcVQ6mB4G66rEt7ZODDSCPnzrPYiGTf0lKTWen0AAmsPWp4S7ZMEEpEnD85HlDtQ6NU93wVVVIEVZuaB0ZKhkcJAcrwBcjIXlRjaEbdgyO5PnLkHyZ0gSzswEXHt9VNoA0CkKmb0BLJKGjv4CZWdR9KykcJAdrJxFCAQEGkBd0L9nEcS2ZSl26AkWBDtrnzgFEFKtD8cyVgXwDVSFQXsC+yghnlesvLZwjh7l3BhfX5gs/C8ojL2B1eIStKue+odNAvKGo2asx64k0bLWEW5ZYB4dKCqdvPVE1O9YoL+BsXwx6ipwN+zgKhKhBUhevMJvU2g0hiubo13PaWyFUrqthC8X6XrgqMjF7sLVpsgHZcl21TRqVCg4qB7vCgEmOwguFWfKJM90FXJX5APMyT1+wdZmEBhbVsEC79boqFRwkh+nB2W5AmqMVX8XC/mXav3WlgtPkKMJNd9ChLyfsX6b9nywRHCeHh7kDx8nh3I457+D4rXOaHNY+/SgsmzvmB+xfpv1bVyo4Sw6EtGSaOW+Fk/UQAIi0NPAQO3dZqU4JYV5ma0PBFMEobN66ksJBcrBc2kjXJarZyB5RNjFy3oNQgZ05auGg5m9dz/xNvDHA3GCrznG4VQaRKsJzsrmtCMBq8ddUsXmH1klE3sfmrzsIR5WDxzgXi2swD65gHIxlYfw1Vc4nqR0FK2AI1teyAoaCn8w2oEzvgMNNws6RA1YH5pWhhHX/lpmkDoegX8MyuT9HwRaAGA0HFlXbuEYILmevxmYyUHsacI4cZrRYT6ez/YO8gC1yChQmBUIe0tnyFscAOWpNDyyqkaoqLJq7zAKGVDo3MGx930oKB8nBmY2QSvbqoK2WV8qBJe944aRDYOoYbq7Hfp9llQYv8Fp8RB1OgPvmIBwlB8fB3jnS1WOZewMaKWrVmhVSRWSGw2LdCooQqlm/GvwUi/YdGIOWvnxVS7IRcjaS+6WCs+RgO8vI6QtQ1TFFZWge+X6N6lDzEjYH3dqYn0sw+xwro9FlTcTy6sxq09PdMIGu8E0rNRwlBxROSuJI1yVlKD5ZTfmNgH4NX+2mtTD7a36Rg3VIq5U3LQ/U11p3SCOeaPpw5xlLuS05HCXHtW6UZFcPnH1XUCHZzqLVrL9JCASm6Kq1mWyY7MdsivNkP2bnrXDKYIFvh2Dq1cLNa61dU7N/JzaUPG99x0oOZ8nBjFKiasMnu6xjxuaMl+YlC9atZGOvx39VhASryhdwnyf9MTbRvODNzL8VT/wxSURWtUog/6IwWaMem4lLVC2wuLZm/epJr2ssTK1NdvdO0b8zu3CcHGwpDB48YeRU64nxsN0KjXd/BMpOx1sdSMn2sQO5CBzPNMnL4DieElVVYuP4gXiUuTKAeMTeRCZ5GQbiEVFU03u8JgLACZ47d1FBPHgYBhzxM/6lG5TnOVWhPX2qMBmNzPnai7dsDCyutR7nzfzY2IETBFx6px+W059ntkcnTnWlunuwz2L0EdzHdG7BBzoiy5aOnchJqSEIwaH+NxNDByT/QizIghAc98JCUPRV9V/elYFeav+1LYwd2yP3/uHtgfeOyrULhIBfDAbGvYRgwLegovtXvxs5ewH7r0+4JgYNhIWf/Wpoz5uJSL0UDOJgWBj3CoWxXCt+94X+w52ZQACTCSIDk+DCwcXbNhk561MAEBa0VHpg7xFeEmYyTnl6cLSR2gTCghofGdjXGV3RAtFSOI9+SlADuvKb773z0DPPY3msxiNKjbOd/21RwydCkZWEjG3Lzqcqhgb+ONj3OywExtcqI54z9P1/9Vzzp++q7GgjEIQd/QLmXsOjK2/u69m9Z9y5OOywDU7X6D1fOPvnjyy69ZaQphH+2mm05tnWPPeLXUM/fGkwGMLGhEOi4PCQkWTj3Vsq2lvYrPdCizM/Ke/IyVR3j+DzOV9xjYLVt0yPVtOGOf69ck37pmefhDmK1p4ItMT+8UvfhHt0w3ECwA9iZNmuMRFwGiAW4DCvSQDZCkPP5ngYnzK+ERcsZ4MIQXmKt3K6TnNpgkQ02Ts5zqDB8JSMp4Te+t3/ElraQHIW04nZxObw8e/95OyPX4FZ3jZG65cWZVAOWBCyP955On7iXOVNy/VM1mL4k6GLkVDbA3cf/Ob3brx4ihAWxPCklqWpBVOuNraXS5HQFE4FvHuqMhxKOUFAkcqpWvGA7RM1g0kmnDnU8umPRpY1s0MRCu7pYJyJynDiypvvwdbmbK+bCadtjtGP5Ymm9ezew3w5C7qz1shM/R2bF25eB3NwbtiGQB6gIGjCyzRRC/1qCvIwhTkLVmqhzY7C4ycEzNIJLzopM0bPHKpp+9OP27E2YDqU7Ovbsz/T24etRsvNEspDDjBLZX/fW/szV/p5n8VQPVMCiGZ0fPFPxHCoXBNbZwh2qpzS/sj9vgWV1k4K83ipbvT8do/leOfZQ3nIcU0ze17bAwfeWGkmy9jlwi0NK7/4J3omZ1ku5Daw83KTTTu21t/xoXyPZ0HAGMWgHNvfGT9+VrQzsXR2UCZysB1dkH0XX30j2zdgOZEzv2GPpJp2bG3asZWdR+xofnImQBjryXTFytaOxx6ADcXaAGcZSkq6XtoN4Q0bRWKzhLKRIz+Rs28AxvlaTuRkgJFi6WzHY59dsKZdT9k9XrS8gNGamiZGwmuf/AL2++3M5WVDmwOx947F3jsqhqxmlc4mykcOUzwC/ouvvp7p6bMjHmxInIH9/nXfeFSMhIxczvlq/eKAQAD0rLL6Lz4XbW9h5+XauOGsSOzcv/zGukx/lmHju84eRmeBn37xl3YsD7NcSM9kA/W1G771uBAIwAxkO7e7LGBjZfV0bu3XHq7bsglG0trYCiG2EQ5efm3PwLuHYda7lTU2qygrOaDK3JAioZ7dewb2HRVD9o5QxFhPZypWtW145nEhIDN+uM7+MNvh9UxuzRMPNX3yTrtHPbLVkosNnf7hL9nkfCsvf5ZRZnKYtgRHyKnv/8JQ2WO2kRGHyEciNcoPP9gfNhalY0CYJ7qupTImM9ThhE15M8ODZ370aqb3qq19dpZRfnKMnlJz4txPfw29CFan1OQJJWBtJFXR0bpp59ORtkbV9F9cUC8GXyyVxT7fB//mPzXu2AZfzJ6wgYhWRPrfOdT98v+VwiHng+UTUX5ymJapGA6d+8mu2IFjbGC+9fm8pnOrJdPhtsaNO5+qv+ND6vAIlGM6frTAdSCEMK8Oj0SXNW3c+dTibZu1kaRNzTA3lNTF3s5/eNE9KugKcuSPQDOMI9/+vpoYsa+oYH+kstjvu/mvv7zqK/+e6gZkajB2vqwQYUx1XU2kmu7ZtvnvvxFpabCvGSwHBN1vajypJpIgf7ZiIbOOMmRlp4KZl6rftvnmv/6ylrJ1BnEecCA9J0WCQ51njv/jj4aOnhJkmZdEMPVtWDAzBMI8NYiWygTqatofub/+jg8ZuRyUARSpYUw+g/Hj5/Y+9ayeycIhtPZ22NmDi8iRD4PGR1Z95c/aHtyhDMaLEliziodoxsVdr5/7yavZ/kFB9oMIEWJrKFuxQAgOfDQMLZURgnLjxz7S9uAOX3UFRMcRmt7Sh+NkI6H4sbN7n97pBn64ixxmGFTL5NY+9YXGu7cqw3GY7msblBDE82IokL06eHHX6xd/82a2tx/7fdA4hNjB9DMXEgQAB0vV9UxWDMPpns33bo8sazJyClF1u0bGFKC6IUbdwg/XkcMsw0EYb3z2ycpVy7VEsij9MOck85IgBORMb3/v6+/0/v6dxKnzlKPY58OSYB7QAVpinyiMD+Ybia4bOZUSI1C3cPGWjYu3ba5obzFUzYAS6GkKxji4hx/uIwcLgxJVxbK84ZnHK1a1aYlUsfxgZR6El0QhGFDjI4MHjve/cyh28ES2b4DoBo8xTIIQMUI803862XkuLAAD1gylhkE0nehQieirjFbetHzh5rU1H1wdrK/Vcwo7a92kT8ngEn64kRz5rlpFFQJ5fqjm9PhiwSiCBMEckJIbGB45dzF24FjiVFfmSkwZihuKZrrNzMG54beDMchOHONFQYqG5brq8NIlNetXR5Y1BRfXIszrWQXKMnjgRbHfyw7cwA+XkoM9MDh+1uRH1ZoVylCiaP245s2A2wJzY7BfgtIQVVMTyeyVgezVWOriFUpI4kx3/pQPynYPg4RbGwTZ76+pDNYvkhdV+6oqBL+PcpQoKhyCAQGV0mwiBVB2friXHNf5EZRv+urn6rdtUkdS03YEmDHCXF72XBHGvCQgjE2HEzLpNwoHCBWPqEEpgT0F2lGgVZUViM6OVEyK8vLD1eTI2x+6bkDW+/NL79uupzIEOo5mHLtjPGHWButjmPi84d/N/1UiQrBPnEYNWxn54XZyMH5A+6GeyjTevaXjSw9g2a+lMg5PqpghmAMlso1ykr5OS5SLHzNegrMPlrmmYjjY/crv3/7qfx852+2vipo9jLP/4TMGc3akinBuYChx6rz9zNFYQDLvehbarFJw4sHNAeW4BpgaxcKRKx76VNM92ziOy/e8OGgEFAVqGOBOy3L/O4c6/+FFNZHc+O0nKzraphG8YWcKOB0fm0vkME0QM2Jde+vN7Y/cH122VM9kiKbbTIs7BlA1hKRwMDswfO7Hr1x4+XdIwIjjsOyffvDGcX7MMXIwgsDx9Xoqg2V/833bmz/973xVURiMbBBnxLYwzM1ODAWIblzevef0i7/M9PZL4aD5zccGb6YT3HOWH3OQHCZDeJ4Soo6kom1NLfd/rO72DWIooKUyQJHZj0BMAvB7QC3EgEwJje3v7PqX3/TvPWwm/65VqIwN3kwz+OsgP+YqOfIUwdjIKYaiRpc3N997J1AkHIR/UeE4NBYdn/Wd5HqETfZRzYgd6Oz6+e7YvqMwoRsqhMcnceYQP+Y2OcxNhmOdhlTTwy0NdbdvWHLXbYG6hRzHQZoUziwuUaBiLK7F0zCP/T5ewMrwSN+e/T2/fSt+/CxM2A3J0Jg0hT81V/gx58kxussABYwsaIavKlq7aV3th2+p7GjzLagEuVc1ommwiFlydTqlVixiZgZYQZFEAUPcAmbHJk5f6H/nUN//25e+fBUhHub5s9PsCkvWnODHPCFHniJMRYimm2OAAnULq2/ugGxZa6Ncu8Cc0TMaCzfGZO0hDDqZGcE6A1i2nsc8ElguF2OiarnBeOrC5djB4wN7j6S6e42cgmU/lmBwvSUtrnvmY5JH7rQ/5hU5RjnCyowpB2UWbLSSVBEJNdRVrGypWNkWaqzzVUXFSIjH2MzksVEKEzpEWLWwWR1CCdGSaTWRTPf0JU5fiB87m7zQkxuME03Hksj7JHO8WBEFIte+qbv5MR/Jcf3eg9PLKnQMoqqsrhOJoQAbuV8tVUTDzUuIqsl1NYFF1deGP1HK8ZhXk+lk1yVeErNXYtmrsezAkBof0UbSxICYCnBCZHVDUII4o9YjN/NjXpPjOktGbVIKUUtqENhcKEwCNHO/E5qpoMfVPNQTRIhHvCDAtmKWfRRbSGYF1/Lj/UGOcTDrQK91AOQTsON/aDQqD0Yok4fJCsZKBHfy431JDlfChfxwIrnnwQ6oARNa9Ux279M748fOitGQ/cOqr++fJc3feuRwEdzGD48c7oKr+OGRw3VwDz88crgRLuGHRw6Xwg388MjhXswKPyY7uWYqeORwNUrKj2Xrv/UXYiRk/1g0jxxuR2n4IQrqcKL65lXrvvEoZJHsXbRHjjmAmfOD6oYQDGSu9J/90auQQ7Z30R455gZmwo/R92b2/eXfxfZ32j+DwSPHnMH0+HHju85IlRH75UgeOeYSiuXHOGaI0XBR+RqPHHMM9vkxQ2aU76QmDzOAHX7MnBkeOeYqCvOjJMzwyDGHMTk/YNze2LqQou2MsfBsjjmMCfwIE0XFft9oxdCMmOEpx5zHWH4MHz0t11ZrydQ+qCWbKTOgxNb5Q4c9lBxQf5pVxEho3dcfPfuTV2LvHYN4Bquenwk8cswTsMPkdGjn5xGWJPuRrgIofrinB1eCTVwd08NXCnjkmEeYWe/dRHjeiocp4ZHDg0cOD8XDUw4PnnJ4KB6ecnjwlMND8fCUw4OnHB6Kh6ccHjzl8FA8/j/3WrQ4vDZAhwAAAABJRU5ErkJggg==">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#24306a;--ink:#eef1ff;--mute:#9aa6d6;--a:#4fc1c6;--b:#f7e463;--c:#e8452c;--blue:#3b4fd8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text","IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left)}
+h1,h2,.num{font-family:"Red Hat Display","IBM Plex Sans Thai",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:20px 0 12px}
+.top h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800}
+.top p{margin:0;color:var(--mute);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+#go{background:var(--a);color:#06202a;border-color:var(--a);font-weight:600;flex:1}
+#go:disabled{opacity:.6}
+.prog{height:6px;background:var(--panel);border-radius:6px;margin-top:12px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--a));transition:width .2s}
+#msg{font-size:14px;color:var(--mute);margin-top:8px;min-height:21px}
+.find{display:flex;gap:8px;margin-top:12px}
+.find input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-size:16px;text-transform:uppercase}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 8px}
+.chips button{min-height:36px;padding:0 12px;font-size:14px;color:var(--mute)}
+.chips button[aria-pressed=true]{border-color:var(--a);color:var(--ink)}
+</style>
+<header class="wrap top">
+  <h1>CoinScout</h1>
+  <p>ล่าเหรียญ Binance Spot ตามแพทเทิร์น 4 ด่าน: คัดกรอง → เกรดโครงสร้าง → โซนเข้า → แผนและขนาดไม้</p>
+  <div class="bar">
+    <div class="seg" role="group" aria-label="กลุ่มเหรียญ">
+      <button id="uTop" aria-pressed="true">Top วอลุ่ม</button>
+      <button id="uMeme" aria-pressed="false">มีม</button>
+    </div>
+    <button id="go">สแกน</button>
+    <button id="openSet" aria-label="ตั้งค่า">ตั้งค่า</button>
+  </div>
+  <div class="prog"><i id="pbar"></i></div>
+  <div id="msg">กดสแกนเพื่อเริ่ม</div>
+  <form class="find" id="findForm">
+    <input id="findSym" placeholder="วิเคราะห์เหรียญเดียว เช่น PEPE" autocomplete="off" autocapitalize="characters" aria-label="ชื่อเหรียญ">
+    <button type="submit">วิเคราะห์</button>
+  </form>
+  <div class="chips" role="group" aria-label="ตัวกรอง">
+    <button data-f="all" aria-pressed="true">ทั้งหมด</button>
+    <button data-f="go" aria-pressed="false">เทรดได้</button>
+    <button data-f="A" aria-pressed="false">เกรด A</button>
+    <button data-f="B" aria-pressed="false">เกรด B</button>
+    <button data-f="near" aria-pressed="false">ตกข้อเดียว</button>
+  </div>
+</header>
+
+<style>
+.set{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.set[hidden]{display:none}
+.set h2{font-size:18px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.grid label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.grid input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.set small{display:block;color:var(--mute);margin-top:10px;font-size:13px}
+</style>
+<section class="wrap" aria-label="ตั้งค่า">
+  <div class="set" id="setBox" hidden>
+    <h2>ตั้งค่าแผน</h2>
+    <div class="grid">
+      <label>ทุน (บาท)<input id="sCap" type="number" inputmode="decimal" value="100000"></label>
+      <label>เสียได้ต่อไม้ (%)<input id="sRisk" type="number" inputmode="decimal" step="0.1" value="2"></label>
+      <label>ค่าธรรมเนียมต่อฝั่ง (%)<input id="sFee" type="number" inputmode="decimal" step="0.01" value="0.1"></label>
+      <label>R:R สุทธิขั้นต่ำ<input id="sRR" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
+      <label>วอลุ่มขั้นต่ำ Top ($M)<input id="sVolTop" type="number" inputmode="decimal" value="20"></label>
+      <label>วอลุ่มขั้นต่ำ มีม ($M)<input id="sVolMeme" type="number" inputmode="decimal" value="5"></label>
+      <label>จำนวนเหรียญ Top<input id="sTopN" type="number" inputmode="numeric" value="60"></label>
+      <label>RVOL ขั้นต่ำ<input id="sRvol" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
+      <label>7 วันขึ้นไม่เกิน (%)<input id="s7d" type="number" inputmode="decimal" value="100"></label>
+      <label>RSI 1D ต่ำกว่า<input id="sRsi" type="number" inputmode="decimal" value="75"></label>
+      <label>SL ใต้โซน (× ATR 4H)<input id="sSlAtr" type="number" inputmode="decimal" step="0.1" value="1"></label>
+    </div>
+    <small>เกรด A ใช้ความเสี่ยงเต็ม · เกรด B ใช้ครึ่งเดียวและ TP1 เท่านั้น · ค่าที่ตั้งจะถูกจำไว้ในเครื่องนี้</small>
+  </div>
+</section>
+
+<style>
+.list{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card[data-v=go]{border-color:var(--a)}
+.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sym{font-size:22px;font-weight:800}
+.g{font-family:"Red Hat Display",sans-serif;font-weight:800;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#0b1433}
+.g.A{background:var(--a)}.g.B{background:var(--b)}.g.C{background:#3a4478;color:var(--mute)}
+.v{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.v.go{border-color:var(--a);color:var(--a)}.v.wait{border-color:var(--b);color:var(--b)}
+.px{margin-left:auto;font-size:18px;font-weight:700}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:4px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:12px}
+.plan div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.plan b{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.plan span{font-size:16px;font-weight:700;font-family:"Red Hat Display",sans-serif}
+.plan .up{color:var(--a)}.plan .dn{color:#ff8a73}
+.fails{margin-top:10px;font-size:13px;color:#ffb3a5}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
+.tf{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.tf td,.tf th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.tf th{color:var(--mute);font-weight:400}
+.ok{color:var(--a)}.bad{color:#ff8a73}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.empty{color:var(--mute);text-align:center;padding:32px 0}
+.foot{color:var(--mute);font-size:12px;margin-top:24px}
+</style>
+<main class="wrap">
+  <div class="list" id="list"><p class="empty">ยังไม่มีผล กดสแกนด้านบน</p></div>
+  <p class="foot">ข้อมูลจาก Binance (data-api.binance.vision) แท่งที่ปิดแล้วเท่านั้น · โครงสร้าง HH/HL, BOS, CHoCH คำนวณแบบประมาณ อาจไม่ตรงกับอินดิเคเตอร์บนกราฟทุกจุด · ผลนี้เป็นการคัดกรองและคำนวณ ไม่ใช่คำแนะนำการลงทุน</p>
+</main>
+
+<script>
+/*ENGINE-START*/
+const Engine = (() => {
+  const HOST = 'https://data-api.binance.vision';
+  const STABLE = new Set(['USDC','FDUSD','TUSD','USDP','DAI','EUR','AEUR','USD1','BFUSD','XUSD','RLUSD','PAXG','EURI','USDE','BUSD','U','USDS','PYUSD','XAUT','EURC','TRY','BRL','GBP','JPY']);
+  const MEMES = ['DOGE','SHIB','PEPE','FLOKI','BONK','WIF','BOME','MEME','PEOPLE','NEIRO','TURBO','1MBABYDOGE','PNUT','ACT','PENGU','TRUMP','DOGS','1000SATS','1000CAT','MUBARAK','BROCCOLI714','TST','BANANAS31','HMSTR','NOT','MOODENG','GIGGLE','MARSCOIN'];
+  const BULL = ['BOS↑','CHoCH↑'], BEAR = ['BOS↓','CHoCH↓'];
+
+  async function get(path) {
+    const r = await fetch(HOST + path);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+  async function klines(sym, iv, limit = 200) {
+    const d = await get(`/api/v3/klines?symbol=${sym}&interval=${iv}&limit=${limit}`);
+    const now = Date.now();
+    return d.filter(k => k[6] < now).map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v: +k[7] }));
+  }
+
+  function pivots(b, n = 3) {
+    const highs = [], lows = [];
+    for (let i = n; i < b.length - n; i++) {
+      let hi = true, lo = true;
+      for (let j = i - n; j <= i + n; j++) {
+        if (b[j].h > b[i].h) hi = false;
+        if (b[j].l < b[i].l) lo = false;
+      }
+      if (hi) highs.push([i, b[i].h]);
+      if (lo) lows.push([i, b[i].l]);
+    }
+    return { highs, lows };
+  }
+
+  function structure(b, n = 3) {
+    const { highs, lows } = pivots(b, n);
+    let label = '-';
+    if (highs.length >= 2 && lows.length >= 2) {
+      label = (highs.at(-1)[1] > highs.at(-2)[1] ? 'HH' : 'LH') + '/' + (lows.at(-1)[1] > lows.at(-2)[1] ? 'HL' : 'LL');
+    }
+    let trend = 0, ev = null, bullI = null, hp = 0, lp = 0, lastHi = null, lastLo = null;
+    for (let i = 0; i < b.length; i++) {
+      while (hp < highs.length && highs[hp][0] + n <= i) lastHi = highs[hp++][1];
+      while (lp < lows.length && lows[lp][0] + n <= i) lastLo = lows[lp++][1];
+      if (lastHi !== null && b[i].c > lastHi) { ev = trend >= 0 ? 'BOS↑' : 'CHoCH↑'; trend = 1; bullI = i; lastHi = null; }
+      else if (lastLo !== null && b[i].c < lastLo) { ev = trend <= 0 ? 'BOS↓' : 'CHoCH↓'; trend = -1; lastLo = null; }
+    }
+    return { label, ev, bullI };
+  }
+  const isBull = s => s.label === 'HH/HL' || BULL.includes(s.ev);
+  const isBear = s => BEAR.includes(s.ev);
+
+  function rsi(b, n = 14) {
+    const c = b.map(x => x.c);
+    if (c.length <= n) return null;
+    let g = 0, l = 0;
+    for (let i = 1; i <= n; i++) { const d = c[i] - c[i - 1]; g += Math.max(d, 0); l += Math.max(-d, 0); }
+    let ag = g / n, al = l / n;
+    for (let i = n + 1; i < c.length; i++) {
+      const d = c[i] - c[i - 1];
+      ag = (ag * (n - 1) + Math.max(d, 0)) / n;
+      al = (al * (n - 1) + Math.max(-d, 0)) / n;
+    }
+    return al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+  }
+  function atr(b, n = 14) {
+    if (b.length < n + 1) return null;
+    const tr = b.slice(1).map((x, i) => Math.max(x.h - x.l, Math.abs(x.h - b[i].c), Math.abs(x.l - b[i].c)));
+    let a = tr.slice(0, n).reduce((s, x) => s + x, 0) / n;
+    for (let i = n; i < tr.length; i++) a = (a * (n - 1) + tr[i]) / n;
+    return a;
+  }
+  function ema(vals, n) {
+    if (vals.length < n) return null;
+    const k = 2 / (n + 1);
+    let e = vals.slice(0, n).reduce((s, x) => s + x, 0) / n;
+    for (let i = n; i < vals.length; i++) e = vals[i] * k + e * (1 - k);
+    return e;
+  }
+  function boll(b, n = 20, k = 2) {
+    const c = b.slice(-n).map(x => x.c);
+    const m = c.reduce((s, x) => s + x, 0) / c.length;
+    const sd = Math.sqrt(c.reduce((s, x) => s + (x - m) ** 2, 0) / c.length);
+    return { mid: m, up: m + k * sd, lo: m - k * sd };
+  }
+  function rvolAt(b, i, n = 20) {
+    if (i === null || i < n) return null;
+    const avg = b.slice(i - n, i).reduce((s, x) => s + x.v, 0) / n;
+    return avg ? b[i].v / avg : null;
+  }
+  // รวมระดับราคาที่ใกล้กันเป็นโซน นับหลักฐานแยกตามชนิด
+  function cluster(levels, tol) {
+    const s = [...levels].sort((a, b) => a.p - b.p), out = [];
+    for (const x of s) {
+      const z = out.at(-1);
+      if (z && x.p - z.hi <= tol) { z.hi = x.p; z.kinds.add(x.k); }
+      else out.push({ lo: x.p, hi: x.p, kinds: new Set([x.k]) });
+    }
+    return out.map(z => ({ lo: z.lo, hi: z.hi, mid: (z.lo + z.hi) / 2, kinds: [...z.kinds] }));
+  }
+
+  async function universe(cfg) {
+    const t = await get('/api/v3/ticker/24hr?type=MINI');
+    const map = new Map();
+    for (const x of t) if (x.symbol.endsWith('USDT') && +x.quoteVolume > 0) map.set(x.symbol, x);
+    let syms;
+    if (cfg.mode === 'meme') {
+      syms = MEMES.map(m => m + 'USDT').filter(s => map.has(s));
+    } else {
+      syms = [...map.values()]
+        .filter(x => { const base = x.symbol.slice(0, -4); return !STABLE.has(base) && !/(UP|DOWN|BULL|BEAR)$/.test(base) && Math.abs(+x.lastPrice - 1) > 0.02; })
+        .sort((a, b) => +b.quoteVolume - +a.quoteVolume).slice(0, cfg.topN).map(x => x.symbol);
+    }
+    return { syms, map };
+  }
+
+  async function analyze(sym, tick, cfg) {
+    const [w1, d1, h4, h1] = await Promise.all([klines(sym, '1w', 150), klines(sym, '1d', 200), klines(sym, '4h', 200), klines(sym, '1h', 200)]);
+    const price = +tick.lastPrice, vol = +tick.quoteVolume, hi24 = +tick.highPrice;
+    const sW = structure(w1), sD = structure(d1), s4 = structure(h4), s1 = structure(h1);
+    const fails = [];
+    const minVol = cfg.mode === 'meme' ? cfg.minVolMeme : cfg.minVolTop;
+    if (vol < minVol) fails.push('วอลุ่มต่ำ');
+    if (!(isBull(sD) && isBull(s4))) fails.push('โครงสร้าง 1D/4H');
+    const wBear = isBear(sW);
+    if (wBear) fails.push('1W ' + sW.ev);
+    const rvs = [BULL.includes(s4.ev) ? rvolAt(h4, s4.bullI) : null, BULL.includes(sD.ev) ? rvolAt(d1, sD.bullI) : null].filter(x => x);
+    const rv = rvs.length ? Math.max(...rvs) : null;
+    if (rv !== null && rv > 20) fails.push('RVOL ผิดปกติ');
+    else if (!rv || rv < cfg.minRvol) fails.push('RVOL ต่ำ');
+    const g7 = d1.length >= 8 ? d1.at(-1).c / d1.at(-8).c - 1 : null;
+    if (g7 !== null && g7 > cfg.max7d) fails.push('ขึ้นแรง 7 วัน');
+    const r = rsi(d1);
+    if (r !== null && r >= cfg.maxRsi) fails.push('RSI สูง');
+
+    // ด่าน 2: เกรด
+    const coreFails = fails.filter(f => !f.startsWith('1W'));
+    let grade = coreFails.length ? 'C' : wBear ? 'B' : 'A';
+    if (grade === 'A' && !isBull(s1)) grade = 'B';
+
+    // ด่าน 3: โซนเข้า
+    const a4 = atr(h4);
+    const p1 = pivots(h1), p4 = pivots(h4), bb = boll(h4), e99 = ema(h1.map(x => x.c), 99);
+    const floor = price - 4 * a4;
+    const sup = [];
+    p1.lows.slice(-8).forEach(([, p]) => sup.push({ p, k: 'Low 1H' }));
+    p4.lows.slice(-6).forEach(([, p]) => sup.push({ p, k: 'Low 4H' }));
+    p4.highs.slice(-8).forEach(([, p]) => sup.push({ p, k: 'ยอดเก่า 4H' }));
+    sup.push({ p: bb.lo, k: 'BB ล่าง 4H' });
+    if (e99) sup.push({ p: e99, k: 'EMA99 1H' });
+    const zones = cluster(sup.filter(x => x.p < price && x.p > floor), a4 * 0.5);
+    const strong = zones.filter(z => z.kinds.length >= 2).sort((a, b) => b.mid - a.mid);
+    const zone = strong[0] || null;
+
+    let plan = null;
+    if (zone) {
+      const f = cfg.fee;
+      const entry = zone.mid;
+      const sl = zone.lo - a4 * cfg.slAtr;
+      const res = [];
+      p1.highs.slice(-10).forEach(([, p]) => res.push({ p, k: 'High 1H' }));
+      p4.highs.slice(-8).forEach(([, p]) => res.push({ p, k: 'High 4H' }));
+      res.push({ p: hi24, k: 'High 24 ชม.' });
+      res.push({ p: bb.up, k: 'BB บน 4H' });
+      // แนวต้านต้องอยู่เหนือราคาปัจจุบัน ระดับที่ราคาทะลุขึ้นไปแล้วไม่ใช่แนวต้าน
+      const rz = cluster(res.filter(x => x.p > Math.max(price * 1.003, entry * 1.01)), a4 * 0.5);
+      const tp1 = rz[0] ? rz[0].lo * 0.998 : entry + 1.5 * (entry - sl);
+      const tp2 = rz[1] ? rz[1].lo * 0.998 : Math.max(tp1 * 1.0001, entry + 2.5 * (entry - sl));
+      const loss = 1 - (sl / entry) * (1 - f) ** 2;
+      const w1p = (tp1 / entry) * (1 - f) ** 2 - 1, w2p = (tp2 / entry) * (1 - f) ** 2 - 1;
+      const rr1 = w1p / loss, rr2 = w2p / loss;
+      const riskPct = grade === 'A' ? cfg.risk : grade === 'B' ? cfg.risk / 2 : 0;
+      const size = riskPct ? Math.min(cfg.capital, (cfg.capital * riskPct) / loss) : 0;
+      const dist = (price - zone.hi) / a4;
+      const rrUsed = grade === 'A' ? rr2 : rr1;
+      let verdict, vText;
+      if (grade === 'C') { verdict = 'skip'; vText = 'ไม่เทรด'; }
+      else if (rrUsed < cfg.minRR) { verdict = 'skip'; vText = 'R:R ต่ำ'; }
+      else if (dist > 1) { verdict = 'wait'; vText = 'รอย่อลงโซน'; }
+      else { verdict = 'go'; vText = 'ตั้ง Limit ได้'; }
+      plan = { entry, sl, tp1, tp2, loss, w1p, w2p, rr1, rr2, riskPct, size, dist, verdict, vText,
+        res1: rz[0]?.kinds || ['2R'], res2: rz[1]?.kinds || ['2.5R'] };
+    }
+    if (!plan) plan = { verdict: 'skip', vText: grade === 'C' ? 'ไม่เทรด' : 'ไม่มีโซนเข้า' };
+    return { sym, price, vol, g7, rsi: r, rv, sW, sD, s4, s1, fails, grade, a4, zone, plan };
+  }
+
+  async function scan(cfg, onProgress) {
+    const { syms, map } = await universe(cfg);
+    const out = [];
+    let done = 0, idx = 0;
+    async function worker() {
+      while (idx < syms.length) {
+        const s = syms[idx++];
+        try { out.push(await analyze(s, map.get(s), cfg)); }
+        catch (e) { out.push({ sym: s, error: String(e.message || e) }); }
+        onProgress && onProgress(++done, syms.length, s);
+      }
+    }
+    await Promise.all(Array.from({ length: 5 }, worker));
+    return out;
+  }
+
+  async function one(base, cfg) {
+    const sym = base.toUpperCase().replace(/USDT$/, '') + 'USDT';
+    const t = await get('/api/v3/ticker/24hr?type=MINI&symbol=' + sym);
+    return analyze(sym, t, cfg);
+  }
+
+  return { scan, one, analyze, structure, rsi, atr, ema, boll, cluster };
+})();
+/*ENGINE-END*/
+
+{
+  const $ = id => document.getElementById(id);
+  const KEY = 'coinscout.v1';
+  const fields = { sCap: 100000, sRisk: 2, sFee: 0.1, sRR: 1.5, sVolTop: 20, sVolMeme: 5, sTopN: 60, sRvol: 1.5, s7d: 100, sRsi: 75, sSlAtr: 1 };
+  let mode = 'top', filter = 'all', results = [];
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    for (const k in fields) if (saved[k] !== undefined) $(k).value = saved[k];
+    if (saved.mode) mode = saved.mode;
+  } catch (e) {}
+  const save = () => {
+    try {
+      const o = { mode };
+      for (const k in fields) o[k] = $(k).value;
+      localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) {}
+  };
+  const num = (k) => { const v = parseFloat($(k).value); return isFinite(v) ? v : fields[k]; };
+  const cfg = () => ({
+    mode, capital: num('sCap'), risk: num('sRisk') / 100, fee: num('sFee') / 100, minRR: num('sRR'),
+    minVolTop: num('sVolTop') * 1e6, minVolMeme: num('sVolMeme') * 1e6, topN: Math.round(num('sTopN')),
+    minRvol: num('sRvol'), max7d: num('s7d') / 100, maxRsi: num('sRsi'), slAtr: num('sSlAtr')
+  });
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fp = x => {
+    if (x == null || !isFinite(x)) return '-';
+    const d = x >= 1000 ? 2 : x >= 1 ? 4 : Math.min(10, Math.ceil(-Math.log10(x)) + 3);
+    return x.toFixed(d);
+  };
+  const pct = x => (x == null ? '-' : (x >= 0 ? '+' : '') + (x * 100).toFixed(2) + '%');
+  const baht = x => Math.round(x).toLocaleString('th-TH');
+  const tfRow = (name, s, good) => `<tr><td>${name}</td><td>${esc(s.label)}</td><td class="${good ? 'ok' : 'bad'}">${esc(s.ev || '-')}</td></tr>`;
+
+  function card(r) {
+    if (r.error) return `<article class="card"><div class="hd"><span class="sym">${esc(r.sym.replace('USDT', ''))}</span></div><p class="fails">ดึงข้อมูลไม่ได้: ${esc(r.error)}</p></article>`;
+    const p = r.plan, base = r.sym.replace(/USDT$/, '');
+    const vClass = p.verdict === 'go' ? 'go' : p.verdict === 'wait' ? 'wait' : '';
+    const planHtml = p.entry ? `
+      <div class="plan">
+        <div><b>โซนเข้า</b><span>${fp(r.zone.lo)}–${fp(r.zone.hi)}</span></div>
+        <div><b>จุดเข้า (Limit)</b><span>${fp(p.entry)}</span></div>
+        <div><b>SL</b><span class="dn">${fp(p.sl)}</span></div>
+        <div><b>TP1</b><span class="up">${fp(p.tp1)}</span></div>
+        <div><b>TP2</b><span class="up">${fp(p.tp2)}</span></div>
+        <div><b>R:R สุทธิ</b><span>${p.rr1.toFixed(2)} / ${p.rr2.toFixed(2)}</span></div>
+        ${p.size ? `<div><b>ขนาดไม้</b><span>${baht(p.size)}</span></div>
+        <div><b>ได้ TP1 / เสีย SL</b><span><span class="up">+${baht(p.size * p.w1p)}</span> / <span class="dn">−${baht(p.size * p.loss)}</span></span></div>` : ''}
+      </div>` : '';
+    return `<article class="card" data-v="${p.verdict}">
+      <div class="hd"><span class="g ${r.grade}">${r.grade}</span><span class="sym">${esc(base)}</span><span class="v ${vClass}">${esc(p.vText)}</span><span class="px num">${fp(r.price)}</span></div>
+      <div class="meta"><span>Vol $${(r.vol / 1e6).toFixed(1)}M</span><span>RVOL ${r.rv ? r.rv.toFixed(2) + '×' : '-'}</span><span>RSI ${r.rsi ? r.rsi.toFixed(1) : '-'}</span><span>7 วัน ${pct(r.g7)}</span></div>
+      ${r.fails.length ? `<p class="fails">ตก: ${esc(r.fails.join(' · '))}</p>` : ''}
+      ${planHtml}
+      <details><summary>รายละเอียดโครงสร้างและเหตุผล</summary>
+        <table class="tf"><tr><th>TF</th><th>Pivot</th><th>เหตุการณ์ล่าสุด</th></tr>
+        ${tfRow('1W', r.sW, !['BOS↓', 'CHoCH↓'].includes(r.sW.ev))}${tfRow('1D', r.sD, r.sD.label === 'HH/HL' || ['BOS↑', 'CHoCH↑'].includes(r.sD.ev))}${tfRow('4H', r.s4, r.s4.label === 'HH/HL' || ['BOS↑', 'CHoCH↑'].includes(r.s4.ev))}${tfRow('1H', r.s1, r.s1.label === 'HH/HL' || ['BOS↑', 'CHoCH↑'].includes(r.s1.ev))}</table>
+        ${r.zone ? `<p class="note">หลักฐานโซน: ${esc(r.zone.kinds.join(' + '))} · ATR 4H ${fp(r.a4)} (${(r.a4 / r.price * 100).toFixed(2)}%)</p>
+        <p class="note">TP1 อิง ${esc(p.res1.join(' + '))} · TP2 อิง ${esc(p.res2.join(' + '))}</p>
+        <p class="note">ราคาห่างโซน ${p.dist.toFixed(1)} ATR · เสียได้ ${(p.riskPct * 100).toFixed(1)}% ของทุน · ยกเลิกแผนถ้าแท่ง 4H ปิดต่ำกว่า ${fp(r.zone.lo)}</p>` : '<p class="note">ไม่พบโซนที่มีหลักฐานซ้อนกัน 2 อย่างใน 4 ATR ใต้ราคา</p>'}
+      </details>
+    </article>`;
+  }
+
+  const rank = r => r.error ? 9 : ({ A: 0, B: 3, C: 6 }[r.grade] + ({ go: 0, wait: 1, skip: 2 }[r.plan.verdict]));
+  function render() {
+    let list = results.slice().sort((a, b) => rank(a) - rank(b) || (b.vol || 0) - (a.vol || 0));
+    if (filter === 'go') list = list.filter(r => r.plan && r.plan.verdict === 'go');
+    else if (filter === 'A' || filter === 'B') list = list.filter(r => r.grade === filter);
+    else if (filter === 'near') list = list.filter(r => r.fails && r.fails.length === 1);
+    $('list').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">ไม่มีเหรียญที่เข้าเงื่อนไขในตัวกรองนี้ ซึ่งแปลว่ายังไม่มีจังหวะ</p>';
+  }
+
+  function setMode(m) {
+    mode = m;
+    $('uTop').setAttribute('aria-pressed', m === 'top');
+    $('uMeme').setAttribute('aria-pressed', m === 'meme');
+    save();
+  }
+  setMode(mode);
+  $('uTop').onclick = () => setMode('top');
+  $('uMeme').onclick = () => setMode('meme');
+  $('openSet').onclick = () => { $('setBox').hidden = !$('setBox').hidden; };
+  for (const k in fields) $(k).addEventListener('change', () => { save(); if (results.length) rerun(); });
+  document.querySelectorAll('.chips button').forEach(b => b.onclick = () => {
+    filter = b.dataset.f;
+    document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    render();
+  });
+
+  // คำนวณแผนใหม่จากตั้งค่าโดยไม่ดึงข้อมูลซ้ำทำไม่ได้ทั้งหมด จึงสแกนใหม่เฉพาะเมื่อกด
+  function rerun() { $('msg').textContent = 'ค่าตั้งเปลี่ยนแล้ว กดสแกนอีกครั้งเพื่อคำนวณใหม่'; }
+
+  $('go').onclick = async () => {
+    $('go').disabled = true; $('pbar').style.width = '0';
+    $('msg').textContent = 'กำลังดึงรายชื่อเหรียญ...';
+    try {
+      results = await Engine.scan(cfg(), (n, t, s) => {
+        $('pbar').style.width = (n / t * 100) + '%';
+        $('msg').textContent = `กำลังวิเคราะห์ ${n}/${t}: ${s.replace('USDT', '')}`;
+      });
+      const nGo = results.filter(r => r.plan && r.plan.verdict === 'go').length;
+      const nA = results.filter(r => r.grade === 'A').length;
+      $('msg').textContent = `สแกนเสร็จ ${new Date().toLocaleString('th-TH')} · ${results.length} เหรียญ · เกรด A ${nA} · ตั้ง Limit ได้ ${nGo}`;
+      render();
+    } catch (e) {
+      $('msg').textContent = 'เชื่อมต่อ Binance ไม่ได้: ' + e.message;
+    }
+    $('go').disabled = false;
+  };
+
+  $('findForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const s = $('findSym').value.trim();
+    if (!s) return;
+    $('msg').textContent = 'กำลังวิเคราะห์ ' + s.toUpperCase() + '...';
+    try {
+      const r = await Engine.one(s, cfg());
+      results = [r, ...results.filter(x => x.sym !== r.sym)];
+      filter = 'all';
+      document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'all'));
+      $('msg').textContent = 'วิเคราะห์ ' + r.sym + ' แล้ว';
+      render();
+      window.scrollTo({ top: $('list').offsetTop - 16, behavior: 'smooth' });
+    } catch (err) {
+      $('msg').textContent = 'ไม่พบเหรียญนี้ใน USDT Spot หรือเชื่อมต่อไม่ได้';
+    }
+  });
+}
+</script>
+</body>
+</html>
