@@ -1,0 +1,33 @@
+name: forward-test
+# Records the tested configuration's READY signals and their outcomes after every 4H close (UTC 00/04/08/12/16/20).
+# GitHub may start scheduled runs late or skip one; forward/run.mjs catches up on missed 4H bars.
+on:
+  schedule:
+    - cron: '9 0,4,8,12,16,20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: forward-test
+  cancel-in-progress: false
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tests/engine.test.mjs && node tests/forward.test.mjs
+      - run: node forward/run.mjs
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      - name: commit results
+        run: |
+          git config user.name "coinscout-forward"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add forward
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "forward: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1

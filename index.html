@@ -245,6 +245,8 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 </section>
 
 <section class="wrap" id="journalView" hidden>
+  <div class="sec" id="fwdBox" style="margin-top:12px"></div>
+  <h2 style="font-size:20px;margin:22px 0 10px">บันทึกในเครื่องนี้</h2>
   <div class="stats" id="jstats"></div>
   <p class="note" id="jDrift"></p>
   <div class="jbar">
@@ -1126,6 +1128,9 @@ const Engine = (() => {
     await loadUni();
     let list = UNI && UNI[m], src = 'file';
     if (!list) {
+      try { const r = await fetch('forward/universe.json', { cache: 'no-cache' }); if (r.ok) { const f = await r.json(); if (f[m]) { list = f[m]; src = 'forward'; } } } catch (e) {}
+    }
+    if (!list) {
       const cache = load(PITKEY, {});
       list = cache[m]; src = 'device';
       if (!list) {
@@ -1245,7 +1250,35 @@ const Engine = (() => {
     if (avg > ci.hi95) return head + you + ' → ดีกว่าที่วิจัยคาด อาจเป็นโชคหรือตลาดเปลี่ยน ยังไม่ใช่หลักฐานว่าระบบดี';
     return head + you + ' → อยู่ในช่วงที่วิจัยคาด';
   }
+  // ---------- Forward test บน GitHub (forward/summary.json, forward/signals.json) ----------
+  let FWD = null, fwdAt = 0;
+  const FST = { COLLECTING: 'กำลังเก็บข้อมูล (ต้องมีไม้ปิดแล้ว 30 ไม้ ใน 8 สัปดาห์ขึ้นไป)', CONSISTENT_WITH_RESEARCH: 'อยู่ในช่วงที่วิจัยคาด',
+    WORSE_THAN_RESEARCH: 'แย่กว่าที่วิจัยคาด: ระบบอาจเสื่อม', BETTER_THAN_RESEARCH: 'ดีกว่าที่วิจัยคาด: อาจเป็นโชค ยังไม่ใช่หลักฐาน' };
+  const FSTATE = { pending: 'รอได้ของ', open: 'ถืออยู่', loss: 'โดน SL', 'tp1-then-sl': 'TP1 แล้วโดน SL', 'tp1-then-be': 'TP1 แล้วออกที่ทุน', win: 'ถึง TP2', timeout: 'ครบ 14 วัน', expired: 'ไม่ได้ของ', cancelled: 'ยกเลิก (หลุดโซน)', 'data-end': 'ข้อมูลหมด' };
+  async function renderForward() {
+    const box = $('fwdBox');
+    if (!FWD || Date.now() - fwdAt > 5 * 60e3) {
+      try {
+        const [a, b] = await Promise.all(['forward/summary.json', 'forward/signals.json'].map(u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null))));
+        if (a) { FWD = { s: a, sig: b || [] }; fwdAt = Date.now(); }
+      } catch (e) {}
+    }
+    if (!FWD) { box.innerHTML = '<h2 style="font-size:20px;margin:0 0 6px">Forward test บน GitHub</h2><p class="note">ยังไม่มีผล forward test (GitHub จะเริ่มบันทึกหลังแท่ง 4H ปิดรอบถัดไป)</p>'; return; }
+    const s = FWD.s, d = t => new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const last = FWD.sig.slice(-6).reverse().map(x => `<div class="prow"><div><span class="t">${esc(x.sym.replace(/USDT$/, ''))}</span> <span class="s">${esc(FSTATE[x.outcome?.state] || x.outcome?.state || '-')}</span></div><div class="r">${x.outcome?.c1?.R != null ? sR(x.outcome.c1.R) : ''}</div><div class="s">สัญญาณแท่ง 4H ${d(x.t)} · โซน ${fp(x.zLo)}–${fp(x.zHi)} · SL ${fp(x.sl)} · TP1 ${fp(x.tp1)} · TP2 ${fp(x.tp2)}</div><div></div></div>`).join('');
+    box.innerHTML = `<h2 style="font-size:20px;margin:0 0 6px">Forward test บน GitHub</h2>
+      <p class="note">GitHub สแกนเองทุกครั้งที่แท่ง 4H ปิด ด้วยชุดที่ทดสอบ (${esc(s.cfgId)}) แล้วบันทึกลง repo ปลอมย้อนหลังไม่ได้ เพราะทุกรอบมีเวลา commit กำกับ · อัปเดตล่าสุด ${esc(s.updatedAt)}</p>
+      <div class="stats">
+        <div><b>สัญญาณ READY</b><span>${s.signals}</span></div>
+        <div><b>ปิดแล้ว</b><span>${s.closed}</span></div>
+        <div><b>R เฉลี่ย (ต้นทุนจริง)</b><span>${s.meanR1 == null ? '-' : sR(s.meanR1)}</span></div>
+        <div><b>ระยะเวลา</b><span>${s.weeks.toFixed(1)} สัปดาห์</span></div>
+      </div>
+      <p class="note">${esc(FST[s.status] || s.status)} · วิจัยคาด ${s.research.meanR1 != null ? sR(s.research.meanR1) : '-'}/ไม้ (ช่วง 95% ${s.research.ci95 ? s.research.ci95.map(sR).join(' ถึง ') : '-'}) · ${s.liveEligible ? 'ผ่านเกณฑ์ใช้งานจริง' : 'ยังใช้เงินจริงไม่ได้: ผลวิจัยยังไม่ผ่าน'}</p>
+      ${last ? `<div class="jlist">${last}</div>` : '<p class="note">ยังไม่มีสัญญาณ READY ตั้งแต่เริ่มบันทึก (ตลาดขาลงและตัวกรอง BTC เปิดอยู่)</p>'}`;
+  }
   function renderJournal() {
+    renderForward();
     const closed = journal.filter(j => j.R != null);
     const wins = closed.filter(j => j.R > 0);
     const Rs = closed.map(j => j.R).filter(x => x != null);
