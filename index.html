@@ -966,6 +966,70 @@ const Engine = (() => {
     return { trades: taken.length, rejects, netReturn: final - 1, cagr: final > 0 ? final ** (1 / years) - 1 : -1, maxDrawdown: st.maxDD, weeklyEquity: curve, taken };
   }
 
+  // ---------- BTC/USDT ตามเทรนด์ (research/PROTOCOL_V2_BTC_TREND.md) ----------
+  // สัญญาณ ณ แท่งวันที่ i (ปิดแล้ว): true = BULL ถือ BTC ตั้งแต่ราคาเปิดของวันถัดไป, null = ข้อมูลยังไม่พอ (ถือ USDT)
+  // กติกาหลัก = regime เดียวกับ evaluate(): ปิดเหนือ ema() 50 ที่คิดจากราคาปิด 120 วันล่าสุด (ต้องมีอย่างน้อย 60 วัน)
+  function regimeSignals(d1) {
+    return d1.map((_, i) => {
+      if (i + 1 < 60) return null;
+      const w = d1.slice(Math.max(0, i - 119), i + 1).map(x => x.c), e = ema(w, 50);
+      return e == null ? null : w.at(-1) > e;
+    });
+  }
+  // ใช้ดูความไวต่อพารามิเตอร์เท่านั้น: EMA/SMA ตลอดประวัติ
+  function maSignals(d1, kind, n) {
+    const c = d1.map(x => x.c), out = new Array(c.length).fill(null);
+    if (kind === 'sma') { let s = 0; for (let i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; if (i >= n - 1) out[i] = c[i] > s / n; } }
+    else { const k = 2 / (n + 1); let e = null; for (let i = 0; i < c.length; i++) { if (i === n - 1) e = c.slice(0, n).reduce((a, x) => a + x, 0) / n; else if (i >= n) e = c[i] * k + e * (1 - k); if (e != null) out[i] = c[i] > e; } }
+    return out;
+  }
+  // ถือ BTC 100% หรือ USDT 100% ตามสัญญาณของวันก่อนหน้า ซื้อขายที่ราคาเปิด ค่าธรรมเนียมและ slippage ต่อฝั่ง, มูลค่า ณ ราคาปิดทุกวัน
+  function allocBacktest(d1, sig, { start, end, fee, slip }) {
+    let cash = 1, units = 0, inBtc = false, trades = 0, daysIn = 0;
+    const eq = [];
+    for (let j = lowerBound(d1, 't', start); j < d1.length && d1[j].t < end; j++) {
+      const want = j > 0 && sig[j - 1] === true;
+      if (want !== inBtc) {
+        const px = d1[j].o;
+        if (want) { units = cash * (1 - fee) / (px * (1 + slip)); cash = 0; } else { cash = units * px * (1 - slip) * (1 - fee); units = 0; }
+        inBtc = want; trades++;
+      }
+      if (inBtc) daysIn++;
+      eq.push([d1[j].t, cash + units * d1[j].c]);
+    }
+    return { eq, trades, exposure: eq.length ? daysIn / eq.length : 0 };
+  }
+  // BTC สัดส่วนคงที่ w ปรับกลับทุกต้นเดือนที่ราคาเปิด คิดต้นทุนเฉพาะส่วนที่ซื้อขาย
+  function mixBacktest(d1, w, { start, end, fee, slip }) {
+    let cash = 1, units = 0, lastM = null, trades = 0;
+    const eq = [];
+    for (let j = lowerBound(d1, 't', start); j < d1.length && d1[j].t < end; j++) {
+      const d = new Date(d1[j].t), m = d.getUTCFullYear() * 12 + d.getUTCMonth();
+      if (m !== lastM) {
+        const px = d1[j].o, val = cash + units * px, cur = units * px, target = w * val;
+        if (target > cur + 1e-12) { const buy = target - cur; units += buy * (1 - fee) / (px * (1 + slip)); cash -= buy; trades++; }
+        else if (cur > target + 1e-12) { const sell = cur - target; units -= sell / px; cash += sell * (1 - slip) * (1 - fee); trades++; }
+        lastM = m;
+      }
+      eq.push([d1[j].t, cash + units * d1[j].c]);
+    }
+    return { eq, trades };
+  }
+  // สถิติจากมูลค่ารายวัน (เริ่มที่ 1)
+  function perfStats(eq) {
+    if (!eq.length) return null;
+    const rets = eq.map(([, v], i) => v / (i ? eq[i - 1][1] : 1) - 1);
+    let peak = 1, maxDD = 0;
+    for (const [, v] of eq) { peak = Math.max(peak, v); maxDD = Math.max(maxDD, 1 - v / peak); }
+    const last = eq.at(-1)[1], years = (eq.at(-1)[0] - eq[0][0] + DAY) / (365.25 * DAY);
+    const mu = rets.reduce((a, x) => a + x, 0) / rets.length, sd = Math.sqrt(rets.reduce((a, x) => a + (x - mu) ** 2, 0) / (rets.length - 1));
+    const cagr = last > 0 ? last ** (1 / years) - 1 : -1;
+    const byYear = {};
+    let prev = 1;
+    eq.forEach(([t, v], i) => { const y = new Date(t).getUTCFullYear(); const nextY = i + 1 < eq.length ? new Date(eq[i + 1][0]).getUTCFullYear() : null; if (nextY !== y) { byYear[y] = v / prev - 1; prev = v; } });
+    return { totalReturn: last - 1, cagr, maxDD, sharpe: sd > 0 ? mu / sd * Math.sqrt(365) : null, mar: maxDD > 0 ? cagr / maxDD : null, days: eq.length, byYear, worstYear: Math.min(...Object.values(byYear)) };
+  }
+
   // ค่าตั้งของกลยุทธ์ที่ต้องตรงกับชุดที่ทดสอบ (research/validation.json testedConfig) ถึงจะยอมให้ขนาดไม้
   const TESTED_KEYS = ['mode', 'universe', 'fee', 'risk', 'minRR', 'minVolTop', 'minRvol', 'max7d', 'maxRsi', 'slAtr', 'minTp1R', 'confirmEntry', 'regime', 'hardWeekly', 'rsFilter', 'beAfterTp1'];
   function configMismatch(cfg, tested) {
@@ -1079,7 +1143,7 @@ const Engine = (() => {
   }
   return { vol24, slipTier, sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, pitUniverse, PORTFOLIO, TESTED_KEYS,
     _internal: { evaluate, finalize, simulate, upto, lowerBound, IV, ASSUMED_LIQ, slipTier, isLeveraged, isStable, MEMES, snapshot, historySignals, simulatePortfolio, rankPit, PIT, FILLED,
-      sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult },
+      sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, ema, regimeSignals, maSignals, allocBacktest, mixBacktest, perfStats },
     scan, one, outcome, backtest, universe, syncTime, klines, prices, now, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
 })();
 /*ENGINE-END*/
@@ -1986,6 +2050,7 @@ const Engine = (() => {
         <ul>${DEC.criteria.map(c => `<li><i class="mk ${c.pass ? 'y' : 'n'}" aria-label="${c.pass ? 'ผ่าน' : 'ไม่ผ่าน'}">${c.pass ? '✓' : '✗'}</i><b>${esc(CRIT[c.id] || c.rule)}</b><span>${critVal(c)}</span></li>`).join('')}</ul>
         <p>ช่วงเดียวกัน: ระบบ (พอร์ตจำลอง) ${p1(pf.netReturn)} ลงหนักสุด ${(pf.maxDrawdown * 100).toFixed(1)}% · BTC ถือเฉย ๆ ${p1(b.btcHold.netReturn)} ลงหนักสุด ${(b.btcHold.maxDrawdown * 100).toFixed(0)}% · ถือ Top 30 เท่า ๆ กัน ${p1(b.equalWeightUniverse.netReturn)} · ถือ USDT 0%</p>
         ${cfg().tested ? cfgLine() : ''}
+        ${TREND ? `<p><b>การทดสอบ v2 สลับถือ BTC/USDT ตามตัวกรอง BTC:</b> ${TREND.verdict === 'VALIDATED_BACKTEST' ? 'ผ่าน' : 'ยังไม่ผ่าน'} (${TREND.criteria.filter(c => c.pass).length}/${TREND.criteria.length} เกณฑ์) · ลงหนักสุด ${(TREND.periods.test['1.5'].rule.maxDD * 100).toFixed(0)}% เทียบถือ BTC ${(TREND.periods.test['1.5'].hold.maxDD * 100).toFixed(0)}% · ${TREND.criteria.find(c => c.id === 5)?.pass ? 'ดีกว่าถือ BTC สัดส่วนคงที่อย่างมีนัยสำคัญ' : `ยังแยกไม่ออกว่าดีกว่าถือ BTC คงที่ ${Math.round(TREND.periods.test['1.5'].w * 100)}%`} · สัญญาณล่าสุด ${TREND.current.signal === 'BULL' ? 'ขาขึ้น (BTC)' : 'ขาลง (USDT)'} ณ ปิด ${esc(TREND.current.asOfClose)}</p>` : ''}
         <p>ข้อมูล ${esc(DEC.data.from)} ถึง ${esc(DEC.data.to)} · Top 30 ตามวอลุ่ม ณ แต่ละเดือน รวมเหรียญที่ถูกถอดแล้ว ${DEC.data.universeSymbols} เหรียญ · ค่าธรรมเนียม 0.1%/ฝั่ง + slippage ตามวอลุ่ม · ปี 2026 ใช้เลือกกติกาไปแล้ว จึงไม่นับ (ได้ ${sR(DEC.contaminated2026.stats[1].meanR)} จาก ${DEC.contaminated2026.stats[1].n} ไม้) · กติกาล็อกไว้ก่อนดูผลใน research/RESEARCH_PROTOCOL.md</p>
       </details>${cfg().tested ? '' : cfgLine()}`;
     if (html === lastDecHtml) return;
@@ -1993,7 +2058,9 @@ const Engine = (() => {
     if (wasOpen) box.querySelector('details').open = true;
     const ut = $('useTested'); if (ut) ut.onclick = applyTested;
   }
+  let TREND = null;
   async function loadDecision() {
+    try { const r = await fetch('research/trend_validation.json', { cache: 'no-cache' }); if (r.ok) TREND = await r.json(); } catch (e) {}
     try {
       const r = await fetch('research/validation.json', { cache: 'no-cache' });
       if (!r.ok) throw new Error('HTTP ' + r.status);

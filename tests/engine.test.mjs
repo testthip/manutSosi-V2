@@ -181,4 +181,43 @@ t('slippage tier ตามวอลุ่ม', () => { assert.deepEqual(slipTier
     assert.deepEqual(r.map(x => x.s), ['BIGUSDT', 'OLDUSDT']);
   });
 }
+
+// ---------- protocol v2: BTC/USDT ตามเทรนด์ ----------
+{
+  const X = Engine._internal, DAY = 864e5, T0 = Date.UTC(2026, 0, 1);
+  let sd = 11; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const days = (n, f) => Array.from({ length: n }, (_, i) => { const c = f(i); return { t: T0 + i * DAY, ct: T0 + (i + 1) * DAY - 1, o: c, h: c, l: c, c, v: 1 }; });
+  let px = 100; const walk = days(300, () => (px *= 1 + (rnd() - 0.48) * 0.06));
+  t('v2 สัญญาณหลัก = regime ของ evaluate() (EMA50 จากราคาปิด 120 วันล่าสุด)', () => {
+    const sig = X.regimeSignals(walk);
+    assert.equal(sig[58], null);
+    for (const i of [59, 119, 200, 299]) { const w = walk.slice(Math.max(0, i - 119), i + 1).map(x => x.c); assert.equal(sig[i], w.at(-1) > X.ema(w, 50)); }
+  });
+  t('v2 สัญญาณของวันนี้มีผลตั้งแต่ราคาเปิดวันพรุ่งนี้ (ไม่แอบดูอนาคต)', () => {
+    const b = [{ t: T0, o: 100, c: 100 }, { t: T0 + DAY, o: 110, c: 120 }, { t: T0 + 2 * DAY, o: 120, c: 90 }];
+    const f = 0.001, sl = 0.0003;
+    const r = X.allocBacktest(b, [true, false, false], { start: T0 + DAY, end: T0 + 3 * DAY, fee: f, slip: sl });
+    const units = (1 - f) / (110 * (1 + sl));
+    assert.ok(Math.abs(r.eq[0][1] - units * 120) < 1e-12);
+    assert.ok(Math.abs(r.eq[1][1] - units * 120 * (1 - sl) * (1 - f)) < 1e-12); // ขายที่ราคาเปิด 120 ไม่ใช่ราคาปิด 90
+    assert.equal(r.trades, 2);
+  });
+  t('v2 ซื้อแล้วขายราคาเดิม เสียต้นทุนไปกลับครบทั้งค่าธรรมเนียมและ slippage', () => {
+    const flat = days(5, () => 100), f = 0.0015, sl = 0.00045;
+    const r = X.allocBacktest(flat, [true, false, false, false, false], { start: T0 + DAY, end: T0 + 5 * DAY, fee: f, slip: sl });
+    assert.ok(Math.abs(r.eq.at(-1)[1] - (1 - f) ** 2 * (1 - sl) / (1 + sl)) < 1e-12);
+  });
+  t('v2 สัดส่วนคงที่ปรับทุกต้นเดือน คิดต้นทุนเฉพาะส่วนที่ซื้อขาย', () => {
+    const flat = days(40, () => 100), f = 0.001, sl = 0.0003;
+    const r = X.mixBacktest(flat, 0.5, { start: T0, end: T0 + 40 * DAY, fee: f, slip: sl });
+    const afterBuy = 0.5 + 0.5 * (1 - f) / (1 + sl);
+    assert.ok(Math.abs(r.eq[0][1] - afterBuy) < 1e-12);
+    assert.equal(r.trades, 2); // ม.ค. ซื้อ 50%, ก.พ. ปรับกลับเล็กน้อย
+  });
+  t('v2 สถิติ: ลงหนักสุดวัดจากจุดสูงสุด และ CAGR ต่อปี', () => {
+    const eq = [[T0, 1.2], [T0 + DAY, 0.6], [T0 + 2 * DAY, 0.9]];
+    const p = X.perfStats(eq);
+    assert.ok(Math.abs(p.maxDD - 0.5) < 1e-12); assert.ok(Math.abs(p.totalReturn + 0.1) < 1e-12);
+  });
+}
 console.log(`\nเทสต์ผ่าน ${n} ข้อ`);
