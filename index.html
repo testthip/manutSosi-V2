@@ -1155,7 +1155,7 @@ const Engine = (() => {
   const flags = { oConfirm: true, oRegime: true, oWeekly: false, oRs: false, oBe: false };
   const PITKEY = 'coinscout.pit.v1';
   let UNI = null, pitNow = null; // research/universe.json และรายชื่อ Top 30 ของเดือนนี้ (Set)
-  let mode = 'top', filter = 'all', results = [], DEC = null, decErr = null;
+  let mode = 'top', filter = 'all', results = [], DEC = null, decErr = null, pinned = null; // pinned = เหรียญที่เพิ่งวิเคราะห์ ให้อยู่บนสุด
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -1263,7 +1263,7 @@ const Engine = (() => {
     const sg = r.surge ? `<p class="note">Surge 1H ${r.surge.dir === 'UP' ? 'ขึ้น' : 'ลง'} ${pct(r.surge.move)} · RVOL ${r.surge.rv.toFixed(1)}× · Z ${r.surge.z.toFixed(1)}</p>` : '';
     const inJ = journal.some(j => j.sym === r.sym && r.at - j.ts < 24 * 36e5);
     return `<article class="card" data-s="${r.status}">
-      <div class="hd"><span class="st ${r.status}">${ST[r.status]}</span><span class="sym">${esc(r.sym.replace(/USDT$/, ''))}</span>${chg ? `<span class="chg">${esc(chg)}</span>` : ''}<span class="v ${vClass}">${esc(p.vText)}</span><span class="px num">${fp(r.livePrice ?? r.price)}</span></div>
+      <div class="hd"><span class="st ${r.status}">${ST[r.status]}</span><span class="sym">${esc(r.sym.replace(/USDT$/, ''))}</span>${r.sym === pinned ? '<span class="chg">เพิ่งวิเคราะห์</span>' : ''}${chg ? `<span class="chg">${esc(chg)}</span>` : ''}<span class="v ${vClass}">${esc(p.vText)}</span><span class="px num">${fp(r.livePrice ?? r.price)}</span></div>
       <div class="meta">${r.evalAt ? `<span>ประเมิน ณ แท่ง 4H ปิด ${new Date(r.evalAt).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}</span>` : ''}<span>Vol 24 ชม. $${(r.vol / 1e6).toFixed(1)}M</span>${r.rv != null ? `<span>RVOL ${r.rv.toFixed(2)}×</span>` : ''}${r.rsi != null ? `<span>RSI ${r.rsi.toFixed(1)}</span>` : ''}${r.g7 != null ? `<span>7 วัน ${pct(r.g7)}</span>` : ''}<span>DQ ${r.dq}</span></div>
       ${meter}${planHtml}
       <details><summary>หลักฐานและเหตุผล</summary>
@@ -1279,7 +1279,7 @@ const Engine = (() => {
 
   const rank = r => r.error ? 9 : ({ READY: 0, WATCH: 3, NO_SETUP: 6, UNAVAILABLE: 7 }[r.status] + ({ go: 0, wait: 1, watch: 1, skip: 2 }[r.plan.verdict] ?? 2));
   function render() {
-    let list = results.slice().sort((a, b) => rank(a) - rank(b) || (b.priority?.final || 0) - (a.priority?.final || 0));
+    let list = results.slice().sort((a, b) => (b.sym === pinned) - (a.sym === pinned) || rank(a) - rank(b) || (b.priority?.final || 0) - (a.priority?.final || 0));
     if (filter === 'READY' || filter === 'WATCH') list = list.filter(r => r.status === filter);
     else if (filter === 'go') list = list.filter(r => r.plan && r.plan.verdict === 'go');
     else if (filter === 'new') list = list.filter(r => !r.error && changeOf(r));
@@ -1954,6 +1954,7 @@ const Engine = (() => {
         c.pitSyms = list.map(x => x.s);
         if (src !== 'file') $('msg').textContent = 'ใช้รายชื่อ Top 30 ที่คำนวณในเครื่องด้วยกติกาเดียวกับงานวิจัย';
       }
+      pinned = null;
       results = await Engine.scan(c, prevMap, (n, t, s) => {
         $('pbar').style.width = (n / t * 100) + '%';
         $('msg').textContent = `กำลังวิเคราะห์ ${n}/${t}: ${s.replace('USDT', '')}`;
@@ -1983,6 +1984,7 @@ const Engine = (() => {
       if (c.tradeAllowed && c.universe === 'pit') { await pitFor(MONTH(Engine.now())).catch(() => {}); c.tradeAllowed = !!pitNow && pitNow.has(sym); }
       const r = await Engine.one(s, c, prevMap);
       results = [r, ...results.filter(x => x.sym !== r.sym)];
+      pinned = r.sym;
       filter = 'all';
       document.querySelectorAll('.chips button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === 'all'));
       $('msg').textContent = 'วิเคราะห์ ' + r.sym + ' แล้ว';
