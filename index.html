@@ -297,6 +297,15 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
 #chartBox{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 #chartBox svg{display:block;width:100%}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:8px}
+.pc-wrap{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pc{height:min(62vh,520px);min-height:340px}
+.pc-ohlc{position:absolute;left:12px;top:8px;right:86px;z-index:3;display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11.5px;line-height:1.5;color:var(--mute);pointer-events:none;font-variant-numeric:tabular-nums}
+.pc-ohlc b{color:var(--ink);font-weight:700}
+.pc-ohlc .up{color:#16a34a}.pc-ohlc .dn{color:#dc2626}
+.tfs .sp{flex:1}
+.dtop .st{white-space:nowrap}
+.tfs #cReset{color:var(--ink)}
+.chint{font-size:12px;color:var(--mute);margin:6px 2px 0}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
 .sec{margin-top:22px}
 .sec h2{font-size:20px;margin:0 0 10px}
@@ -318,9 +327,11 @@ summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px}
     <button data-tf="1H" aria-pressed="false">1 ชม.</button>
     <button data-tf="4H" aria-pressed="true">4 ชม.</button>
     <button data-tf="1D" aria-pressed="false">1 วัน</button>
+    <span class="sp"></span><button type="button" id="cReset" hidden>รีเซ็ตมุมมอง</button>
   </div>
   <div id="chartBox"></div>
-  <div class="legend"><span><i style="background:#16a34a"></i>ขายทำกำไร (TP)</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 5px,transparent 5px 8px)"></i>จุดรอซื้อ</span><span><i style="background:#dc2626"></i>ตัดขาดทุน (SL)</span><span><i style="background:rgba(0,0,0,.12);height:10px"></i>โซนแนวรับ</span><span><i style="background:#9a9a9a"></i>ราคาตอนนี้</span></div>
+  <p class="chint" id="cHint" hidden>ลากซ้ายขวาเพื่อเลื่อน ถ่างสองนิ้วเพื่อซูม แตะค้างเพื่อดูราคาแต่ละแท่ง</p>
+  <div class="legend"><span><i style="background:rgba(22,163,74,.25);height:10px"></i>ระยะกำไรถึง TP2</span><span><i style="background:rgba(220,38,38,.25);height:10px"></i>ระยะขาดทุนถึง SL</span><span><i style="background:#16a34a"></i>ขายทำกำไร (TP)</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 5px,transparent 5px 8px)"></i>จุดรอซื้อ</span><span><i style="background:#dc2626"></i>ตัดขาดทุน (SL)</span><span><i style="background:rgba(0,0,0,.12);height:10px"></i>โซนแนวรับ</span><span><i style="background:#9a9a9a"></i>ราคาตอนนี้</span></div>
   <div class="sec"><h2>เช็กลิสต์เงื่อนไข</h2><ul class="chk" id="dChk"></ul></div>
   <div class="sec story"><h2>กราฟกำลังบอกอะไร</h2><div id="dStory"></div></div>
   <div class="sec"><h2>ถ้าจะเทรด ทำแบบนี้</h2><div class="planbox" id="dPlan"></div></div>
@@ -1133,6 +1144,8 @@ const Engine = (() => {
     };
   }
 
+  // แท่งปัจจุบันที่ยังไม่ปิด ใช้แสดงบนกราฟเท่านั้น สัญญาณไม่ใช้แท่งนี้
+  async function lastBar(sym, iv) { const d = await get(`/api/v3/klines?symbol=${sym}&interval=${iv}&limit=1`); return d.length ? parse(d[0]) : null; }
   async function vol24(sym) { const d = await get('/api/v3/ticker/24hr?type=MINI&symbol=' + sym); return +d.quoteVolume; }
   async function prices(syms) {
     if (!syms.length) return {};
@@ -1141,7 +1154,7 @@ const Engine = (() => {
     for (const x of d) m[x.symbol] = +x.price;
     return m;
   }
-  return { vol24, slipTier, sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, pitUniverse, PORTFOLIO, TESTED_KEYS,
+  return { vol24, lastBar, slipTier, sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, pitUniverse, PORTFOLIO, TESTED_KEYS,
     _internal: { evaluate, finalize, simulate, upto, lowerBound, IV, ASSUMED_LIQ, slipTier, isLeveraged, isStable, MEMES, snapshot, historySignals, simulatePortfolio, rankPit, PIT, FILLED,
       sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, ema, regimeSignals, maSignals, allocBacktest, mixBacktest, perfStats },
     scan, one, outcome, backtest, universe, syncTime, klines, prices, now, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
@@ -1465,7 +1478,139 @@ const Engine = (() => {
     const z = Math.floor(-Math.log10(x)), d = Math.round(x * 10 ** (z + 4));
     return '0.0' + String(z).split('').map(n => SUB[n]).join('') + String(d).replace(/0+$/, '');
   };
+  // ---------- กราฟแบบมืออาชีพ: TradingView Lightweight Charts 5.4.0 (Apache-2.0) ----------
+  // โหลดตอนเปิดหน้ากราฟครั้งแรก ตรวจไฟล์ด้วย SRI ถ้าโหลดไม่ได้ (เช่นออฟไลน์) ใช้กราฟ SVG เดิม
+  const LWC_SRC = 'https://cdn.jsdelivr.net/npm/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js';
+  const LWC_SRI = 'sha384-oqMcaI4Wk8y8LxBb5ZeIshGgv++WObZxJFlX2Q4YR6G15wDLNptTLuNelkiGmQzX';
+  let lwcLoad = null, pc = null;
+  function loadLWC() {
+    if (window.LightweightCharts) return Promise.resolve(window.LightweightCharts);
+    if (!lwcLoad) lwcLoad = new Promise((res, rej) => {
+      const el = document.createElement('script');
+      el.src = LWC_SRC; el.integrity = LWC_SRI; el.crossOrigin = 'anonymous'; el.async = true;
+      const to = setTimeout(() => rej(new Error('timeout')), 8000);
+      el.onload = () => { clearTimeout(to); window.LightweightCharts ? res(window.LightweightCharts) : rej(new Error('no library')); };
+      el.onerror = () => { clearTimeout(to); rej(new Error('load failed')); };
+      document.head.appendChild(el);
+    }).catch(e => { lwcLoad = null; throw e; });
+    return lwcLoad;
+  }
+  const TZS = -new Date().getTimezoneOffset() * 60; // แกนเวลาของไลบรารีเป็น UTC จึงเลื่อนเป็นเวลาเครื่อง
+  const toT = ms => Math.floor(ms / 1000) + TZS;
+  const MTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const p2 = n => String(n).padStart(2, '0');
+  const fmtVol = v => (v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : v.toFixed(0));
+  function destroyPro() { if (pc) { clearInterval(pc.timer); pc.chart.remove(); pc = null; } $('cReset').hidden = true; $('cHint').hidden = true; }
+  // กล่องแผนแบบเครื่องมือ Long position: เขียว = จุดซื้อถึง TP2, แดง = จุดซื้อถึง SL, แถบเทา = โซนแนวรับ
+  class PlanBoxes {
+    constructor(o) { this.o = o; const self = this; this.view = { zOrder: () => 'bottom', renderer: () => ({ draw: t => self.paint(t) }) }; }
+    attached({ chart, series }) { this.chart = chart; this.series = series; }
+    detached() { this.chart = this.series = null; }
+    updateAllViews() {}
+    paneViews() { return [this.view]; }
+    paint(target) {
+      const { chart, series, o } = this;
+      if (!series) return;
+      target.useBitmapCoordinateSpace(sc => {
+        const ctx = sc.context, hr = sc.horizontalPixelRatio, vr = sc.verticalPixelRatio, W = sc.bitmapSize.width;
+        const Y = v => { const y = series.priceToCoordinate(v); return y == null ? null : Math.round(y * vr); };
+        if (o.zone) { const a = Y(o.zone.hi), b = Y(o.zone.lo); if (a != null && b != null) { ctx.fillStyle = 'rgba(0,0,0,0.06)'; ctx.fillRect(0, a, W, Math.max(1, b - a)); } }
+        if (!o.entry) return;
+        const xm = chart.timeScale().timeToCoordinate(o.t0);
+        if (xm == null) return;
+        const x0 = Math.max(0, Math.round(xm * hr)), e = Y(o.entry), t2 = Y(o.tp2), sl = Y(o.sl);
+        if (x0 >= W || [e, t2, sl].some(v => v == null)) return;
+        ctx.fillStyle = 'rgba(22,163,74,0.13)'; ctx.fillRect(x0, t2, W - x0, e - t2);
+        ctx.fillStyle = 'rgba(220,38,38,0.13)'; ctx.fillRect(x0, e, W - x0, sl - e);
+      });
+    }
+  }
+  function proChart(L, r) {
+    if (pc && pc.r === r && pc.tf === dTf) return;
+    destroyPro();
+    const box = $('chartBox'), bars = r.bars[dTf], p = r.plan || {}, live = r.livePrice ?? r.price;
+    if (!bars || bars.length < 5) { svgChart(); return; }
+    box.innerHTML = '<div class="pc-wrap"><div class="pc-ohlc" id="pcOhlc"></div><div class="pc" id="pcEl" role="img" aria-label="กราฟแท่งเทียนพร้อมจุดซื้อ SL และ TP"></div></div>';
+    const font = getComputedStyle(document.body).fontFamily;
+    const minMove = Math.pow(10, Math.floor(Math.log10(live || bars.at(-1).c)) - 4);
+    const chart = L.createChart($('pcEl'), {
+      autoSize: true,
+      layout: { background: { type: 'solid', color: '#ffffff' }, textColor: '#6b6b6b', fontSize: 11, fontFamily: font, attributionLogo: true },
+      grid: { vertLines: { color: '#f2f2f2' }, horzLines: { color: '#f2f2f2' } },
+      rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.14, bottom: 0.2 }, minimumWidth: 76 },
+      timeScale: { borderVisible: false, timeVisible: dTf !== '1D', secondsVisible: false, rightOffset: 20, barSpacing: 7, minBarSpacing: 2, fixLeftEdge: true,
+        tickMarkFormatter: (t, type) => { const d = new Date(t * 1000); return type === 0 ? String(d.getUTCFullYear() + 543) : type === 1 ? MTH[d.getUTCMonth()] : type === 2 ? `${d.getUTCDate()} ${MTH[d.getUTCMonth()]}` : `${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; } },
+      crosshair: { mode: L.CrosshairMode.Normal, vertLine: { color: '#9a9a9a', labelBackgroundColor: '#111' }, horzLine: { color: '#9a9a9a', labelBackgroundColor: '#111' } },
+      handleScroll: { vertTouchDrag: false },
+      localization: { locale: 'th-TH', priceFormatter: cp,
+        timeFormatter: t => { const d = new Date(t * 1000); return `${d.getUTCDate()} ${MTH[d.getUTCMonth()]} ${String(d.getUTCFullYear() + 543).slice(2)}${dTf === '1D' ? '' : ` ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`}`; } }
+    });
+    const lv = p.entry ? [p.sl, p.tp2, live] : [live];
+    const cs = chart.addSeries(L.CandlestickSeries, {
+      upColor: '#16a34a', downColor: '#dc2626', borderVisible: false, wickUpColor: '#16a34a', wickDownColor: '#dc2626',
+      priceLineVisible: false, lastValueVisible: false, priceFormat: { type: 'custom', formatter: cp, minMove },
+      // ให้เห็นจุดซื้อ SL และ TP เสมอ
+      autoscaleInfoProvider: base => { const a = base(); if (!a) return a; const v = lv.filter(x => isFinite(x)); return { ...a, priceRange: { minValue: Math.min(a.priceRange.minValue, ...v), maxValue: Math.max(a.priceRange.maxValue, ...v) } }; }
+    });
+    const vs = chart.addSeries(L.HistogramSeries, { priceScaleId: 'vol', priceFormat: { type: 'volume' }, lastValueVisible: false, priceLineVisible: false });
+    chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
+    cs.setData(bars.map(b => ({ time: toT(b.t), open: b.o, high: b.h, low: b.l, close: b.c })));
+    vs.setData(bars.map(b => ({ time: toT(b.t), value: b.v, color: b.c >= b.o ? 'rgba(22,163,74,0.35)' : 'rgba(220,38,38,0.35)' })));
+    const line = (price, color, style, title, w = 1) => { if (isFinite(price)) cs.createPriceLine({ price, color, lineWidth: w, lineStyle: style, axisLabelVisible: true, title, axisLabelColor: color, axisLabelTextColor: '#ffffff' }); };
+    if (p.entry) {
+      const pc1 = x => { const v = (x / p.entry - 1) * 100; return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%'; };
+      line(p.tp2, '#16a34a', L.LineStyle.Solid, 'TP2 ' + pc1(p.tp2));
+      line(p.tp1, '#16a34a', L.LineStyle.Dashed, 'TP1 ' + pc1(p.tp1));
+      line(p.entry, '#111111', L.LineStyle.Dashed, 'ซื้อ', 2);
+      line(p.sl, '#dc2626', L.LineStyle.Solid, 'SL ' + pc1(p.sl));
+      cs.attachPrimitive(new PlanBoxes({ t0: toT(bars.at(-1).t), entry: p.entry, sl: p.sl, tp2: p.tp2, rr2: p.rr2 || 0, zone: r.zone, font }));
+    } else if (r.zone) cs.attachPrimitive(new PlanBoxes({ zone: r.zone, font }));
+    const nowLine = cs.createPriceLine({ price: live, color: '#6b6b6b', lineWidth: 1, lineStyle: L.LineStyle.Dotted, axisLabelVisible: true, title: 'ตอนนี้', axisLabelColor: '#6b6b6b', axisLabelTextColor: '#ffffff' });
+    // แถบ OHLC ด้านบน: แท่งล่าสุด หรือแท่งที่แตะค้าง
+    const idx = new Map(bars.map((b, i) => [toT(b.t), i]));
+    let forming = null;
+    const show = i => {
+      const b = i === 'f' ? forming : bars[i], pv = i === 'f' ? bars.at(-1) : bars[i - 1], ch = pv ? b.c / pv.c - 1 : null;
+      $('pcOhlc').innerHTML = `<b>${esc(r.sym.replace(/USDT$/, ''))}/USDT · ${dTf === '1D' ? '1 วัน' : dTf === '4H' ? '4 ชม.' : '1 ชม.'}</b><span>O ${cp(b.o)}</span><span>H ${cp(b.h)}</span><span>L ${cp(b.l)}</span><span class="${b.c >= b.o ? 'up' : 'dn'}">C ${cp(b.c)}${ch == null ? '' : ' ' + pct(ch)}</span><span>Vol ${fmtVol(b.v)}</span>${i === 'f' ? '<span>แท่งที่ยังไม่ปิด</span>' : ''}`;
+    };
+    const showDefault = () => show(forming ? 'f' : bars.length - 1);
+    showDefault();
+    chart.subscribeCrosshairMove(prm => {
+      if (prm.time == null) return showDefault();
+      if (forming && prm.time === toT(forming.t)) return show('f');
+      const i = idx.get(prm.time); i == null ? showDefault() : show(i);
+    });
+    // แท่งที่กำลังก่อตัวและราคาล่าสุด อัปเดตทุก 15 วินาทีขณะเปิดหน้านี้ (แสดงผลเท่านั้น การประเมินยังใช้แท่งที่ปิดแล้ว)
+    const tick = async () => {
+      if (!pc || pc.chart !== chart || $('detail').hidden) return;
+      try {
+        const [fb, px] = await Promise.all([Engine.lastBar(r.sym, dTf.toLowerCase()), Engine.prices([r.sym])]);
+        if (!pc || pc.chart !== chart) return;
+        if (fb && fb.t > bars.at(-1).t) {
+          const up = fb.c >= fb.o, col = up ? 'rgba(22,163,74,0.55)' : 'rgba(220,38,38,0.55)';
+          cs.update({ time: toT(fb.t), open: fb.o, high: fb.h, low: fb.l, close: fb.c, color: col, wickColor: col });
+          vs.update({ time: toT(fb.t), value: fb.v, color: up ? 'rgba(22,163,74,0.2)' : 'rgba(220,38,38,0.2)' });
+          forming = fb;
+        }
+        const lp = px[r.sym];
+        if (lp) { nowLine.applyOptions({ price: lp }); lv[lv.length - 1] = lp; $('dPx').textContent = hp(lp); }
+        showDefault();
+      } catch (e) {}
+    };
+    const reset = () => chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - (dTf === '1D' ? 70 : 80)), to: bars.length + 20 });
+    reset();
+    pc = { chart, r, tf: dTf, reset };
+    tick(); pc.timer = setInterval(tick, 15000);
+    $('cReset').hidden = false; $('cHint').hidden = false;
+  }
+  const hp = x => (x < 0.001 ? cp(x) : fp(x)); // ราคาหัวหน้ากราฟ: เหรียญราคาเล็กใช้แบบย่อ 0.0₅382
   function drawChart() {
+    const r = dRes;
+    if (!r || !r.bars) { destroyPro(); $('chartBox').innerHTML = ''; return; }
+    loadLWC().then(L => { if (dRes === r && !$('detail').hidden) proChart(L, r); }).catch(() => { destroyPro(); svgChart(); });
+  }
+  // กราฟ SVG เดิม (สำรองเมื่อโหลดไลบรารีกราฟไม่ได้)
+  function svgChart() {
     const box = $('chartBox'), r = dRes;
     if (!r || !r.bars) { box.innerHTML = ''; return; }
     const bars = r.bars[dTf].slice(-90), p = r.plan || {};
@@ -1513,7 +1658,7 @@ const Engine = (() => {
     const e = explain(r);
     $('dSym').textContent = r.sym.replace(/USDT$/, '');
     $('dSt').innerHTML = `<span class="st ${r.status}">${ST[r.status]}</span>`;
-    $('dPx').textContent = fp(r.price);
+    $('dPx').textContent = hp(r.livePrice ?? r.price);
     $('dSum').textContent = e.sum;
     $('dChk').innerHTML = e.items.map(x => `<li><i class="mk ${x.ok ? 'y' : 'n'}" aria-label="${x.ok ? 'ผ่าน' : 'ไม่ผ่าน'}">${x.ok ? '✓' : '✗'}</i><b>${esc(x.txt)}</b><span>${esc(x.why)}</span></li>`).join('');
     $('dStory').innerHTML = e.story;
@@ -1524,9 +1669,10 @@ const Engine = (() => {
     $('detail').hidden = false;
     window.scrollTo(0, 0);
     drawChart();
-    if (!ro) { ro = new ResizeObserver(() => { if (!$('detail').hidden) drawChart(); }); ro.observe($('chartBox')); }
+    if (!ro) { ro = new ResizeObserver(() => { if (!$('detail').hidden && !pc) svgChart(); }); ro.observe($('chartBox')); }
   }
   function hideDetail() {
+    destroyPro();
     $('detail').hidden = true;
     document.querySelector('.top').hidden = false;
     tab(curTab);
@@ -1545,9 +1691,10 @@ const Engine = (() => {
   }
   addEventListener('hashchange', route);
   $('back').onclick = () => { location.hash = ''; };
-  document.querySelectorAll('.tfs button').forEach(b => b.onclick = () => {
+  $('cReset').onclick = () => pc && pc.reset();
+  document.querySelectorAll('.tfs button[data-tf]').forEach(b => b.onclick = () => {
     dTf = b.dataset.tf;
-    document.querySelectorAll('.tfs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('.tfs button[data-tf]').forEach(x => x.setAttribute('aria-pressed', x === b));
     drawChart();
   });
 
