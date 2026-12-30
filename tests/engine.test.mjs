@@ -202,7 +202,7 @@ t('slippage tier ตามวอลุ่ม', () => { assert.deepEqual(slipTier
     Engine.addTokenized(['NEWSTOCKB', 'PEPE', 'bad b', 42]);
     assert.ok(Engine.isTokenized('NEWSTOCKB')); assert.ok(!Engine.isTokenized('PEPE'));
   });
-  for (const f of ['research/universe.json', 'forward/universe.json']) {
+  for (const f of ['research/universe.json', 'forward/universe.json', 'research/rank31_100/universe.json']) {
     if (!fs.existsSync(root + f)) continue;
     t(`bStocks ไม่มีหุ้นโทเคนใน ${f}`, () => {
       const u = JSON.parse(fs.readFileSync(root + f, 'utf8'));

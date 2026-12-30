@@ -1,0 +1,85 @@
+{
+ "protocol": "research/PROTOCOL_V3_RANK31_100.md section 6.3 (reported only)",
+ "config": "slAtr1.5_regime-on",
+ "period": "2022-01-01..2025-12-31",
+ "signals": {
+  "ranks1_30": 503,
+  "ranks31_100": 971,
+  "sameSymbolWithin31Days": 54
+ },
+ "portfolio": {
+  "1": {
+   "ranks1_30": {
+    "trades": 318,
+    "rejects": {
+     "PORTFOLIO_RISK_LIMIT": 182,
+     "DRAWDOWN_PAUSE": 3
+    },
+    "netReturn": -0.2617,
+    "cagr": -0.073,
+    "maxDrawdown": 0.3068
+   },
+   "ranks31_100": {
+    "trades": 374,
+    "rejects": {
+     "PORTFOLIO_RISK_LIMIT": 589,
+     "DRAWDOWN_PAUSE": 6,
+     "DAILY_LOSS_PAUSE": 2
+    },
+    "netReturn": -0.3776,
+    "cagr": -0.1118,
+    "maxDrawdown": 0.3845
+   },
+   "ranks1_100": {
+    "trades": 437,
+    "rejects": {
+     "PORTFOLIO_RISK_LIMIT": 1003,
+     "EXISTING_POSITION": 6,
+     "DRAWDOWN_PAUSE": 28
+    },
+    "netReturn": -0.4316,
+    "cagr": -0.1317,
+    "maxDrawdown": 0.4446
+   }
+  },
+  "1.5": {
+   "ranks1_30": {
+    "trades": 314,
+    "rejects": {
+     "PORTFOLIO_RISK_LIMIT": 182,
+     "DRAWDOWN_PAUSE": 7
+    },
+    "netReturn": -0.2975,
+    "cagr": -0.0845,
+    "maxDrawdown": 0.316
+   },
+   "ranks31_100": {
+    "trades": 371,
+    "rejects": {
+     "PORTFOLIO_RISK_LIMIT": 593,
+     "DAILY_LOSS_PAUSE": 2,
+     "DRAWDOWN_PAUSE": 5
+    },
+    "netReturn": -0.422,
+    "cagr": -0.1281,
+    "maxDrawdown": 0.4271
+   },
+   "ranks1_100": {
+    "trades": 434,
+    "rejects": {
+     "PORTFOLIO_RISK_LIMIT": 1006,
+     "EXISTING_POSITION": 6,
+     "DRAWDOWN_PAUSE": 28
+    },
+    "netReturn": -0.5087,
+    "cagr": -0.1628,
+    "maxDrawdown": 0.5152
+   }
+  }
+ },
+ "btcHold": {
+  "netReturn": 0.8965,
+  "maxDrawdown": 0.6693
+ },
+ "generatedAt": "2026-12-30T07:25:36.852Z"
+}

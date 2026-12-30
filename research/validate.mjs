@@ -1,5 +1,7 @@
 // M2 stage B + M3: portfolio simulation, walk-forward selection, bootstrap CI, benchmarks, verdict.
 // Implements research/RESEARCH_PROTOCOL.md v1 + amendment v1.1. Usage: node research/validate.mjs [cacheDir] [out.json]
+// Protocol v3 (ranks 31-100): FIXED=slAtr1.5_regime-on uses that configuration in every fold instead of the walk-forward
+// selection; PROTOCOL and UNIVERSE set the labels written to the report.
 import fs from 'fs';
 import path from 'path';
 
@@ -15,6 +17,9 @@ const FOLDS = [];
 for (let y = 2022; y <= 2025; y++) for (const h of [0, 6]) FOLDS.push({ id: `${y}H${h ? 2 : 1}`, start: T(y, h), end: T(y + (h ? 1 : 0), h ? 0 : 6) });
 const COST = { 1: 'c1', 1.5: 'c1.5', 2: 'c2' };
 const FILLED = new Set(['loss', 'tp1-then-sl', 'tp1-then-be', 'win', 'timeout', 'data-end']);
+const FIXED = process.env.FIXED || null;
+const PROTOCOL = process.env.PROTOCOL || 'research/RESEARCH_PROTOCOL.md v1 + amendment v1.1';
+const UNIVERSE = process.env.UNIVERSE || 'monthly point-in-time top 30 incl. delisted';
 
 // ---------- load ----------
 const CFGS = [];
@@ -100,6 +105,7 @@ function ewHold(T0, T1) {
 // ---------- walk-forward ----------
 const trainScore = (c, S) => { const tr = c.trades.filter(x => x.endT < S); return tr.length >= 30 ? mean(tr.map(x => x.R[1.5])) : -Infinity; };
 function select(S) {
+  if (FIXED) { if (!CFGS.some(c => c.id === FIXED)) throw new Error('unknown FIXED ' + FIXED); return { chosen: FIXED, fixed: true }; }
   let best = null, bestS = -Infinity;
   const scores = {};
   for (const c of CFGS) { const s = trainScore(c, S); scores[c.id] = isFinite(s) ? r4(s) : null; if (s > bestS) { bestS = s; best = c; } }
@@ -163,10 +169,11 @@ const testedConfig = c26 ? { id: c26.id, selectedWith: 'trades closed before 202
 fs.copyFileSync(path.join(CACHE, 'universe.json'), path.join(path.dirname(OUT), 'universe.json'));
 
 const report = {
-  protocol: 'research/RESEARCH_PROTOCOL.md v1 + amendment v1.1',
+  protocol: PROTOCOL,
+  selection: FIXED ? `fixed ${FIXED} in every fold` : 'walk-forward over the six-configuration grid',
   testedConfig,
   generatedAt: new Date().toISOString(),
-  data: { from: '2021-01-01', to: new Date(END).toISOString().slice(0, 10), universe: 'monthly point-in-time top 30 incl. delisted',
+  data: { from: '2021-01-01', to: new Date(END).toISOString().slice(0, 10), universe: UNIVERSE,
     universeSymbols: new Set(Object.values(universe).flatMap(l => l.map(x => x.s))).size },
   verdict,
   decision: verdict === 'VALIDATED_BACKTEST' ? 'TRADE_ALLOWED_UNCONFIRMED' : 'NO_TRADE_HOLD_USDT',
@@ -174,6 +181,7 @@ const report = {
   oos: { period: '2022-01-01..2025-12-31', stats: { 1: s1, 1.5: s15, 2: s2 }, bootstrap: { 1: ci1, 1.5: ci15 },
     foldsPositive: foldsPos, portfolio: { 1: pf1, 1.5: (({ weeklyEquity, ...r }) => r)(pf15), 2: (({ weeklyEquity, ...r }) => r)(pf2) },
     byRegime, byExit: group(oos, x => x.state), byYear: group(oos, x => new Date(x.t).getUTCFullYear()),
+    byVolTier: group(oos, x => (x.vol < 5e6 ? '<5M' : x.vol < 1e7 ? '5-10M' : '>=10M')),
     concentration: concentration(oos), riskAtFillVsPlan: riskAtFill(oos) },
   benchmarks: { period: '2022-01-01..2025-12-31', btcHold: btcHold(OOS0, OOS1), equalWeightUniverse: ewHold(OOS0, OOS1), usdt: { netReturn: 0, maxDrawdown: 0 } },
   walkForward: folds.map(({ trades, ...f }) => f),
@@ -185,7 +193,8 @@ const report = {
 fs.writeFileSync(OUT, JSON.stringify(report));
 // CSV for independent cross-check with coinscout_audit.py (entry = fill incl. slippage, exit = VWAP of all exits incl. slippage, before fees)
 const iso = t => new Date(t).toISOString().replace('.000Z', '+00:00');
-fs.writeFileSync(path.join(path.dirname(OUT), 'oos_trades.csv'), 'symbol,entry_time,exit_time,entry,exit,stop\n' +
+const csvName = path.basename(OUT, '.json') === 'validation' ? 'oos_trades.csv' : path.basename(OUT, '.json') + '_trades.csv';
+fs.writeFileSync(path.join(path.dirname(OUT), csvName), 'symbol,entry_time,exit_time,entry,exit,stop\n' +
   oos.map(x => [x.sym, iso(x.fillT), iso(x.endT + 1), x.fillPx, x.fillPx * (1 + x.ret[1]) / (1 - FEE) ** 2, x.sl].join(',')).join('\n') + '\n');
 console.log(JSON.stringify({ verdict, criteria: criteria.map(c => [c.id, c.pass, c.value]), oos: { s1, s15, s2, ci15 }, pf1: (({ weeklyEquity, ...r }) => r)(pf1),
   bench: report.benchmarks, wf: report.walkForward.map(f => [f.id, f.chosen, f.stats1.n, f.stats1.meanR]),
