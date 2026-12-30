@@ -34,12 +34,30 @@ const nowT = Engine.now();
 const latest = Math.floor(nowT / H4) * H4; // every bar that closes before this boundary is final
 const todo = boundariesToProcess(state.lastT, latest);
 const errors = [], fresh = [], closedNow = [];
+
+// 0) tokenized stocks/ETFs (Binance bStocks) are excluded from every universe. The engine carries a snapshot; new listings
+// are found from exchangeInfo once a day and kept in tokenized.json, which the app also loads (18 MB is too heavy for a phone).
+const tok = read('tokenized.json', { bases: [] });
+Engine.addTokenized(tok.bases);
+if (!tok.checkedAt || nowT - Date.parse(tok.checkedAt) > 20 * 36e5) {
+  try {
+    const info = await Engine.get('/api/v3/exchangeInfo?permissions=SPOT');
+    const found = X.tokenizedFromInfo(info.symbols);
+    const listed = new Set(info.symbols.filter(s => s.quoteAsset === 'USDT').map(s => s.baseAsset));
+    const ruleMissed = [...X.TOKENIZED].filter(b => listed.has(b) && !found.includes(b)); // rule drifted if this fills up
+    Engine.addTokenized(found);
+    const bases = [...new Set([...tok.bases, ...found])].sort();
+    write('tokenized.json', { checkedAt: iso(nowT), rule: 'USDT pair, base ends in B, no permission set has TRD_GRP_172/174/188', count: bases.length, bases, ruleMissed });
+    if (ruleMissed.length) errors.push(`tokenized rule missed ${ruleMissed.length} known bStocks: ${ruleMissed.slice(0, 10).join(',')}`);
+  } catch (e) { errors.push(`exchangeInfo: ${e.message || e}`); }
+}
 const counts = Object.fromEntries(todo.map(T => [T, { evaluated: 0, READY: 0, WATCH: 0, NO_SETUP: 0, UNAVAILABLE: 0, busy: 0, regime: null }]));
 
 // point-in-time Top 30: research file, then this folder; a new month is ranked once with the same rules and kept
+const crypto_ = list => list.filter(x => !Engine.isTokenized(x.s.replace(/USDT$/, '')));
 async function uniFor(m) {
-  if (researchUni[m]) return researchUni[m];
-  if (fwdUni[m]) return fwdUni[m];
+  if (researchUni[m]) return crypto_(researchUni[m]);
+  if (fwdUni[m]) return crypto_(fwdUni[m]);
   const list = await Engine.pitUniverse(m);
   if (list.length < 10) throw new Error(`ranking for ${iso(m)} returned only ${list.length} symbols`);
   fwdUni[m] = list;
@@ -50,7 +68,7 @@ async function uniFor(m) {
 // 1) evaluate every closed 4H boundary not yet processed
 if (todo.length) {
   const uni = {};
-  for (const T of todo) for (const m of [MONTH(T), MONTH(T - H4)]) if (!(m in uni)) uni[m] = m === MONTH(T) ? await uniFor(m) : (researchUni[m] || fwdUni[m] || null);
+  for (const T of todo) for (const m of [MONTH(T), MONTH(T - H4)]) if (!(m in uni)) uni[m] = m === MONTH(T) ? await uniFor(m) : (researchUni[m] || fwdUni[m] ? crypto_(researchUni[m] || fwdUni[m]) : null);
   const syms = [...new Set(todo.flatMap(T => uni[MONTH(T)].map(x => x.s)))];
   const btc = await Engine.klines('BTCUSDT', '1d', 150);
   for (const sym of syms) {

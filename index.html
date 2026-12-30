@@ -353,6 +353,16 @@ const Engine = (() => {
     return has(m[1] + twin);
   }
   const isStable = (base, px) => STABLE.has(base) || (/USD|EUR/.test(base) && Math.abs(px - 1) < 0.02);
+  // หุ้น/ETF โทเคน (Binance bStocks เปิด 12 มิ.ย. 2026) ไม่ใช่คริปโต และบางตัวเป็น ETF เลเวอเรจ (SOXLB, TQQQB) จึงตัดออกทุกที่ที่สร้างรายชื่อเหรียญ
+  // TOKENIZED = รายชื่อ ณ 2026-12-30 จาก exchangeInfo; ตัวที่ลิสต์ใหม่มาจาก forward/tokenized.json ซึ่ง GitHub Actions อัปเดตวันละครั้ง (addTokenized)
+  const TOKENIZED = new Set('AAOIB,AAPLB,ADBEB,AGPUB,ALABB,AMATB,AMCB,AMDB,AMZNB,ANTB,APPB,ARMB,ARTYB,ASMLB,ASTSB,AVGOB,AXTIB,BABAB,BBB,BEB,BMNRB,BNCB,BOTB,BRKBB,BSPB,BYDB,CBRSB,COHRB,COINB,COSTB,CRCLB,CRDOB,CRMB,CRWDB,CRWVB,CYPHB,DELLB,DJTB,DRAMB,EWJB,EWTB,EWYB,EWZB,EWZSB,FLNCB,FRHCB,FWDIB,GEVB,GIGADEVB,GLWB,GMEB,GOOGLB,GPROB,GSB,HIMSB,HOODB,HPEB,IBITB,IBMB,IGVB,INTCB,INTWB,IRENB,IWMB,JPMB,KORUB,KSTRB,KUAISHOUB,LITEB,LLYB,MDBB,MEITUANB,MELIB,METAB,MINIMAXB,MRNAB,MRVLB,MSFTB,MSTRB,MUB,MUUB,MVLLB,NBISB,NFLXB,NOKB,NUB,NVDAB,NVDLB,ORCLB,PDDB,PENGB,PLTRB,POPMARTB,PYPLB,QCOMB,QNTB,QQQB,RDDTB,RKLBB,SECZB,SHAZB,SKDDB,SKHYB,SKUUB,SMCIB,SMHB,SNDKB,SNXXB,SOXLB,SOXSB,SOXXB,SPCXB,SPYB,SQQQB,STXB,TENCENTB,TMFB,TQQQB,TSLAB,TSMB,TTWOB,USARB,USDEB,UVXYB,VSTB,WDCB,WENB,XIAOMIB,ZHIPUB,ZHONGJIB,ZMB'.split(','));
+  // กฎกับ exchangeInfo: คู่ USDT ชื่อลงท้าย B ที่ไม่มีกลุ่มสิทธิ์ TRD_GRP_172/174/188 ในทุกชุด (หุ้นโทเคนถูกจำกัดในประเทศกลุ่มนั้น)
+  // ตรวจ 2026-12-30: ได้ 131 ตัว ส่วนคริปโตชื่อลงท้าย B (BNB, ARB, SHIB, CKB, TRB, DGB, BB, YB) และคู่ที่ถูกถอดแล้วมีกลุ่มเหล่านี้ทุกตัว
+  const STOCK_GROUPS = ['TRD_GRP_172', 'TRD_GRP_174', 'TRD_GRP_188'];
+  const tokenizedFromInfo = symbols => symbols.filter(s => s.quoteAsset === 'USDT' && /B$/.test(s.baseAsset) && Array.isArray(s.permissionSets)
+    && s.permissionSets.some(ps => ps.includes('SPOT')) && !s.permissionSets.some(ps => STOCK_GROUPS.some(g => ps.includes(g)))).map(s => s.baseAsset);
+  const isTokenized = base => TOKENIZED.has(base);
+  const addTokenized = list => { for (const b of list || []) if (typeof b === 'string' && /^[A-Z0-9]+B$/.test(b)) TOKENIZED.add(b); };
   const BULL = ['BOS↑', 'CHoCH↑'], BEAR = ['BOS↓', 'CHoCH↓'];
   const IV = { '1h': 36e5, '4h': 144e5, '1d': 864e5, '1w': 6048e5 };
 
@@ -628,8 +638,8 @@ const Engine = (() => {
     let syms;
     const has = b => map.has(b + 'USDT');
     if (cfg.mode === 'meme') syms = (cfg.memes && cfg.memes.length ? cfg.memes : MEMES).map(m => m + 'USDT').filter(s => map.has(s));
-    else if (cfg.universe === 'pit' && Array.isArray(cfg.pitSyms)) syms = cfg.pitSyms.filter(s => map.has(s));
-    else syms = [...map.values()].filter(x => { const base = x.symbol.slice(0, -4); return !isStable(base, +x.lastPrice) && !isLeveraged(base, has); })
+    else if (cfg.universe === 'pit' && Array.isArray(cfg.pitSyms)) syms = cfg.pitSyms.filter(s => map.has(s) && !isTokenized(s.slice(0, -4)));
+    else syms = [...map.values()].filter(x => { const base = x.symbol.slice(0, -4); return !isStable(base, +x.lastPrice) && !isLeveraged(base, has) && !isTokenized(base); })
       .sort((a, b) => +b.quoteVolume - +a.quoteVolume).slice(0, cfg.topN).map(x => x.symbol);
     return { syms, map };
   }
@@ -795,8 +805,9 @@ const Engine = (() => {
     return out;
   }
   async function one(baseSym, cfg, prevMap = {}) {
-    await syncTime();
     const sym = baseSym.toUpperCase().replace(/USDT$/, '') + 'USDT';
+    if (isTokenized(sym.slice(0, -4))) throw Object.assign(new Error(sym.slice(0, -4) + ' เป็นหุ้น/ETF โทเคน (bStocks) ไม่ใช่คริปโต แอปนี้ประเมินเฉพาะคริปโต Spot'), { code: 'NOT_CRYPTO' });
+    await syncTime();
     const t = await get('/api/v3/ticker/24hr?type=MINI&symbol=' + sym);
     const btc = await klines('BTCUSDT', '1d', 120);
     return analyze(sym, t, cfg, prevMap[sym] || {}, btc);
@@ -844,7 +855,7 @@ const Engine = (() => {
   function rankPit(m, dailyBySym) {
     const ranked = [];
     for (const [sym, b] of Object.entries(dailyBySym)) {
-      if (!b.length || m - b[0].t < PIT.minAgeDays * DAY) continue;
+      if (!b.length || m - b[0].t < PIT.minAgeDays * DAY || isTokenized(sym.replace(/USDT$/, ''))) continue;
       const win = b.filter(x => x.t >= m - 30 * DAY && x.t < m);
       if (win.length < PIT.minDays) continue;
       const avg = win.reduce((a, x) => a + x.v, 0) / win.length;
@@ -859,7 +870,7 @@ const Engine = (() => {
     const bases = new Set(all.map(x => x.symbol.slice(0, -4)));
     const twin = { UP: 'DOWN', DOWN: 'UP', BULL: 'BEAR', BEAR: 'BULL' };
     const lev = b => { const g = b.match(/^(.*?)(UP|DOWN|BULL|BEAR)$/); return !!g && bases.has(g[1] + twin[g[2]]); };
-    const cands = all.filter(x => +x.quoteVolume > 0 && !PIT.stable.has(x.symbol.slice(0, -4)) && !lev(x.symbol.slice(0, -4))).map(x => x.symbol);
+    const cands = all.filter(x => +x.quoteVolume > 0 && !PIT.stable.has(x.symbol.slice(0, -4)) && !lev(x.symbol.slice(0, -4)) && !isTokenized(x.symbol.slice(0, -4))).map(x => x.symbol);
     const daily = {};
     let i = 0, done = 0;
     await Promise.all(Array.from({ length: 8 }, async () => {
@@ -1154,10 +1165,10 @@ const Engine = (() => {
     for (const x of d) m[x.symbol] = +x.price;
     return m;
   }
-  return { vol24, lastBar, slipTier, sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, pitUniverse, PORTFOLIO, TESTED_KEYS,
-    _internal: { evaluate, finalize, simulate, upto, lowerBound, IV, ASSUMED_LIQ, slipTier, isLeveraged, isStable, MEMES, snapshot, historySignals, simulatePortfolio, rankPit, PIT, FILLED,
+  return { isTokenized, addTokenized, vol24, lastBar, slipTier, sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, pitUniverse, PORTFOLIO, TESTED_KEYS,
+    _internal: { evaluate, finalize, simulate, upto, lowerBound, IV, ASSUMED_LIQ, slipTier, isLeveraged, isStable, MEMES, TOKENIZED, tokenizedFromInfo, snapshot, historySignals, simulatePortfolio, rankPit, PIT, FILLED,
       sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, ema, regimeSignals, maSignals, allocBacktest, mixBacktest, perfStats },
-    scan, one, outcome, backtest, universe, syncTime, klines, prices, now, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
+    scan, one, outcome, backtest, universe, syncTime, get, klines, prices, now, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
 })();
 /*ENGINE-END*/
 
@@ -1166,7 +1177,7 @@ const Engine = (() => {
   const KEY = 'coinscout.v1', LAST = 'coinscout.last.v1', JKEY = 'coinscout.journal.v1';
   const fields = { sCap: 100000, sFx: 33.9, sRisk: 1, sFee: 0.1, sRR: 1.5, sVolTop: 5, sVolMeme: 5, sTopN: 60, sRvol: 1.5, s7d: 100, sRsi: 75, sSlAtr: 1.5, sTp1R: 0 };
   const flags = { oConfirm: true, oRegime: true, oWeekly: false, oRs: false, oBe: false };
-  const PITKEY = 'coinscout.pit.v1';
+  const PITKEY = 'coinscout.pit.v2'; // v2: ตัดหุ้นโทเคน (bStocks) ออก รายชื่อที่เครื่องคำนวณไว้ก่อนหน้าจึงใช้ไม่ได้
   let UNI = null, pitNow = null; // research/universe.json และรายชื่อ Top 30 ของเดือนนี้ (Set)
   let mode = 'top', filter = 'all', results = [], DEC = null, decErr = null, pinned = null; // pinned = เหรียญที่เพิ่งวิเคราะห์ ให้อยู่บนสุด
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch (e) { return d; } };
@@ -1195,6 +1206,11 @@ const Engine = (() => {
     return c;
   };
   const MONTH = t => { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1); };
+  // รายชื่อหุ้นโทเคนที่ลิสต์หลังเวอร์ชันนี้: GitHub Actions ตรวจจาก exchangeInfo วันละครั้ง (ไฟล์ 18 MB หนักเกินจะโหลดบนมือถือ)
+  let tokP = null;
+  const loadTok = () => tokP ||= fetch('forward/tokenized.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+    .then(d => { if (d && Array.isArray(d.bases)) Engine.addTokenized(d.bases); }).catch(() => {});
+  loadTok();
   async function loadUni() {
     if (UNI) return UNI;
     try { const r = await fetch('research/universe.json', { cache: 'no-cache' }); if (r.ok) UNI = await r.json(); } catch (e) {}
@@ -1216,6 +1232,8 @@ const Engine = (() => {
         store(PITKEY, { ...keep, [m]: list });
       }
     }
+    await loadTok();
+    list = list.filter(x => !Engine.isTokenized(x.s.replace(/USDT$/, '')));
     pitNow = new Set(list.map(x => x.s));
     return { list, src };
   }
@@ -1684,8 +1702,8 @@ const Engine = (() => {
     let r = results.find(x => x.sym === sym && x.bars);
     if (!r) {
       $('msg').textContent = 'กำลังวิเคราะห์ ' + sym + '...';
-      try { r = await Engine.one(sym, cfg(), prevMap); results = [r, ...results.filter(x => x.sym !== r.sym)]; $('msg').textContent = ''; }
-      catch (err) { $('msg').textContent = 'ไม่พบเหรียญนี้'; location.hash = ''; return; }
+      try { await loadTok(); r = await Engine.one(sym, cfg(), prevMap); results = [r, ...results.filter(x => x.sym !== r.sym)]; $('msg').textContent = ''; }
+      catch (err) { $('msg').textContent = err.code === 'NOT_CRYPTO' ? err.message : 'ไม่พบเหรียญนี้'; location.hash = ''; return; }
     }
     showDetail(r);
   }
@@ -2093,6 +2111,7 @@ const Engine = (() => {
     $('go').disabled = true; $('pbar').style.width = '0';
     $('msg').textContent = 'กำลังซิงก์เวลาเซิร์ฟเวอร์และดึงรายชื่อเหรียญ...';
     try {
+      await loadTok();
       const c = cfg();
       if (c.mode === 'top' && c.universe === 'pit') {
         await Engine.syncTime();
@@ -2129,6 +2148,7 @@ const Engine = (() => {
     try {
       const c = cfg(), sym = s.toUpperCase().replace(/USDT$/, '') + 'USDT';
       if (c.tradeAllowed && c.universe === 'pit') { await pitFor(MONTH(Engine.now())).catch(() => {}); c.tradeAllowed = !!pitNow && pitNow.has(sym); }
+      await loadTok();
       const r = await Engine.one(s, c, prevMap);
       results = [r, ...results.filter(x => x.sym !== r.sym)];
       pinned = r.sym;
@@ -2138,7 +2158,7 @@ const Engine = (() => {
       render();
       window.scrollTo({ top: $('list').offsetTop - 16, behavior: 'smooth' });
     } catch (err) {
-      $('msg').textContent = 'ไม่พบเหรียญนี้ใน USDT Spot หรือเชื่อมต่อไม่ได้';
+      $('msg').textContent = err.code === 'NOT_CRYPTO' ? err.message : 'ไม่พบเหรียญนี้ใน USDT Spot หรือเชื่อมต่อไม่ได้';
     }
   });
 

@@ -22,3 +22,15 @@ the research 95% CI.
 Optional phone alerts: add a repository secret `NTFY_TOPIC` (an ntfy.sh topic name) and subscribe to it in the
 ntfy app. Scheduled workflows in public repos stop after 60 days without repository activity; these commits count
 as activity.
+
+## Change log
+
+- **2026-12-30 — tokenized stocks excluded.** Binance bStocks (tokenized US/HK stocks and ETFs, listed since
+  2026-06-12; some are 3× leveraged ETFs such as SOXLB and SOXSB) are not crypto and conflict with the
+  spot-only, no-leverage rule. They are now excluded from every universe: the engine carries a snapshot of
+  131 names, and this job re-checks `exchangeInfo` once a day and keeps the list in `tokenized.json`, which the
+  app also loads. The December 2026 Top 30 had seven of them (NVDAB, SOXLB, SNDKB, SPCXB, MUB, CRCLB, MSTRB);
+  they are replaced by the next crypto pairs by the same November ranking (PUMP, ASTER, MMT, TRUMP, INIT, ARB,
+  GRAM) from the first 4H bar processed after this change. No forward signal had been recorded before it
+  (0 signals; BTC below EMA50 the whole time), so no record is changed. The 2022–2025 research verdict is
+  unchanged because bStocks did not exist then.

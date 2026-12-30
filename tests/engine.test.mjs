@@ -182,6 +182,36 @@ t('slippage tier ตามวอลุ่ม', () => { assert.deepEqual(slipTier
   });
 }
 
+// ---------- หุ้น/ETF โทเคน (bStocks) ไม่ใช่คริปโต ----------
+{
+  const X = Engine._internal, DAY = 864e5, root = new URL('..', import.meta.url).pathname;
+  const all = ['SPOT', 'TRD_GRP_015', 'TRD_GRP_172', 'TRD_GRP_174', 'TRD_GRP_188'], stock = ['SPOT', 'TRD_GRP_005', 'TRD_GRP_259'];
+  const sym = (b, ps, q = 'USDT') => ({ baseAsset: b, quoteAsset: q, permissionSets: [ps] });
+  t('bStocks กฎ exchangeInfo: ชื่อลงท้าย B และไม่มีกลุ่ม 172/174/188 = หุ้นโทเคน', () => assert.deepEqual(
+    X.tokenizedFromInfo([sym('SOXLB', stock), sym('NVDAB', stock), sym('BNB', all), sym('ARB', all), sym('SHIB', all), sym('ONT', stock), sym('XB', stock, 'BTC'), sym('EMPTYB', [])]),
+    ['SOXLB', 'NVDAB']));
+  t('bStocks รายชื่อในเครื่องมีตัวที่เคยติด Top 30 และไม่มีคริปโตชื่อลงท้าย B', () => {
+    for (const b of ['SOXLB', 'SOXSB', 'NVDAB', 'SNDKB', 'SPCXB', 'MUB', 'CRCLB', 'MSTRB', 'CYPHB']) assert.ok(Engine.isTokenized(b), b);
+    for (const b of ['BNB', 'ARB', 'SHIB', 'CKB', 'TRB', 'DGB', 'BB', 'YB', 'BTC', 'PEPE']) assert.ok(!Engine.isTokenized(b), b);
+  });
+  t('bStocks จัดอันดับ Top 30 ไม่นับหุ้นโทเคนแม้วอลุ่มสูงสุด', () => {
+    const m = Date.UTC(2026, 11, 1), d = v => Array.from({ length: 90 }, (_, i) => ({ t: m - (90 - i) * DAY, v }));
+    assert.deepEqual(X.rankPit(m, { NVDABUSDT: d(9e8), SOXLBUSDT: d(5e8), NEARUSDT: d(4e7), BNBUSDT: d(3e8) }).map(x => x.s), ['BNBUSDT', 'NEARUSDT']);
+  });
+  t('bStocks รายชื่อที่โหลดเพิ่มรับเฉพาะชื่อลงท้าย B', () => {
+    Engine.addTokenized(['NEWSTOCKB', 'PEPE', 'bad b', 42]);
+    assert.ok(Engine.isTokenized('NEWSTOCKB')); assert.ok(!Engine.isTokenized('PEPE'));
+  });
+  for (const f of ['research/universe.json', 'forward/universe.json']) {
+    if (!fs.existsSync(root + f)) continue;
+    t(`bStocks ไม่มีหุ้นโทเคนใน ${f}`, () => {
+      const u = JSON.parse(fs.readFileSync(root + f, 'utf8'));
+      const bad = Object.values(u).flat().map(x => x.s).filter(s => Engine.isTokenized(s.replace(/USDT$/, '')));
+      assert.deepEqual([...new Set(bad)], []);
+    });
+  }
+}
+
 // ---------- protocol v2: BTC/USDT ตามเทรนด์ ----------
 {
   const X = Engine._internal, DAY = 864e5, T0 = Date.UTC(2026, 0, 1);
@@ -219,5 +249,10 @@ t('slippage tier ตามวอลุ่ม', () => { assert.deepEqual(slipTier
     const p = X.perfStats(eq);
     assert.ok(Math.abs(p.maxDD - 0.5) < 1e-12); assert.ok(Math.abs(p.totalReturn + 0.1) < 1e-12);
   });
+}
+{
+  // ต้องตัดสินก่อนเรียกเครือข่าย: ใน CI ไม่มีเน็ตก็ต้องได้ข้อความนี้
+  const err = await Engine.one('soxlb', {}).then(() => null, e => e);
+  assert.equal(err && err.code, 'NOT_CRYPTO'); assert.match(err.message, /ไม่ใช่คริปโต/); n++; console.log('  ผ่าน bStocks พิมพ์ SOXLB ในช่องวิเคราะห์ = แจ้งว่าไม่ใช่คริปโต ไม่ดึงข้อมูล');
 }
 console.log(`\nเทสต์ผ่าน ${n} ข้อ`);

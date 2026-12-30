@@ -1,14 +1,20 @@
 // M1: multi-year Binance Spot data with a point-in-time universe (protocol v1, section 2).
-// Usage: NODE_USE_ENV_PROXY=1 node research/data.mjs [cacheDir]
+// Usage: NODE_USE_ENV_PROXY=1 [RANKS=31-100] node research/data.mjs [cacheDir]
+// RANKS picks which ranks of the monthly ranking form the universe (default 1-30; 31-100 = protocol v3).
 import fs from 'fs';
 import path from 'path';
+
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const Engine = new Function(html.split('/*ENGINE-START*/')[1].split('/*ENGINE-END*/')[0] + '; return Engine;')();
 
 const HOST = 'https://data-api.binance.vision';
 const CACHE = process.argv[2] || '/tmp/tde';
 const START = Date.UTC(2021, 0, 1), END = Date.UTC(2026, 11, 26);
 const DAY = 864e5, IV = { '1w': 7 * DAY, '1d': DAY, '4h': 4 * 36e5, '1h': 36e5 };
 const STABLE = new Set(['USDC', 'BUSD', 'TUSD', 'USDP', 'PAX', 'DAI', 'FDUSD', 'USDS', 'USDSB', 'USDSOLD', 'EUR', 'GBP', 'AUD', 'TRY', 'BRL', 'BIDR', 'AEUR', 'EURI', 'USD1', 'BFUSD', 'XUSD', 'RLUSD', 'USDE', 'PYUSD', 'SUSD', 'UST', 'PAXG', 'XAUT', 'EURC', 'U', 'IDRT', 'NGN', 'RUB', 'UAH', 'ZAR', 'JPY', 'ARS', 'MXN', 'COP', 'PLN', 'RON', 'CZK']);
-const UNIVERSE_SIZE = 30, MIN_AVG_VOL = 2e6, MIN_AGE_DAYS = 60;
+const [RANK_FROM, RANK_TO] = (process.env.RANKS || '1-30').split('-').map(Number), MIN_AVG_VOL = 2e6, MIN_AGE_DAYS = 60;
+if (!(RANK_FROM >= 1 && RANK_TO >= RANK_FROM)) throw new Error('RANKS must look like 31-100');
 
 fs.mkdirSync(path.join(CACHE, 'bars'), { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -46,9 +52,12 @@ const info = await get('/api/v3/exchangeInfo?permissions=SPOT');
 const bases = new Set(info.symbols.filter(s => s.quoteAsset === 'USDT').map(s => s.baseAsset));
 const TWIN = { UP: 'DOWN', DOWN: 'UP', BULL: 'BEAR', BEAR: 'BULL' };
 const leveraged = b => { const m = b.match(/^(.*?)(UP|DOWN|BULL|BEAR)$/); return !!m && bases.has(m[1] + TWIN[m[2]]); };
-const syms = info.symbols.filter(s => s.quoteAsset === 'USDT' && !STABLE.has(s.baseAsset) && !leveraged(s.baseAsset))
+// tokenized stocks/ETFs (Binance bStocks, since 2026-06-12) are not crypto: the engine's snapshot list plus its exchangeInfo rule
+const TOK = new Set([...Engine._internal.TOKENIZED, ...Engine._internal.tokenizedFromInfo(info.symbols)]);
+const syms = info.symbols.filter(s => s.quoteAsset === 'USDT' && !STABLE.has(s.baseAsset) && !leveraged(s.baseAsset) && !TOK.has(s.baseAsset))
   .map(s => ({ sym: s.symbol, status: s.status }));
-console.log('candidate USDT symbols:', syms.length, 'delisted:', syms.filter(s => s.status !== 'TRADING').length);
+const candidate = new Set(syms.map(s => s.sym));
+console.log('candidate USDT symbols:', syms.length, 'delisted:', syms.filter(s => s.status !== 'TRADING').length, 'tokenized stocks excluded:', TOK.size);
 
 // 2) daily bars for every candidate
 const daily = {};
@@ -70,6 +79,7 @@ const universe = {};
 for (const m of months) {
   const ranked = [];
   for (const [sym, b] of Object.entries(daily)) {
+    if (!candidate.has(sym)) continue; // the daily cache can hold symbols excluded since it was built
     const first = b[0][0];
     if (m - first < MIN_AGE_DAYS * DAY) continue;
     const win = b.filter(x => x[0] >= m - 30 * DAY && x[0] < m);
@@ -78,7 +88,7 @@ for (const m of months) {
     if (avg >= MIN_AVG_VOL) ranked.push([sym, avg]);
   }
   ranked.sort((a, b) => b[1] - a[1]);
-  universe[m] = ranked.slice(0, UNIVERSE_SIZE).map(([s, v]) => ({ s, v }));
+  universe[m] = ranked.slice(RANK_FROM - 1, RANK_TO).map(([s, v]) => ({ s, v })); // in rank order, first entry = rank RANK_FROM
 }
 fs.writeFileSync(path.join(CACHE, 'universe.json'), JSON.stringify(universe));
 const members = {};
