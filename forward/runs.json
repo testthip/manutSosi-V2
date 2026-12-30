@@ -388,5 +388,35 @@
   "newSignals": [],
   "closed": [],
   "errors": []
+ },
+ {
+  "at": "2026-12-30T22:00Z",
+  "engine": "08d2c8ad7a25",
+  "cfgId": "slAtr1.5_regime-on",
+  "boundaries": [
+   {
+    "t": "2026-12-30T16:00Z",
+    "evaluated": 30,
+    "READY": 0,
+    "WATCH": 3,
+    "NO_SETUP": 27,
+    "UNAVAILABLE": 0,
+    "busy": 0,
+    "regime": "BEAR"
+   },
+   {
+    "t": "2026-12-30T20:00Z",
+    "evaluated": 30,
+    "READY": 0,
+    "WATCH": 1,
+    "NO_SETUP": 29,
+    "UNAVAILABLE": 0,
+    "busy": 0,
+    "regime": "BEAR"
+   }
+  ],
+  "newSignals": [],
+  "closed": [],
+  "errors": []
  }
 ]
