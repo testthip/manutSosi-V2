@@ -155,6 +155,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .plan b{display:block;font-size:12px;color:var(--mute);font-weight:400;line-height:1.35}
 .plan span{display:block;font-size:15px;font-weight:700;font-family:"Red Hat Display",sans-serif;overflow-wrap:anywhere;line-height:1.3}
 .plan small{display:block;font-size:12px;font-weight:600;margin-top:2px;line-height:1.35;overflow-wrap:anywhere}
+.plan .now{grid-column:1/-1;border:1px dashed var(--line,#ccc)}
+.plan .now small.mu{color:var(--mute);font-weight:400}
 .up{color:var(--a)}.dn{color:var(--red)}
 .fails{margin-top:10px;font-size:13px;color:var(--c)}
 details{margin-top:10px}
@@ -1109,6 +1111,18 @@ const Engine = (() => {
 
   // slippage ตามวอลุ่ม (ตามกติกาวิจัย research/RESEARCH_PROTOCOL.md): [ตอนเข้า/ออกปกติ, ตอนโดน SL]
   const slipTier = v => (v >= 2e8 ? [0.0003, 0.0006] : v >= 5e7 ? [0.0006, 0.0012] : v >= 1e7 ? [0.0012, 0.0024] : [0.0025, 0.005]);
+  // ตัวเลขถ้าซื้อตลาดทันทีที่ราคา px แล้วถือตาม SL/TP ของแผนเดิม คิดค่าธรรมเนียมและ slippage ตามวอลุ่มแบบเดียวกับงานวิจัย
+  // ไม่ใช่จุดเข้าที่ทดสอบ (กลยุทธ์ซื้อเมื่อยืนยันหลังย่อลงโซน) ใช้แสดงประกอบเท่านั้น ไม่เข้าไปในการตัดสินสถานะ
+  // w1p/w2p = null เมื่อราคาเลย TP นั้นแล้ว; maxPos = สัดส่วนทุนสูงสุดที่ซื้อได้ถ้าจำกัดความเสี่ยงไว้ที่ risk
+  function atPrice(plan, px, vol, fee, risk = 0.01) {
+    if (!plan || !plan.entry || !(px > 0)) return null;
+    if (px <= plan.sl) return { px, belowSl: true };
+    const [sIn, sStop] = slipTier(vol || 0), k = (1 - fee) ** 2, fill = px * (1 + sIn);
+    const loss = 1 - (plan.sl * (1 - sStop) / fill) * k, w = tp => (px >= tp ? null : (tp / fill) * k - 1);
+    const w1p = w(plan.tp1), w2p = w(plan.tp2);
+    return { px, fill, loss, w1p, w2p, rr1: w1p == null ? null : w1p / loss, rr2: w2p == null ? null : w2p / loss,
+      riskX: loss / plan.loss, maxPos: Math.min(1, risk / loss) };
+  }
   const FILLED = new Set(['loss', 'tp1-then-sl', 'tp1-then-be', 'win', 'timeout', 'data-end']);
 
   // แท็บ Backtest: รายชื่อ Top 30 ณ แต่ละเดือน (U = research/universe.json รวมเหรียญที่ถูกถอด), วนสัญญาณแบบเดียวกับงานวิจัย,
@@ -1165,7 +1179,7 @@ const Engine = (() => {
     for (const x of d) m[x.symbol] = +x.price;
     return m;
   }
-  return { isTokenized, addTokenized, vol24, lastBar, slipTier, sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, pitUniverse, PORTFOLIO, TESTED_KEYS,
+  return { isTokenized, addTokenized, atPrice, vol24, lastBar, slipTier, sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, pitUniverse, PORTFOLIO, TESTED_KEYS,
     _internal: { evaluate, finalize, simulate, upto, lowerBound, IV, ASSUMED_LIQ, slipTier, isLeveraged, isStable, MEMES, TOKENIZED, tokenizedFromInfo, snapshot, historySignals, simulatePortfolio, rankPit, PIT, FILLED,
       sizePosition, checkManual, pauseReason, endOfDay, newRiskState, configMismatch, planResult, ema, regimeSignals, maSignals, allocBacktest, mixBacktest, perfStats },
     scan, one, outcome, backtest, universe, syncTime, get, klines, prices, now, structure, patterns, surge, priority, mtf, liquidity, quality, cluster, MARKET, DISCOVERY };
@@ -1274,6 +1288,25 @@ const Engine = (() => {
     return true;
   }
 
+  // ช่อง "ถ้าซื้อที่ราคาปัจจุบัน": ใช้ SL/TP เดิมของแผน แต่คิดจากราคาตอนนี้ (Engine.atPrice)
+  function nowHtml(r, c, id) {
+    const p = r.plan, px = r.livePrice ?? r.price, n = p && p.entry ? Engine.atPrice(p, px, r.vol, c.fee, c.risk) : null;
+    if (!n) return '';
+    const open = `<div class="now"${id ? ` id="${id}"` : ''}><b>ถ้าซื้อที่ราคาปัจจุบัน (ไม่ใช่จุดเข้าตามแผน)</b><span>${fp(px)}</span>`;
+    if (n.belowSl) return `${open}<small class="dn">ราคาต่ำกว่า SL ${fp(p.sl)} แล้ว แผนนี้ใช้ไม่ได้</small></div>`;
+    if (n.w2p == null) return `${open}<small class="dn">ราคาเลย TP2 ${fp(p.tp2)} แล้ว ไม่เหลือกำไรตามแผนนี้</small></div>`;
+    const tp1 = n.w1p == null ? 'TP1 ราคาเลยไปแล้ว' : `TP1 ${pct(p.tp1 / px - 1)} · สุทธิ ${pct(n.w1p)}${n.w1p <= 0 ? ' ไม่คุ้มค่าธรรมเนียม' : ''}`;
+    const rr1 = n.w1p == null || n.w1p <= 0 ? '–' : n.rr1.toFixed(2);
+    return `${open}
+      <small class="dn">SL ${pct(p.sl / px - 1)} · สุทธิ −${(n.loss * 100).toFixed(2)}%</small>
+      <small class="up">${tp1}</small>
+      <small class="up">TP2 ${pct(p.tp2 / px - 1)} · สุทธิ ${pct(n.w2p)}</small>
+      <small>R:R สุทธิ ${rr1} / ${n.rr2.toFixed(2)} (ตามแผน ${p.rr1.toFixed(2)} / ${p.rr2.toFixed(2)})</small>
+      <small>ถือถึง TP2 ต้องชนะอย่างน้อย ${Math.ceil(100 / (1 + Math.max(n.rr2, 0.01)))}% ของไม้จึงเท่าทุน</small>
+      <small>เสี่ยงต่อไม้ ${n.riskX.toFixed(1)} เท่าของแผน · ถ้าเสี่ยง ${+(c.risk * 100).toFixed(2)}% ของทุน ซื้อได้ไม่เกิน ${(n.maxPos * 100).toFixed(1)}% ของทุน</small>
+      <small class="mu">${px <= r.zone.hi ? `อยู่ในโซนแต่ยังไม่ยืนยัน (รอแท่ง 1 ชม. เขียวปิดเหนือ ${fp(r.zone.hi)}) · ` : ''}ไม่ได้อยู่ในงานทดสอบ จึงไม่มีหลักฐานว่าได้เปรียบ · รวมค่าธรรมเนียมและ slippage</small></div>`;
+  }
+
   function card(r) {
     if (r.error) return `<article class="card"><div class="hd"><span class="sym">${esc(r.sym.replace('USDT', ''))}</span></div><p class="fails">ดึงข้อมูลไม่ได้: ${esc(r.error)}</p></article>`;
     const p = r.plan, pr = r.priority, chg = changeOf(r), L = r.liq;
@@ -1288,6 +1321,7 @@ const Engine = (() => {
         <div><b>TP2</b><span class="up">${fp(p.tp2)}</span><small class="up">${pct(p.tp2 / p.entry - 1)}</small><small class="up">สุทธิ ${pct(p.w2p)}</small></div>
         <div><b>R:R สุทธิ TP1 / TP2</b><span>${p.rr1.toFixed(2)} / ${p.rr2.toFixed(2)}</span></div>
         ${p.size ? `<div><b>ขนาดไม้</b><span>${baht(p.size)} ฿</span></div><div><b>ได้ TP1 / เสีย SL (ถ้าได้ของที่จุดเข้า)</b><span class="up">+${baht(p.size * p.w1p)}</span><span class="dn">−${baht(p.size * p.loss)}</span></div>` : ''}
+        ${nowHtml(r, cfg())}
       </div>` : '';
     const liqHtml = L ? `<p class="note">สภาพคล่อง: spread ${(L.spread * 100).toFixed(2)}% · slippage ซื้อ 100 USDT ${L.slip100 == null ? 'ไม่พอ' : (L.slip100 * 100).toFixed(2) + '%'}${L.slipSize != null ? ` · ที่ขนาดไม้ ${(L.slipSize * 100).toFixed(2)}%` : ''} · ความลึก ±2% $${baht(L.depth)} ${L.fails.length ? `<span class="bad">(${esc(L.fails.join(', '))})</span>` : '<span class="ok">(ผ่าน)</span>'}</p>` : '';
     const pats = r.pats && r.pats.length ? `<p class="note">Pattern: ${r.pats.map(x => `${esc(x.tf)} ${esc(x.name)} ${(x.score * 100).toFixed(0)}%${x.brk ? ' (เบรกแล้ว)' : ''}`).join(' · ')}</p>` : '';
@@ -1482,7 +1516,7 @@ const Engine = (() => {
         <li>ขายทำกำไรครึ่งแรกที่ <b class="up">${fp(p.tp1)}</b> (${pct(p.tp1 / p.entry - 1)}) และอีกครึ่งที่ <b class="up">${fp(p.tp2)}</b> (${pct(p.tp2 / p.entry - 1)}) ใต้แนวต้าน: ${esc(p.res1.join(', '))}${c.beAfterTp1 ? ' · ได้ TP1 แล้วย้าย SL ของครึ่งที่เหลือมาที่ทุน' : ''}</li>
         <li>ถ้ายังไม่ได้ของแล้วแท่ง 4 ชม. ปิดต่ำกว่า ${fp(r.zone.lo)} ให้ยกเลิกคำสั่ง เพราะแนวรับเสียแล้ว</li>
         <li>ถ้าราคาวิ่งขึ้นไปก่อนโดยไม่ย่อลงมา อย่าไล่ซื้อ รอรอบใหม่</li>
-      </ol>`;
+      </ol><div class="plan">${nowHtml(r, c, 'dNow')}</div>`;
     } else plan = '<p>ยังไม่มีจุดรอซื้อที่มีแนวรับซ้อนกัน จึงยังไม่มีแผนให้ ต้องรอให้กราฟสร้างแนวรับใหม่ก่อน</p>';
     return { sum, items, story: st.join(''), plan };
   }
@@ -1611,7 +1645,11 @@ const Engine = (() => {
           forming = fb;
         }
         const lp = px[r.sym];
-        if (lp) { nowLine.applyOptions({ price: lp }); lv[lv.length - 1] = lp; $('dPx').textContent = hp(lp); }
+        if (lp) {
+          nowLine.applyOptions({ price: lp }); lv[lv.length - 1] = lp; $('dPx').textContent = hp(lp);
+          r.livePrice = lp; // การ์ดในรายการใช้ราคาล่าสุดนี้ด้วยเมื่อวาดใหม่
+          if ($('dNow')) $('dNow').outerHTML = nowHtml(r, cfg(), 'dNow');
+        }
         showDefault();
       } catch (e) {}
     };

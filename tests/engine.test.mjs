@@ -182,6 +182,28 @@ t('slippage tier ตามวอลุ่ม', () => { assert.deepEqual(slipTier
   });
 }
 
+// ---------- ถ้าซื้อที่ราคาปัจจุบัน (atPrice) ----------
+{
+  // การ์ด NEAR 2026-12-30 19:00: โซน 2.167–2.317, SL 2.0913, TP1 2.4551, TP2 2.8813, ราคาตอนนี้ 2.46, วอลุ่ม $61.2M
+  const k = 0.999 ** 2, plan = { entry: 2.317, sl: 2.0913, tp1: 2.4551, tp2: 2.8813, loss: 1 - (2.0913 / 2.317) * k };
+  const near = (a, b, tol = 1e-4) => assert.ok(Math.abs(a - b) < tol, `${a} vs ${b}`);
+  t('atPrice NEAR ที่ 2.46: เลย TP1 แล้ว, SL สุทธิ −15.31%, TP2 สุทธิ +16.82%, R:R 1.10, เสี่ยง 1.54 เท่าของแผน', () => {
+    const n = Engine.atPrice(plan, 2.46, 61.2e6, 0.001, 0.01);
+    assert.equal(n.w1p, null); assert.equal(n.rr1, null);
+    near(n.fill, 2.46 * 1.0006); near(n.loss, 0.15310); near(n.w2p, 0.16822); near(n.rr2, 1.0987); near(n.riskX, 1.5432); near(n.maxPos, 0.06532);
+  });
+  t('atPrice ราคาในโซน: ยังเหลือ TP1, ความเสี่ยงน้อยกว่าที่ราคาสูง', () => {
+    const a = Engine.atPrice(plan, 2.25, 61.2e6, 0.001), b = Engine.atPrice(plan, 2.40, 61.2e6, 0.001);
+    assert.ok(a.w1p > 0 && a.rr1 > 0); assert.ok(a.loss < b.loss); assert.ok(a.rr2 > b.rr2);
+  });
+  t('atPrice ต่ำกว่า SL = ใช้ไม่ได้ · เลย TP2 = ไม่เหลือกำไร · ไม่มีแผน = null', () => {
+    assert.deepEqual(Engine.atPrice(plan, 2.05, 61.2e6, 0.001), { px: 2.05, belowSl: true });
+    const n = Engine.atPrice(plan, 2.9, 61.2e6, 0.001); assert.equal(n.w2p, null); assert.equal(n.w1p, null);
+    assert.equal(Engine.atPrice(null, 2.4, 1e8, 0.001), null); assert.equal(Engine.atPrice(plan, NaN, 1e8, 0.001), null);
+  });
+  t('atPrice เหรียญวอลุ่มน้อยเสีย slippage มากกว่า', () => assert.ok(Engine.atPrice(plan, 2.46, 3e6, 0.001).loss > Engine.atPrice(plan, 2.46, 3e8, 0.001).loss));
+}
+
 // ---------- หุ้น/ETF โทเคน (bStocks) ไม่ใช่คริปโต ----------
 {
   const X = Engine._internal, DAY = 864e5, root = new URL('..', import.meta.url).pathname;
