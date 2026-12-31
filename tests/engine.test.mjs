@@ -182,6 +182,23 @@ t('slippage tier ตามวอลุ่ม', () => { assert.deepEqual(slipTier
   });
 }
 
+// ---------- รายชื่อเหรียญ: ทุกเหรียญ / Top N / PIT (ticker ปลอม ไม่ใช้เครือข่าย) ----------
+{
+  const real = globalThis.fetch, T = Engine.now(), old = T - 15 * 864e5;
+  const tk = (s, v, ct = T, px = 1) => ({ symbol: s, quoteVolume: String(v), lastPrice: String(px), closeTime: ct });
+  const ticker = [tk('BTCUSDT', 9e8, T, 9e4), tk('PENGUUSDT', 6.9e6), tk('TINYUSDT', 2e4), tk('FTMUSDT', 1.3e6, old), tk('PNUTUSDT', 6.2e6, old),
+    tk('USDCUSDT', 5e8), tk('SOXLBUSDT', 4e8), tk('BTCUPUSDT', 1e6), tk('BTCDOWNUSDT', 1e6), tk('DEADUSDT', 0)];
+  globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ticker, headers: { get: () => null } });
+  try {
+    const all = (await Engine.universe({ mode: 'top', universe: 'all', topN: 1 })).syms;
+    const live = (await Engine.universe({ mode: 'top', universe: 'live', topN: 2 })).syms;
+    const pit = (await Engine.universe({ mode: 'top', universe: 'pit', pitSyms: ['BTCUSDT', 'FTMUSDT', 'SOXLBUSDT'] })).syms;
+    t('รายชื่อทุกเหรียญ: ไม่ตัดด้วยวอลุ่มหรือ topN แต่ยังตัด stablecoin, leveraged token, หุ้นโทเคน และคู่ที่ถูกถอด', () => assert.deepEqual(all, ['BTCUSDT', 'PENGUUSDT', 'TINYUSDT']));
+    t('รายชื่อ Top N: คู่ที่ถูกถอดแต่วอลุ่มค้าง (PNUT, FTM) ไม่ถูกนับ', () => assert.deepEqual(live, ['BTCUSDT', 'PENGUUSDT']));
+    t('รายชื่อ PIT: สมาชิกที่ถูกถอดระหว่างเดือนหรือเป็นหุ้นโทเคนถูกข้าม', () => assert.deepEqual(pit, ['BTCUSDT']));
+  } finally { globalThis.fetch = real; }
+}
+
 // ---------- ถ้าซื้อที่ราคาปัจจุบัน (atPrice) ----------
 {
   // การ์ด NEAR 2026-12-30 19:00: โซน 2.167–2.317, SL 2.0913, TP1 2.4551, TP2 2.8813, ราคาตอนนี้ 2.46, วอลุ่ม $61.2M

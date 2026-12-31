@@ -101,7 +101,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
       <label>RSI 1D ต่ำกว่า<input id="sRsi" type="number" inputmode="decimal" value="75"></label>
       <label>SL ใต้โซน (× ATR 4H)<input id="sSlAtr" type="number" inputmode="decimal" step="0.1" value="1.5"></label>
       <label>TP1 ต้องได้อย่างน้อย (R)<input id="sTp1R" type="number" inputmode="decimal" step="0.1" value="0"></label>
-      <label style="grid-column:1/-1">รายชื่อเหรียญ (โหมด Top)<select id="sUni"><option value="pit">Top 30 ตามกติกางานวิจัย (วอลุ่มเฉลี่ย 30 วันก่อนต้นเดือน)</option><option value="live">Top ตามวอลุ่ม 24 ชม. ตอนนี้ (ใช้ช่อง "จำนวนเหรียญ Top")</option></select></label>
+      <label style="grid-column:1/-1">รายชื่อเหรียญ (โหมด Top)<select id="sUni"><option value="pit">Top 30 ตามกติกางานวิจัย (วอลุ่มเฉลี่ย 30 วันก่อนต้นเดือน)</option><option value="live">Top ตามวอลุ่ม 24 ชม. ตอนนี้ (ใช้ช่อง "จำนวนเหรียญ Top")</option><option value="all">คริปโต Spot ทุกเหรียญ ไม่ตัดด้วยวอลุ่ม (ยังไม่ได้ทดสอบ · สแกนนานหลายนาที)</option></select></label>
       <label style="grid-column:1/-1">รายชื่อเหรียญมีม (คั่นด้วย , เว้นว่าง = ใช้รายชื่อตั้งต้น)<input id="sMemes" type="text" autocapitalize="characters" autocomplete="off" placeholder="DOGE, PEPE, BONK"></label>
     </div>
     <h2 style="margin-top:16px">กลยุทธ์</h2>
@@ -635,14 +635,20 @@ const Engine = (() => {
   // ---------- Universe ----------
   async function universe(cfg) {
     const t = await get('/api/v3/ticker/24hr?type=MINI');
-    const map = new Map();
-    for (const x of t) if (x.symbol.endsWith('USDT') && +x.quoteVolume > 0) map.set(x.symbol, x);
+    const map = new Map(), ref = now();
+    // คู่ที่ถูกถอด (BREAK) ยังโผล่ใน ticker พร้อมวอลุ่มค้างตั้งแต่วันถอด ต่างจากคู่ที่ซื้อขายอยู่ที่ closeTime เป็นปัจจุบันเสมอ
+    // (ตรวจ 2026-12-31: ซื้อขายอยู่ 541 คู่อายุข้อมูล < 1 ชม., ถูกถอด 183 คู่ค้างมา 2 สัปดาห์ขึ้นไป)
+    for (const x of t) if (x.symbol.endsWith('USDT') && +x.quoteVolume > 0 && !(ref - x.closeTime > 6 * 36e5)) map.set(x.symbol, x);
     let syms;
     const has = b => map.has(b + 'USDT');
     if (cfg.mode === 'meme') syms = (cfg.memes && cfg.memes.length ? cfg.memes : MEMES).map(m => m + 'USDT').filter(s => map.has(s));
     else if (cfg.universe === 'pit' && Array.isArray(cfg.pitSyms)) syms = cfg.pitSyms.filter(s => map.has(s) && !isTokenized(s.slice(0, -4)));
-    else syms = [...map.values()].filter(x => { const base = x.symbol.slice(0, -4); return !isStable(base, +x.lastPrice) && !isLeveraged(base, has) && !isTokenized(base); })
-      .sort((a, b) => +b.quoteVolume - +a.quoteVolume).slice(0, cfg.topN).map(x => x.symbol);
+    else {
+      // live = Top N ตามวอลุ่ม 24 ชม.; all = คริปโต Spot ทุกคู่ที่ซื้อขายอยู่ ไม่ตัดด้วยวอลุ่ม (เรียงตามวอลุ่มเพื่อแสดงผลเท่านั้น)
+      const c = [...map.values()].filter(x => { const base = x.symbol.slice(0, -4); return !isStable(base, +x.lastPrice) && !isLeveraged(base, has) && !isTokenized(base); })
+        .sort((a, b) => +b.quoteVolume - +a.quoteVolume);
+      syms = (cfg.universe === 'all' ? c : c.slice(0, cfg.topN)).map(x => x.symbol);
+    }
     return { syms, map };
   }
 
